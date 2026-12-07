@@ -17,12 +17,24 @@
     var p = again ? '' : (localStorage.getItem(KEY) || '');
     if (p) return Promise.resolve(p);
     if (!asking) asking = new Promise(function(res){
-      setTimeout(function(){
-        var v = window.prompt(again ? 'Wrong PIN. Write the 4-digit shop PIN:' : 'Write the 4-digit shop PIN:') || '';
-        v = v.replace(/\D/g, '');
-        if (v) localStorage.setItem(KEY, v);
-        asking = null; res(v);
-      }, 0);
+      // small PIN box on the page (window.prompt is blocked in some in-app browsers)
+      var show = function(){
+        var bg = document.createElement('div');
+        bg.style.cssText = 'position:fixed;inset:0;background:#000a;z-index:99;display:flex;align-items:center;justify-content:center;font:17px system-ui,sans-serif';
+        bg.innerHTML = '<form style="background:#fff;color:#1a1817;border-radius:14px;padding:20px;width:min(320px,90vw)">'
+          + '<div style="font-weight:700;margin-bottom:10px">' + (again ? 'Wrong PIN. Try again:' : 'Shop PIN (4 digits)') + '</div>'
+          + '<input inputmode="numeric" autocomplete="off" maxlength="8" style="width:100%;height:48px;font-size:24px;text-align:center;letter-spacing:6px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+          + '<button style="margin-top:12px;width:100%;height:48px;border:0;border-radius:10px;background:#c3242b;color:#fff;font-weight:700;font-size:17px">OK</button></form>';
+        document.body.appendChild(bg);
+        var inp = bg.querySelector('input'); inp.focus();
+        bg.querySelector('form').onsubmit = function(ev){
+          ev.preventDefault();
+          var v = inp.value.replace(/\D/g, '');
+          if (!v) return;
+          localStorage.setItem(KEY, v); bg.remove(); asking = null; res(v);
+        };
+      };
+      if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
     });
     return asking;
   }
