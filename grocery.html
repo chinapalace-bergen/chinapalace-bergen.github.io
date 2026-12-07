@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CP Grocery count</title>
-<script src="config.js?v=3"></script>
-<script src="gas.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="gas.js?v=4"></script>
 <style>
 /* staff version of the test page: same look */
 /* VOICE: a calm work tool for a storeroom, one hand on a phone
@@ -34,6 +34,8 @@ main{max-width:720px;margin:0 auto;padding:6px 10px}
 .it.low{border-left:4px solid var(--red)}
 .it.done .nm::after{content:" ✓";color:var(--ok)}
 .nm{font-weight:600;font-size:16px}
+.zh{font-size:14px;color:var(--mut);margin-top:1px}
+.q{width:100%;height:40px;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:inherit;font-size:16px}
 .meta{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;margin:1px 0 8px}
 .meta b{color:var(--ink);font-weight:600}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -66,6 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
   <div class="row"><h1>CP Grocery count</h1><span class="tag">TEST</span><span class="mut" id="wk"></span></div>
   <div class="row" style="margin-top:8px"><input id="who" class="name" placeholder="Your name" autocomplete="name" aria-label="Your name"><span class="mut" id="prog">0 / 0 counted</span></div>
   <div class="chips" id="chips" role="toolbar" aria-label="Storage areas"></div>
+  <input class="q" id="q" type="search" placeholder="Search 搜索…" aria-label="Search items" autocomplete="off">
   <div class="bar"><i id="barfill"></i></div>
 </header>
 <main>
@@ -101,18 +104,20 @@ function load(){
   google.script.run.withSuccessHandler(d=>{done=true;start(d)})
    .withFailureHandler(e=>{done=true;$('status').textContent='Could not load the list: '+(e&&e.message||e)+'. Tap to retry.';$('status').onclick=()=>{$('status').onclick=null;$('status').textContent='Loading items…';load()}}).getData();
 }
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='q')render()});
 function areas(){return ['All',...new Set(items.map(i=>i.area))]}
 function render(){
   $('chips').innerHTML=areas().map(a=>`<button class="chip" type="button" data-a="${esc(a)}" aria-pressed="${a===area}">${esc(a.replace(/^\d+\s{0,9}/,''))}</button>`).join('');
   let html='',cur='';
   items.forEach((it,i)=>{
     if(area!=='All'&&it.area!==area)return;
+    const qq=($('q')&&$('q').value||'').trim().toLowerCase();if(qq&&!(it.name+' '+(it.zh||'')+' '+it.art).toLowerCase().includes(qq))return;
     if(it.area!==cur){cur=it.area;html+=`<div class="area">${esc(cur.replace(/^\d+\s{0,9}/,''))}</div>`}
     const s=state[it.name]||{},l=last[it.name],lv=l?l.v:it.start,ld=l?l.d:'wk 49';
     const st=num(s.stock),low=st!==''&&it.par!==''&&st<it.par,done=st!==''||num(s.order)!=='';
     const gap=low?Math.ceil(it.par-st):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}" data-i="${i}">
-${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(it.img)}" alt="">`:''}<div class="nm">${esc(it.name)}</div>
+${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(it.img)}" alt="">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
 <div class="meta"><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b> (${esc(ld)})</span>${it.sup==='Mandarinen'?'<span>Mandarinen</span>':''}${it.art?`<span>#${esc(it.art)}</span>`:''}</div>
 <div class="f"><div><div class="lbl">In stock</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
 <div><div class="lbl">Order</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
