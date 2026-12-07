@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock count</title>
+<script src="config.js"></script>
+<script src="gas.js"></script>
+<style>
+/* Same look as the CP Grocery count app: paper count sheet on a clipboard, one line per item, China Palace red */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#141312);--card:light-dark(#fff,#1e1c1b);--ink:light-dark(#1a1817,#f1eeea);--mut:light-dark(#6d6862,#a39d96);--line:light-dark(#e3dfd9,#33302d);--red:#c3242b;--redbg:light-dark(#fbe9e9,#3a1d1d);--ok:light-dark(#1f6b3a,#7fd19a);--okbg:light-dark(#e6f3ea,#173022)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+button,input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0;line-height:1.1}
+.mut{color:var(--mut);font-size:13px}
+.in{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);height:40px;padding:0 14px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chip{flex:none;height:36px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+main{max-width:720px;margin:0 auto;padding:6px 10px}
+.area{font-size:13px;font-weight:700;color:var(--mut);margin:18px 4px 6px;text-transform:uppercase}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.it.done{border-left:4px solid var(--ok)}
+.nm{font-weight:600}
+.meta{font-size:13px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:600}
+.np{color:var(--red)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:46px}
+.step button{border:0;background:light-dark(#f1eeea,#2a2725);font-size:22px;cursor:pointer}
+.step input{border:0;text-align:center;font-size:18px;font-weight:700;background:transparent;width:100%}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5}
+.btn{height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;padding:0 16px;cursor:pointer;font-size:16px}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.msg{margin:12px 0;padding:12px;border-radius:10px;background:var(--redbg);font-size:14px}
+.msg.ok{background:var(--okbg)}
+dialog{border:0;border-radius:16px;padding:16px;width:min(480px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+dialog .in{width:100%}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:420px){.it{grid-template-columns:minmax(0,1fr) 132px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row"><h1>Stock count</h1><span class="mut" id="tabname"></span></div>
+  <div class="row" style="margin-top:8px">
+    <div class="seg" role="group" aria-label="Restaurant"><button type="button" data-s="CP">CP</button><button type="button" data-s="BY">BY</button><button type="button" data-s="YY">YY</button></div>
+    <input id="who" class="in" style="flex:1 1 140px" placeholder="Your name" autocomplete="name" aria-label="Your name">
+  </div>
+  <div class="row" style="margin-top:8px"><input id="q" class="in" style="flex:1" type="search" placeholder="Search item…" aria-label="Search item"></div>
+  <div class="chips" id="chips" role="toolbar" aria-label="Areas"></div>
+  <div class="row" style="justify-content:space-between"><span class="mut" id="prog"></span><span class="mut" id="val"></span></div>
+  <div class="bar"><i id="barfill"></i></div>
+</header>
+<main>
+  <div class="msg" id="status">Choose your restaurant.</div>
+  <div id="list"></div>
+  <button class="btn sec" id="other" type="button" hidden style="width:100%;margin:10px 0">+ Item not on the list</button>
+  <p class="mut" style="margin:14px 4px">Count in the unit shown (jar, bag, box 5 kg, kg, bottle…). Open pack: use decimals, e.g. 0,5. Your numbers save automatically. If someone else counts the same item in another place, both numbers are added together.</p>
+</main>
+<div class="foot"><span class="mut" id="saved" style="flex:1">Not saved yet</span><button class="btn" id="save" type="button" disabled>Save</button></div>
+<dialog id="dlg"><h2 style="margin:0 0 4px;font-size:19px">Item not on the list</h2>
+  <label>Item<input class="in" id="oName"></label><label>Unit (bag, box, kg…)<input class="in" id="oUnit"></label>
+  <label>Quantity<input class="in" id="oQty" inputmode="decimal"></label><label>Price per unit, NOK ex mva (if you know)<input class="in" id="oPrice" inputmode="decimal"></label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sec" id="oBack" type="button">Cancel</button><button class="btn" id="oAdd" type="button">Add</button></div></dialog>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?'':n};
+const fmt=n=>n===''||n==null?'':String(Math.round(n*1000)/1000).replace('.',',');
+const kr=n=>Math.round(n).toLocaleString('nb-NO'),kp=n=>n.toLocaleString('nb-NO',{maximumFractionDigits:2});
+let store=localStorage.getItem('sc-store')||'',D=null,mine={},dirty={},area='All',timer=null,busy=false;
+$('who').value=localStorage.getItem('sc-who')||'';
+const key=()=>'sc-draft-'+(D&&D.tab);
+function pick(s){store=s;localStorage.setItem('sc-store',s);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));load()}
+function load(){
+  $('status').hidden=false;$('status').className='msg';$('status').textContent='Loading '+store+'…';$('list').innerHTML='';$('other').hidden=true;
+  google.script.run.withSuccessHandler(d=>{D=d;area='All';$('tabname').textContent=d.tab;
+    mine={};const me=$('who').value.trim().toLowerCase();
+    Object.keys(d.people).forEach(id=>d.people[id].forEach(p=>{if(p.who.toLowerCase()===me)mine[id]=p.qty}));
+    try{const dr=JSON.parse(localStorage.getItem(key())||'{}');Object.assign(mine,dr);dirty=dr}catch(e){dirty={}}
+    $('status').hidden=true;$('other').hidden=false;render();if(Object.keys(dirty).length)queue()})
+   .withFailureHandler(e=>{$('status').textContent='Could not load: '+(e&&e.message||e)+' – tap to retry.';$('status').onclick=()=>{$('status').onclick=null;load()}}).countGetData(store);
+}
+function others(id){const me=$('who').value.trim().toLowerCase();return (D.people[id]||[]).filter(p=>p.who.toLowerCase()!==me)}
+function render(){
+  const areas=['All',...new Set(D.items.map(i=>i.area))];
+  $('chips').innerHTML=areas.map(a=>`<button class="chip" type="button" data-a="${esc(a)}" aria-pressed="${a===area}">${esc(a==='All'?'All':a.replace(/^\d+\s*/,'').toLowerCase())}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase();let html='',cur='';
+  D.items.forEach((it,i)=>{
+    if(q){if(!it.name.toLowerCase().includes(q))return}else if(area!=='All'&&it.area!==area)return;
+    if(it.area!==cur){cur=it.area;html+=`<div class="area">${esc(cur)}</div>`}
+    const m=mine[it.id]??'',ot=others(it.id);
+    html+=`<div class="it${m!==''?' done':''}" data-i="${i}"><div><div class="nm">${esc(it.name)}</div>
+<div class="meta">${esc(it.unit)} · ${it.price===''?'<span class="np">no price</span>':kp(it.price)+' kr'}${ot.length?` · also counted: <b>${ot.map(p=>esc(p.who)+' '+fmt(p.qty)).join(', ')}</b>`:''}</div></div>
+<div class="step"><button type="button" data-d="-1" aria-label="Less">−</button><input inputmode="decimal" value="${esc(fmt(m))}" aria-label="Quantity ${esc(it.name)}"><button type="button" data-d="1" aria-label="More">+</button></div></div>`});
+  $('list').innerHTML=html||'<p class="mut">Nothing found.</p>';stats();
+}
+function stats(){
+  let n=0,v=0;D.items.forEach(it=>{const tot=total(it);if(tot!==''){n++;if(it.price!=='')v+=tot*it.price}});
+  $('prog').textContent=`${n} / ${D.items.length} items counted (all counters)`;$('val').textContent=`≈ ${kr(v)} kr ex mva`;
+  $('barfill').style.width=(100*n/D.items.length)+'%';
+}
+function total(it){const m=mine[it.id]??'',ot=others(it.id);if(m===''&&!ot.length)return '';return (m===''?0:m)+ot.reduce((s,p)=>s+p.qty,0)}
+function setQty(it,v,card){mine[it.id]=v;dirty[it.id]=v;localStorage.setItem(key(),JSON.stringify(dirty));
+  if(card){card.classList.toggle('done',v!=='');const inp=card.querySelector('input');if(document.activeElement!==inp)inp.value=fmt(v)}
+  stats();queue()}
+function queue(){$('save').disabled=false;$('saved').textContent='Saving…';clearTimeout(timer);timer=setTimeout(push,1500)}
+function push(){
+  if(busy){queue();return}const who=$('who').value.trim();
+  if(!who){$('saved').textContent='Write your name to save';$('who').focus();return}
+  const ids=Object.keys(dirty);if(!ids.length)return;busy=true;const sent={...dirty};
+  google.script.run.withSuccessHandler(r=>{busy=false;ids.forEach(id=>{if(dirty[id]===sent[id])delete dirty[id]});localStorage.setItem(key(),JSON.stringify(dirty));
+      ids.forEach(id=>{const arr=(D.people[id]||[]).filter(p=>p.who.toLowerCase()!==who.toLowerCase());if(sent[id]!=='')arr.push({who,qty:sent[id]});D.people[id]=arr});
+      $('saved').textContent=`Saved ${r.time} ✓`;$('save').disabled=!Object.keys(dirty).length;if(Object.keys(dirty).length)queue()})
+   .withFailureHandler(e=>{busy=false;$('saved').textContent='Not saved: '+(e&&e.message||e)+' – tap Save';$('save').disabled=false})
+   .countSave(store,who,ids.map(id=>({id,qty:sent[id]})));
+}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.s)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;$('q').value='';render();window.scrollTo({top:0})});
+$('q').addEventListener('input',()=>D&&render());
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const card=b.closest('.it'),it=D.items[+card.dataset.i];
+  const cur=num(mine[it.id]??'');let v=(cur===''?0:cur)+(+b.dataset.d);v=Math.max(0,Math.round(v*1000)/1000);setQty(it,v,card)});
+$('list').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const card=e.target.closest('.it'),it=D.items[+card.dataset.i];
+  const v=num(e.target.value);if(e.target.value.trim()!==''&&v===''){e.target.value=fmt(mine[it.id]??'');return}setQty(it,v,card)});
+$('list').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
+$('who').addEventListener('change',()=>{localStorage.setItem('sc-who',$('who').value.trim());if(store)load()});
+$('save').addEventListener('click',()=>{clearTimeout(timer);push()});
+$('other').addEventListener('click',()=>{['oName','oUnit','oQty','oPrice'].forEach(i=>$(i).value='');$('dlg').showModal()});
+$('oBack').addEventListener('click',()=>$('dlg').close());
+$('oAdd').addEventListener('click',()=>{const who=$('who').value.trim();if(!who){$('dlg').close();$('who').focus();return}
+  $('oAdd').disabled=true;google.script.run.withSuccessHandler(()=>{$('oAdd').disabled=false;$('dlg').close();$('saved').textContent='Extra item added ✓'})
+  .withFailureHandler(e=>{$('oAdd').disabled=false;alert(e&&e.message||e)}).countAddOther(store,who,{name:$('oName').value,unit:$('oUnit').value,qty:$('oQty').value,price:$('oPrice').value})});
+window.addEventListener('beforeunload',e=>{if(Object.keys(dirty).length){e.preventDefault();e.returnValue=''}});
+if(store)pick(store);
+})();
+</script>
+</body>
+</html>
