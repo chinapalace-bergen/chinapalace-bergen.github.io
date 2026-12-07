@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CP Grocery count</title>
 <script src="config.js?v=4"></script>
-<script src="gas.js?v=4"></script>
+<script src="gas.js?v=6"></script>
 <style>
 /* staff version of the test page: same look */
 /* VOICE: a calm work tool for a storeroom, one hand on a phone
@@ -100,7 +100,7 @@ function start(d){items=d.items.sort((a,b)=>a.area.localeCompare(b.area)||a.sort
 function load(){
   if(window.BOOT&&window.BOOT.items){const b=window.BOOT;window.BOOT=null;start(b);return}
   if(window.BOOT_ERR){$('status').textContent='Could not load the list: '+window.BOOT_ERR+' (version '+window.APP_VERSION+')';return}
-  let done=false;setTimeout(()=>{if(!done)$('status').textContent='No answer from the server after 20 s. Try reloading, or open the link in Chrome.'},20000);
+  let done=false;setTimeout(()=>{if(!done)$('status').textContent='Google is slow right now – still trying, please wait…'},20000);
   google.script.run.withSuccessHandler(d=>{done=true;start(d)})
    .withFailureHandler(e=>{done=true;$('status').textContent='Could not load the list: '+(e&&e.message||e)+'. Tap to retry.';$('status').onclick=()=>{$('status').onclick=null;$('status').textContent='Loading items…';load()}}).getData();
 }
