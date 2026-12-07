@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goods receiving</title>
+<script>window.CP_API_URL='https://script.google.com/macros/s/AKfycby0aSrKM6UA6BWxY2DqIOrCYpKRppz8QU8UqQMStl-9ipL4LYQEjlOXCu_gYSKqxEwTeg/exec';window.CP_NO_PIN=true;</script>
+<script src="gas.js?v=5"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fff;--ink:#121212;--mut:#5d5d58;--plane:#eeeeea;--line:#d8d8d4;--warn:#ffe600;--ok:#1d6b3a;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:120px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px}
+h1{font-size:26px;line-height:1.15;margin:4px 0 6px}
+.meta{color:var(--mut);font-size:14px}
+.prog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:14px}
+.bar{flex:1;height:8px;background:var(--plane);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+.allok{width:100%;min-height:48px;margin:10px 0 4px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:16px;border-radius:10px}
+h2{font-size:15px;margin:22px 0 8px;padding:6px 10px;background:var(--plane);border-radius:6px;display:flex;justify-content:space-between}
+h2 small{font-weight:400;color:var(--mut)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.item.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.item.bad{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.item.manual{background:#fff8d6}
+.no{font-weight:700}
+.en{color:var(--mut);font-size:14px;margin-top:2px}
+.qty{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:8px;font-size:14px}
+.qty b{font-size:22px;white-space:nowrap}
+.diff{background:var(--warn);padding:2px 8px;border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap}
+.fs{font-size:12px;color:var(--mut)}
+.pk{margin-top:6px;font-size:14px;font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btns button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--plane);color:var(--ink);font-weight:600;font-size:16px}
+.item.ok .b-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.item.bad .b-bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.prob{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.item.bad .prob{display:block}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,select{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:14px}
+.chips button.on{background:var(--ink);color:#fff}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.foot .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.send{min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+.send:disabled{opacity:.35}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+a{color:var(--ink)}
+#other{display:none;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="foot" id="foot" style="display:none"><div class="in">
+  <div><select id="who" aria-label="Received by"></select><input id="other" placeholder="Your name"></div>
+  <button class="send" id="send" type="button" disabled>Submit</button>
+</div></div>
+<script>
+window.__start = function (D) {
+const app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f = x => x == null || x === '' ? '' : String(Math.round(x * 100) / 100).replace('.', ',');
+const Z = {Frys:'Frozen', Kjøl:'Chilled', Frukt:'Fruit & veg', Tørr:'Dry', Drikke:'Drinks', '':'Items', Restordre:'⏳ Backorder – NOT in this delivery (just confirm)'};
+const ZO = ['Frys','Kjøl','Frukt','Tørr','Drikke','','Restordre'];
+const U = {kg:'kg',KG:'kg',Krt:'box',KRT:'box',Boks:'tub',Stk:'pcs',STK:'pcs',Brett:'tray',FL:'bottles',Fl:'bottles',KSI:'case',L:'L',LTR:'L',PK:'pack',BUNT:'bunch',BT:'bunch',SEKK:'sack',KURV:'basket'};
+const reasons = ['Missing','Too many','Damaged','Wrong item','Wrong temperature'];
+
+if (!D) { app.innerHTML = '<h1>Delivery not found</h1><p class="meta">Check the link in the WhatsApp group.</p>'; }
+else if (D.status === 'received') { showDone(D.receivedBy, D.receivedAt, D.lines.filter(l => l.status === 'Problem')); }
+else { render(); }
+
+function render() {
+  const lines = D.lines;
+  const items = lines.filter(l => l.varenr);
+  const manual = lines.filter(l => !l.varenr);
+  lines.forEach(l => { l.s = ''; l.q = ''; l.r = ''; l.n = ''; l.p = ''; });
+  const zones = ZO.filter(z => items.some(l => (l.zone || '') === z));
+  let h = `<h1>${esc(D.supplier)} · ${esc(D.date)}</h1>
+    <div class="meta">${esc(D.store === 'BY' ? 'Bao Ying' : 'China Palace')} · ${D.notes.length} delivery note${D.notes.length > 1 ? 's' : ''} · ${items.length} items</div>
+    <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>
+    <button class="allok" id="allok" type="button">✓ Everything received OK</button>`;
+  manual.forEach(l => {
+    h += `<div class="item manual"><div class="no">⚠️ Delivery note ${esc(l.note)} could not be read automatically</div>
+      <div class="en">Open it and check it by hand: <a href="${esc(l.en)}">open PDF</a></div></div>`;
+  });
+  zones.forEach(z => {
+    const zl = items.filter(l => (l.zone || '') === z);
+    h += `<h2>${Z[z] || esc(z)}<small>${zl.length} item${zl.length > 1 ? 's' : ''}</small></h2>`;
+    zl.forEach(l => {
+      const i = lines.indexOf(l), u = U[l.unit] || esc(l.unit);
+      const d = l.zone !== 'Restordre' && l.best != null && l.lev != null && +l.best !== +l.lev ? `<span class="diff">Ordered ${f(l.best)} · check!</span>` : '';
+      h += `<div class="item" id="it${i}">
+        <div class="no">${esc(l.no)}</div>${l.en ? `<div class="en">${esc(l.en)}</div>` : ''}
+        <div class="qty"><b>${f(l.lev)} ${u}</b>${d}<span class="fs">Note ${esc(l.note)}</span></div>
+        ${l.pack ? `<div class="pk">📦 ${esc(l.pack)}</div>` : ''}
+        <div class="btns"><button type="button" class="b-ok" data-i="${i}" data-a="ok">✓ OK</button><button type="button" class="b-bad" data-i="${i}" data-a="bad">✗ Problem</button></div>
+        <div class="prob">
+          <label for="q${i}">Actually received (${u})</label><input id="q${i}" inputmode="decimal" data-i="${i}" data-k="q" placeholder="${f(l.lev)}">
+          <label>What is wrong?</label><div class="chips">${reasons.map(r => `<button type="button" data-i="${i}" data-r="${r}">${r}</button>`).join('')}</div>
+          <label for="n${i}">Note (optional)</label><input id="n${i}" data-i="${i}" data-k="n" placeholder="e.g. 1 box crushed">
+            <label for="p${i}">Photo (damaged / wrong item)</label><input id="p${i}" type="file" accept="image/*" capture="environment" data-i="${i}" data-photo="1"><div class="fs" id="pi${i}"></div>
+        </div></div>`;
+    });
+  });
+  h += `<p class="meta">Original delivery notes: ${D.pdfs.map((u, k) => `<a href="${esc(u)}">PDF ${k + 1}</a>`).join(' · ')}</p>`;
+  app.innerHTML = h;
+  const who = document.getElementById('who');
+  who.innerHTML = '<option value="">Received by…</option>' + D.staff.map(n => `<option>${esc(n)}</option>`).join('') + '<option value="__other">Other…</option>';
+  document.getElementById('foot').style.display = '';
+  try { const last = localStorage.getItem('vm_who'); if (last && D.staff.includes(last)) who.value = last; } catch (e) {}
+
+  const upd = () => {
+    items.forEach(l => { const e = document.getElementById('it' + lines.indexOf(l));
+      e.classList.toggle('ok', l.s === 'ok'); e.classList.toggle('bad', l.s === 'bad');
+      e.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === l.r)); });
+    const n = items.filter(l => l.s).length;
+    document.getElementById('pbar').style.width = (items.length ? n / items.length * 100 : 100) + '%';
+    document.getElementById('ptxt').textContent = `${n} / ${items.length} checked`;
+    document.getElementById('send').disabled = !(n === items.length && name());
+  };
+  const rememberMe = () => { try { localStorage.setItem('vm_who', name()); } catch (e) {} };
+  const name = () => who.value === '__other' ? document.getElementById('other').value.trim() : who.value;
+  app.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; const l = lines[+b.dataset.i];
+    if (b.dataset.a) l.s = b.dataset.a; if (b.dataset.r) l.r = l.r === b.dataset.r ? '' : b.dataset.r; upd(); });
+  app.addEventListener('change', e => {
+    const t = e.target;
+    if (!t.dataset.photo || !t.files || !t.files[0]) return;
+    const i = +t.dataset.i, info = document.getElementById('pi' + i);
+    info.textContent = 'Loading photo…';
+    const img = new Image(), url = URL.createObjectURL(t.files[0]);
+    img.onload = () => {
+      const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      lines[i].p = c.toDataURL('image/jpeg', 0.75); URL.revokeObjectURL(url);
+      info.textContent = '📷 Photo added';
+    };
+    img.onerror = () => { info.textContent = '❌ Could not read this photo – try again'; };
+    img.src = url;
+  });
+  app.addEventListener('input', e => { const t = e.target; if (t.dataset.k) lines[+t.dataset.i][t.dataset.k] = t.value; });
+  document.getElementById('allok').addEventListener('click', () => { items.forEach(l => { if (!l.s) l.s = 'ok'; }); upd(); });
+  who.addEventListener('change', () => { document.getElementById('other').style.display = who.value === '__other' ? 'block' : 'none'; upd(); });
+  document.getElementById('other').addEventListener('input', upd);
+  document.getElementById('send').addEventListener('click', () => {
+    const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Saving…';
+    const answers = items.map(l => ({ row: l.row, status: l.s, received: l.q, reason: l.r, comment: l.n, photo: l.s === 'bad' ? (l.p || '') : '' }));
+    google.script.run
+      .withSuccessHandler(() => (rememberMe(), showDone(name(), new Date().toLocaleString('nb-NO'), items.filter(l => l.s === 'bad').map(l => ({ no: l.no, note: l.note, lev: l.lev, unit: l.unit, received: l.q, reason: l.r, comment: l.n })))))
+      .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Submit'; app.insertAdjacentHTML('afterbegin', `<div class="box">❌ Not saved: ${esc(err.message || err)}. Try again.</div>`); window.scrollTo(0, 0); })
+      .submitReceipt(D.id, name(), answers);
+    upd();
+  });
+  upd();
+}
+
+function showDone(who, at, bad) {
+  document.getElementById('foot').style.display = 'none';
+  app.innerHTML = `<h1>✅ Received</h1><div class="meta">${esc(D.supplier)} · ${esc(D.date)} · received by ${esc(who)} · ${esc(at)}</div>
+    <div class="box">${bad.length ? '<b>Problems reported</b>' + bad.map(l => `<div style="margin-top:8px">${esc(l.no)}<div class="fs">Note ${esc(l.note)} · note ${f(l.lev)} ${esc(l.unit)} · received ${esc(l.received === '' ? '?' : l.received)}${l.reason ? ' · ' + esc(l.reason) : ''}${l.comment ? ' · ' + esc(l.comment) : ''}</div></div>`).join('') : '<b>All items received OK.</b>'}</div>
+    <p class="meta">Saved. The manager gets the problems automatically.</p>`;
+  window.scrollTo(0, 0);
+}
+};
+(function () {
+  const id = new URLSearchParams(location.search).get('d') || '';
+  const app = document.getElementById('app');
+  app.innerHTML = '<p class="meta">Loading…</p>';
+  google.script.run
+    .withSuccessHandler(d => window.__start(d))
+    .withFailureHandler(e => { app.innerHTML = '<h1>Could not load</h1><p class="meta">' + String(e && e.message || e).replace(/[<>&]/g, '') + '<br>Check your internet and reload the page.</p>'; })
+    .checklistData(id);
+})();
+</script>
+</body>
+</html>
