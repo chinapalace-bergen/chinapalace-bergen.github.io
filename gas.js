@@ -8,7 +8,7 @@
   var READS = {getData:1, getThumbs:1, countGetData:1, checkPin:1, checklistData:1};
   function post(body, read, n){
     if (!read || !window.AbortController) return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow'});
-    var ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, 10000);
+    var ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, window.CP_READ_TIMEOUT || 10000);
     return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow', signal:ac.signal})
       .then(function(r){ return r.text().then(function(x){ clearTimeout(t); return {text:function(){ return x; }}; }); })
       .catch(function(e){ clearTimeout(t); if ((n || 0) < 5) return post(body, read, (n || 0) + 1); throw e; });
