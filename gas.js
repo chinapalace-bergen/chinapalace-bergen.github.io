@@ -24,7 +24,7 @@
         bg.style.cssText = 'position:fixed;inset:0;background:#000a;z-index:99;display:flex;align-items:center;justify-content:center;font:17px system-ui,sans-serif';
         bg.innerHTML = '<form style="background:#fff;color:#1a1817;border-radius:14px;padding:20px;width:min(320px,90vw)">'
           + '<div style="font-weight:700;margin-bottom:10px">' + (again ? 'Wrong PIN. Try again:' : 'Shop PIN (4 digits)') + '</div>'
-          + '<input inputmode="numeric" autocomplete="off" maxlength="8" style="width:100%;height:48px;font-size:24px;text-align:center;letter-spacing:6px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+          + '<input inputmode="numeric" autocomplete="off" maxlength="8" style="width:100%;height:48px;font-size:24px;text-align:center;letter-spacing:6px;border:2px solid #888;border-radius:10px;box-sizing:border-box;background:#fff;color:#1a1817;-webkit-text-fill-color:#1a1817;caret-color:#c3242b;color-scheme:light">'
           + '<button style="margin-top:12px;width:100%;height:48px;border:0;border-radius:10px;background:#c3242b;color:#fff;font-weight:700;font-size:17px">OK</button></form>';
         document.body.appendChild(bg);
         var inp = bg.querySelector('input'); inp.focus();
