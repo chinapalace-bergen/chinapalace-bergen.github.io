@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Goods receiving</title>
-<script>window.CP_API_URL='https://script.google.com/macros/s/AKfycby0aSrKM6UA6BWxY2DqIOrCYpKRppz8QU8UqQMStl-9ipL4LYQEjlOXCu_gYSKqxEwTeg/exec';window.CP_NO_PIN=true;</script>
-<script src="gas.js?v=5"></script>
+<script>window.CP_API_URL='https://script.google.com/macros/s/AKfycby0aSrKM6UA6BWxY2DqIOrCYpKRppz8QU8UqQMStl-9ipL4LYQEjlOXCu_gYSKqxEwTeg/exec';window.CP_NO_PIN=true;window.CP_READ_TIMEOUT=60000;</script>
+<script src="gas.js?v=8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--bg:#fff;--ink:#121212;--mut:#5d5d58;--plane:#eeeeea;--line:#d8d8d4;--warn:#ffe600;--ok:#1d6b3a;--bad:#b3261e}
@@ -166,7 +166,7 @@ function showDone(who, at, bad) {
 (function () {
   const id = new URLSearchParams(location.search).get('d') || '';
   const app = document.getElementById('app');
-  app.innerHTML = '<p class="meta">Loading…</p>';
+  app.innerHTML = '<p class="meta">Loading… (can take up to 30 seconds)</p>';
   google.script.run
     .withSuccessHandler(d => window.__start(d))
     .withFailureHandler(e => { app.innerHTML = '<h1>Could not load</h1><p class="meta">' + String(e && e.message || e).replace(/[<>&]/g, '') + '<br>Check your internet and reload the page.</p>'; })
