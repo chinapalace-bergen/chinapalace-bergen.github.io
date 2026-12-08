@@ -102,7 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-08a',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
+const APP='web 2026-12-08b',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -170,7 +170,7 @@ function render(){
     const gap=low?Math.ceil(it.par-st):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(it.img)}" alt="">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
-<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b> (${esc(ld)})</span>${it.sup&&it.sup!=='Encon'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
+<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b> (${esc(ld)})</span>${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
 <div class="f"><div><div class="lbl">In stock</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
 <div><div class="lbl">Order</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
