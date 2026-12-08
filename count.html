@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock count</title>
 <script src="config.js?v=3"></script>
-<script src="gas.js?v=3"></script>
+<script src="gas.js?v=7"></script>
 <style>
 /* Same look as the CP Grocery count app: paper count sheet on a clipboard, one line per item, China Palace red */
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#141312);--card:light-dark(#fff,#1e1c1b);--ink:light-dark(#1a1817,#f1eeea);--mut:light-dark(#6d6862,#a39d96);--line:light-dark(#e3dfd9,#33302d);--red:#c3242b;--redbg:light-dark(#fbe9e9,#3a1d1d);--ok:light-dark(#1f6b3a,#7fd19a);--okbg:light-dark(#e6f3ea,#173022)}
@@ -32,6 +32,9 @@ main{max-width:720px;margin:0 auto;padding:6px 10px}
 .meta{font-size:13px;color:var(--mut)}
 .meta b{color:var(--ink);font-weight:600}
 .np{color:var(--red)}
+.addnew{height:44px;border-color:var(--red)!important;color:var(--red)!important;font-size:15px;padding:0 12px;white-space:nowrap}
+.nw{background:var(--card);border:1px dashed var(--red);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.nw .x{margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:8px;height:36px;padding:0 10px;cursor:pointer;font-size:14px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:46px}
 .step button{border:0;background:light-dark(#f1eeea,#2a2725);font-size:22px;cursor:pointer}
 .step input{border:0;text-align:center;font-size:18px;font-weight:700;background:transparent;width:100%}
@@ -56,7 +59,7 @@ dialog .in{width:100%}
     <div class="seg" role="group" aria-label="Restaurant"><button type="button" data-s="CP">CP</button><button type="button" data-s="BY">BY</button><button type="button" data-s="YY">YY</button></div>
     <input id="who" class="in" style="flex:1 1 140px" placeholder="Your name" autocomplete="name" aria-label="Your name">
   </div>
-  <div class="row" style="margin-top:8px"><input id="q" class="in" style="flex:1" type="search" placeholder="Search item…" aria-label="Search item"></div>
+  <div class="row" style="margin-top:8px"><input id="q" class="in" style="flex:1" type="search" placeholder="Search item…" aria-label="Search item"><button class="btn sec addnew" id="other2" type="button">＋ Not on list</button></div>
   <div class="chips" id="chips" role="toolbar" aria-label="Areas"></div>
   <div class="row" style="justify-content:space-between"><span class="mut" id="prog"></span><span class="mut" id="val"></span></div>
   <div class="bar"><i id="barfill"></i></div>
@@ -64,13 +67,20 @@ dialog .in{width:100%}
 <main>
   <div class="msg" id="status">Choose your restaurant.</div>
   <div id="list"></div>
-  <button class="btn sec" id="other" type="button" hidden style="width:100%;margin:10px 0">+ Item not on the list</button>
+  <section id="newbox" hidden><div class="area">Not on the list – written by counters</div><div id="newlist"></div></section>
+  <button class="btn sec addnew" id="other" type="button" hidden style="width:100%;margin:10px 0">＋ Item not on the list (any language)</button>
   <p class="mut" style="margin:14px 4px">Count in the unit shown (jar, bag, box 5 kg, kg, bottle…). Open pack: use decimals, e.g. 0,5. Your numbers save automatically. If someone else counts the same item in another place, both numbers are added together.</p>
 </main>
 <div class="foot"><span class="mut" id="saved" style="flex:1">Not saved yet</span><button class="btn" id="save" type="button" disabled>Save</button></div>
 <dialog id="dlg"><h2 style="margin:0 0 4px;font-size:19px">Item not on the list</h2>
-  <label>Item<input class="in" id="oName"></label><label>Unit (bag, box, kg…)<input class="in" id="oUnit"></label>
-  <label>Quantity<input class="in" id="oQty" inputmode="decimal"></label><label>Price per unit, NOK ex mva (if you know)<input class="in" id="oPrice" inputmode="decimal"></label>
+  <div class="mut">Write it any way you like – 中文, English, Norsk, ไทย. The manager sorts it later.</div>
+  <label>What is it?<input class="in" id="oName" placeholder="e.g. 红油豆瓣酱 / Kikkoman soy 1 L"></label>
+  <label>Quantity<input class="in" id="oQty" inputmode="decimal" placeholder="e.g. 3 or 0,5"></label>
+  <label>Unit</label><div class="chips" id="oUnits" style="padding-top:2px"><button class="chip" type="button">pcs</button><button class="chip" type="button">bag</button><button class="chip" type="button">box</button><button class="chip" type="button">bottle</button><button class="chip" type="button">can</button><button class="chip" type="button">kg</button></div>
+  <input class="in" id="oUnit" placeholder="or write unit" style="margin-top:6px">
+  <label>Where is it? (optional)<input class="in" id="oWhere" placeholder="e.g. basement shelf 3"></label>
+  <label>Price per unit, NOK ex mva (only if you know)<input class="in" id="oPrice" inputmode="decimal"></label>
+  <div class="msg" id="oErr" hidden></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sec" id="oBack" type="button">Cancel</button><button class="btn" id="oAdd" type="button">Add</button></div></dialog>
 <script>
 (function(){
@@ -104,8 +114,16 @@ function render(){
     html+=`<div class="it${m!==''?' done':''}" data-i="${i}"><div><div class="nm">${esc(it.name)}</div>
 <div class="meta">${esc(it.unit)} · ${it.price===''?'<span class="np">no price</span>':kp(it.price)+' kr'}${ot.length?` · also counted: <b>${ot.map(p=>esc(p.who)+' '+fmt(p.qty)).join(', ')}</b>`:''}</div></div>
 <div class="step"><button type="button" data-d="-1" aria-label="Less">−</button><input inputmode="decimal" value="${esc(fmt(m))}" aria-label="Quantity ${esc(it.name)}"><button type="button" data-d="1" aria-label="More">+</button></div></div>`});
-  $('list').innerHTML=html||'<p class="mut">Nothing found.</p>';stats();
+  $('list').innerHTML=html||(q?`<p class="mut">Nothing found for “${esc($('q').value.trim())}”.</p><button class="btn sec addnew" type="button" data-addq="1" style="width:100%">＋ Add “${esc($('q').value.trim())}” as new item</button>`:'<p class="mut">Nothing here.</p>');
+  renderNew();stats();
 }
+function renderNew(){
+  const me=$('who').value.trim().toLowerCase(),L=D.newItems||[];
+  $('newbox').hidden=!L.length;
+  $('newlist').innerHTML=L.map(n=>`<div class="nw"><div><div class="nm">${esc(n.name)}</div><div class="meta"><b>${esc(fmt(n.qty))}</b> ${esc(n.unit)}${n.where?' · '+esc(n.where):''} · ${esc(n.who)}${n.status!=='New'?' · sorted ✓':''}</div></div>${n.who.toLowerCase()===me&&n.status==='New'?`<button class="x" type="button" data-del="${esc(n.eid)}">Remove</button>`:''}</div>`).join('');
+}
+function openNew(name){['oName','oUnit','oQty','oPrice','oWhere'].forEach(i=>$(i).value='');$('oName').value=name||'';$('oErr').hidden=true;
+  document.querySelectorAll('#oUnits .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('dlg').showModal();($('oName').value?$('oQty'):$('oName')).focus()}
 function stats(){
   let n=0,v=0;D.items.forEach(it=>{const tot=total(it);if(tot!==''){n++;if(it.price!=='')v+=tot*it.price}});
   $('prog').textContent=`${n} / ${D.items.length} items counted (all counters)`;$('val').textContent=`≈ ${kr(v)} kr ex mva`;
@@ -136,11 +154,21 @@ $('list').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;con
 $('list').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
 $('who').addEventListener('change',()=>{localStorage.setItem('sc-who',$('who').value.trim());if(store)load()});
 $('save').addEventListener('click',()=>{clearTimeout(timer);push()});
-$('other').addEventListener('click',()=>{['oName','oUnit','oQty','oPrice'].forEach(i=>$(i).value='');$('dlg').showModal()});
+$('other').addEventListener('click',()=>openNew(''));
+$('other2').addEventListener('click',()=>{if(!D){$('status').textContent='Choose your restaurant first.';return}openNew($('q').value.trim())});
+$('list').addEventListener('click',e=>{if(e.target.closest('[data-addq]'))openNew($('q').value.trim())});
+$('oUnits').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#oUnits .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));$('oUnit').value=c.textContent});
+$('newlist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove'}},3000);return}
+  b.disabled=true;google.script.run.withSuccessHandler(()=>{D.newItems=D.newItems.filter(n=>n.eid!==b.dataset.del);renderNew()}).withFailureHandler(er=>{b.disabled=false;b.textContent='Remove';alert(er&&er.message||er)}).countDeleteOther(store,$('who').value.trim(),b.dataset.del)});
 $('oBack').addEventListener('click',()=>$('dlg').close());
-$('oAdd').addEventListener('click',()=>{const who=$('who').value.trim();if(!who){$('dlg').close();$('who').focus();return}
-  $('oAdd').disabled=true;google.script.run.withSuccessHandler(()=>{$('oAdd').disabled=false;$('dlg').close();$('saved').textContent='Extra item added ✓'})
-  .withFailureHandler(e=>{$('oAdd').disabled=false;alert(e&&e.message||e)}).countAddOther(store,who,{name:$('oName').value,unit:$('oUnit').value,qty:$('oQty').value,price:$('oPrice').value})});
+$('oAdd').addEventListener('click',()=>{const who=$('who').value.trim(),err=t=>{$('oErr').textContent=t;$('oErr').hidden=false};
+  if(!who)return err('Write your name at the top first (close this box).');
+  const o={name:$('oName').value.trim(),unit:$('oUnit').value.trim(),qty:$('oQty').value.trim(),where:$('oWhere').value.trim(),price:$('oPrice').value.trim()};
+  if(!o.name)return err('Write what the item is.');if(num(o.qty)==='')return err('Write the quantity (a number).');
+  $('oAdd').disabled=true;$('oAdd').textContent='Saving…';
+  google.script.run.withSuccessHandler(r=>{$('oAdd').disabled=false;$('oAdd').textContent='Add';$('dlg').close();
+      (D.newItems=D.newItems||[]).push({eid:r&&r.eid||'',name:o.name,unit:o.unit,qty:num(o.qty),where:o.where,who,status:'New'});renderNew();$('saved').textContent='New item saved ✓'})
+  .withFailureHandler(e=>{$('oAdd').disabled=false;$('oAdd').textContent='Add';err('Not saved: '+(e&&e.message||e)+' – try again.')}).countAddOther(store,who,o)});
 window.addEventListener('beforeunload',e=>{if(Object.keys(dirty).length){e.preventDefault();e.returnValue=''}});
 if(store)pick(store);
 })();
