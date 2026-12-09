@@ -5,7 +5,7 @@
 (function(){
   var API = window.CP_API_URL, KEY = 'cp-pin', asking = null;
   // Read-only calls: if Google does not answer in 12 s, try again (a request sometimes hangs). Saves are never repeated.
-  var READS = {getData:1, getThumbs:1, countGetData:1, checkPin:1, checklistData:1};
+  var READS = {getData:1, getThumbs:1, countGetData:1, checkPin:1, checklistData:1, invGetData:1, orderGetData:1};
   function post(body, read, n){
     if (!read || !window.AbortController) return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow'});
     var ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, window.CP_READ_TIMEOUT || 10000);
