@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP Order</title>
+<style>
+:root{--bg:#f5f4f2;--card:#fff;--ink:#1a1817;--mut:#6d6862;--line:#e4e0da;--red:#c3242b;--redbg:#fcecec;--ok:#1f6b3a;--okbg:#e7f3ea;--warn:#8a5a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:60px;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 0}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:820px;margin:0 auto}
+h1{font-size:20px;margin:0}
+.mut{color:var(--mut);font-size:13px}
+.hbtn{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;cursor:pointer;font-size:14px}
+.lang{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 6px}
+.sp{flex:1}
+nav{display:flex;max-width:820px;margin:8px auto 0;gap:2px}
+nav button{flex:1;border:0;background:none;padding:10px 4px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;color:var(--mut);white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.cnt{display:inline-block;min-width:20px;font-size:12px;border-radius:10px;padding:0 6px;background:var(--line);color:var(--ink);margin-left:4px}
+main{max-width:820px;margin:0 auto;padding:4px 12px}
+.rule{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#efece7;font-size:14px}
+.msg{margin:14px 0;padding:12px;border-radius:10px;background:var(--redbg);font-size:14px}
+h2{margin:22px 4px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:13px;color:var(--mut)}
+h2 .t{font-size:17px;color:var(--ink)}h2 .t small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.day.hot h2 .t,.day.late h2 .t{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.card.urgent{border-left:5px solid var(--red)}
+.ch{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ch .who{font-weight:700;font-size:16px}
+.ch .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.all{height:36px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:0 12px;cursor:pointer}
+.undoall,.copy{height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 12px;cursor:pointer}
+.ln{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.ch+.ln,.card>.ln:first-child{border-top:0}
+.pic{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#f3f1ee}
+.nopic{width:44px;height:44px;border-radius:8px;background:#f3f1ee}
+.nm{font-weight:600}
+.alt{font-size:14px;color:#3d3935}
+.sub{font-size:12px;color:var(--mut)}
+.epd{border:0;background:#f1eee9;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.q{font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.q small{font-size:12px;font-weight:400;color:var(--mut)}
+.note{grid-column:2/-1;font-size:13px;background:#f6f3ee;border-radius:6px;padding:4px 8px}
+.also{grid-column:2/-1;font-size:12px;color:var(--warn)}
+.btns{display:flex;flex-direction:column;gap:2px;align-items:stretch}
+.tick{height:36px;min-width:92px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px}
+.mv{height:26px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
+.ln.done{background:#fafaf8}.ln.done .nm,.ln.done .q{color:var(--mut);text-decoration:line-through}
+.ln.done .tick{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.cat{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px 2px;border-top:1px solid var(--line);background:#faf9f7}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;padding:6px 4px}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+.srow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer}
+.srow:first-child{border-top:0}.srow small{display:block;color:var(--mut);font-size:12px}.srow.on{background:#f3efe9;box-shadow:inset 4px 0 0 var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;z-index:9;box-shadow:0 4px 16px #0003;max-width:92vw}
+.toast button{height:36px;border:1px solid #fff;background:none;color:#fff;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer}
+.sheet{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--card);width:min(480px,100%);border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;max-height:90vh;overflow:auto}
+.opt{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;cursor:pointer;text-align:left;padding:0 14px}
+.opt.pick{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px}.opt.pick input{height:36px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.opt.cancel{text-align:center;color:var(--mut)}
+.help h3{margin:18px 0 6px;font-size:16px}.help p,.help li{font-size:15px}.help ol,.help ul{padding-left:20px}
+.help a{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(max-width:520px){.tick{min-width:80px}.ln{grid-template-columns:auto 1fr auto}.btns{grid-column:2/-1;flex-direction:row;justify-content:flex-end;gap:10px}.q{grid-column:3;grid-row:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>CP Order</h1><span class="mut" id="upd"></span><span class="sp"></span>
+    <button class="hbtn" id="reload" type="button"></button><button class="hbtn" id="helpbtn" type="button"></button>
+    <select id="lang" class="lang" aria-label="Language"><option value="en">English</option><option value="no">Norsk</option><option value="zh">中文</option></select></div>
+  <nav role="tablist">
+    <button role="tab" data-v="todo"><span id="n-todo"></span><span class="cnt" id="c-todo"></span></button>
+    <button role="tab" data-v="sub"><span id="n-sub"></span><span class="cnt" id="c-sub"></span></button>
+  </nav>
+</header>
+<main id="main"><div class="empty">Loading…</div></main>
+<script>window.CP_READ_TIMEOUT=45000;</script>
+<script src="config.js?v=1"></script>
+<script src="gas.js?v=9"></script>
+<script>
+{
+const I18N={
+en:{todo:'To order',sub:'Each list as sent',reload:'Refresh',help:'How it works',loading:'Loading…',updated:'Updated {t}',
+rule_todo:'Everything that still has to be ordered, <b>by the day it must be ordered</b>, then by category. If several people ask for the same item for the same day, it is <b>added up</b> into one line. Need it on another day? Tap <b>Move day</b>.',
+rule_sub:'Every list someone sent in (one count = one list), <b>exactly as they sent it</b>, before anything is added up. Tap one to see what was on it. Ticks here are the same ticks as in "To order".',
+today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'counts from {d}',
+n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
+ordered:'Ordered',ordered_on:'✓ Ordered',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
+stock:'stock',asked:'asked',also:'Also asked for {d} – check you don\'t order twice',moved:'Moved here from {d}',lines:'Lines',for_:'for',
+t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the to-order list',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
+which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
+nothing:'Nothing to order right now ✓',nosubs:'No lists sent in yet.',err:'Could not load. Check the internet and tap Refresh.',notsaved:'Not saved – check the internet and try again.',gen:'General note',
+cats:{},days:{}},
+no:{todo:'Skal bestilles',sub:'Hver liste som sendt',reload:'Oppdater',help:'Slik virker det',loading:'Laster…',updated:'Oppdatert {t}',
+rule_todo:'Alt som fortsatt skal bestilles, <b>etter dagen det må bestilles</b>, deretter etter kategori. Ber flere om samme vare til samme dag, blir det <b>lagt sammen</b> på én linje. Trenger du det en annen dag? Trykk <b>Flytt dag</b>.',
+rule_sub:'Hver liste noen har sendt inn (én telling = én liste), <b>nøyaktig slik den ble sendt</b>, før noe er lagt sammen. Trykk på en for å se hva som sto på den. Hakene her er de samme som under «Skal bestilles».',
+today:'I dag',tomorrow:'I morgen',overdue:'Forsinket',weekly:'Ukebestilling',weekly_sub:'tellinger fra {d}',
+n_to_order:'{n} å bestille',done:'✓ ferdig',x_of_y:'{a} av {b} å bestille',all:'Alt bestilt',all_undo:'✓ Alt bestilt · Angre',copy:'Kopier',
+ordered:'Bestilt',ordered_on:'✓ Bestilt',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
+stock:'lager',asked:'bedt om',also:'Også bedt om til {d} – pass på at du ikke bestiller dobbelt',moved:'Flyttet hit fra {d}',lines:'Linjer',for_:'til',
+t_card:'Kortet er merket som bestilt',t_line:'Merket som bestilt',t_back:'Tilbake på listen',t_moved:'Flyttet til {d}',undo:'Angre',copied:'Kopiert: {x}',copied_card:'Kopierte {n} linjer (EPD, antall, navn)',
+which:'Hvilken dag skal dette bestilles?',choose:'Velg en dag',go:'Flytt til valgt dag',back:'Tilbake dit det kom fra',cancel:'Avbryt',
+nothing:'Ingenting å bestille nå ✓',nosubs:'Ingen lister sendt inn ennå.',err:'Kunne ikke laste. Sjekk internett og trykk Oppdater.',notsaved:'Ikke lagret – sjekk internett og prøv igjen.',gen:'Generell merknad',
+cats:{Groceries:'Dagligvarer',Meat:'Kjøtt',Vegetables:'Grønnsaker',Drinks:'Drikke',Service:'Servering',Hygiene:'Renhold'},
+days:{Mon:'man',Tue:'tir',Wed:'ons',Thu:'tor',Fri:'fre',Sat:'lør',Sun:'søn'}},
+zh:{todo:'要订的',sub:'每张单原样',reload:'刷新',help:'使用说明',loading:'加载中…',updated:'{t} 更新',
+rule_todo:'所有还没订的东西，<b>先按哪天要订分</b>，再按分类分。同一天、同一样东西几个人都要，就<b>加在一起</b>成一行。要换一天订？点<b>换日期</b>。',
+rule_sub:'每个人交上来的每一张单（点一次货 = 一张单），<b>跟交上来时一模一样</b>，还没加在一起。点一张就能看那张单上有什么。这里的勾跟「要订的」里是同一个。',
+today:'今天',tomorrow:'明天',overdue:'已过期',weekly:'每周订货',weekly_sub:'{d} 起的点货',
+n_to_order:'{n} 项要订',done:'✓ 完成',x_of_y:'{b} 项里还有 {a} 项要订',all:'全部已订',all_undo:'✓ 全部已订 · 撤销',copy:'复制',
+ordered:'已订',ordered_on:'✓ 已订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
+stock:'库存',asked:'谁要的',also:'{d} 也有人要 – 小心别订两次',moved:'从 {d} 挪过来',lines:'明细',for_:'用于',
+t_card:'整张卡片已标为已订',t_line:'已标为已订',t_back:'已放回待订',t_moved:'已挪到 {d}',undo:'撤销',copied:'已复制：{x}',copied_card:'已复制 {n} 行（EPD、数量、名称）',
+which:'这个要哪天订？',choose:'选一天',go:'挪到选的那天',back:'挪回原来那天',cancel:'取消',
+nothing:'现在没有要订的 ✓',nosubs:'还没有人交单。',err:'加载失败。检查网络后点刷新。',notsaved:'没存上 – 检查网络再试一次。',gen:'备注',
+cats:{Groceries:'干货',Meat:'肉类',Vegetables:'蔬菜水果',Drinks:'饮料',Service:'服务用品',Hygiene:'清洁用品'},
+days:{Mon:'周一',Tue:'周二',Wed:'周三',Thu:'周四',Fri:'周五',Sat:'周六',Sun:'周日'}}};
+const HELP={
+en:`<h3>How the ordering system works</h3><ol>
+<li><b>Count.</b> Staff count on the <a href="inventory.html">Inventory count</a> page and write how much to order. Before sending they choose <i>When should this be ordered?</i>: Normal weekly, Today, Tomorrow or a date. Today/Tomorrow also sends a WhatsApp to "CP Order Responsible Group".</li>
+<li><b>Order (this page).</b> <i>To order</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
+<li>Order in Millum / with the supplier. Tap the grey <b>#EPD</b> number to copy it, or <b>Copy</b> on a card to copy all its lines.</li>
+<li>Then tap <b>Ordered</b> on the line, or <b>All ordered</b> on the card. Wrong tap? <b>Undo</b>. Everyone sees the same ticks.</li>
+<li>Needs to be ordered another day? <b>Move day</b>.</li>
+<li>Yellow text = the same item is also in another order. Check you don't order it twice.</li>
+<li><i>Each list as sent</i> shows one person's list exactly as sent.</li></ol>
+<h3>If this page does not work</h3><p>The Google Forms and the <b>CP Order List v2</b> sheet still work as before. Use the Order List and tell Ran.</p>`,
+no:`<h3>Slik virker bestillingssystemet</h3><ol>
+<li><b>Telling.</b> De ansatte teller på <a href="inventory.html">Inventory count</a> og skriver hvor mye som skal bestilles. Før de sender velger de <i>Når skal dette bestilles?</i>: vanlig ukebestilling, i dag, i morgen eller en dato. I dag/i morgen sender også en WhatsApp til «CP Order Responsible Group».</li>
+<li><b>Bestilling (denne siden).</b> <i>Skal bestilles</i> viser alt som ikke er bestilt ennå, etter bestillingsdag og så kategori. Samme vare, samme dag = lagt sammen.</li>
+<li>Bestill i Millum / hos leverandøren. Trykk på det grå <b>#EPD</b>-nummeret for å kopiere det, eller <b>Kopier</b> på et kort for å kopiere alle linjene.</li>
+<li>Trykk så <b>Bestilt</b> på linjen, eller <b>Alt bestilt</b> på kortet. Feil trykk? <b>Angre</b>. Alle ser de samme hakene.</li>
+<li>Skal det bestilles en annen dag? <b>Flytt dag</b>.</li>
+<li>Gul tekst = samme vare finnes også i en annen bestilling. Pass på at du ikke bestiller dobbelt.</li>
+<li><i>Hver liste som sendt</i> viser én persons liste nøyaktig slik den ble sendt.</li></ol>
+<h3>Hvis siden ikke virker</h3><p>Google-skjemaene og arket <b>CP Order List v2</b> virker som før. Bruk Order List og si fra til Ran.</p>`,
+zh:`<h3>订货系统怎么用</h3><ol>
+<li><b>点货。</b>员工在 <a href="inventory.html">Inventory count</a> 页面点货，写上要订多少。交单前选<i>什么时候订</i>：正常每周订、今天、明天或者某一天。选今天/明天会同时发 WhatsApp 到「CP Order Responsible Group」。</li>
+<li><b>下单（就是这个页面）。</b><i>要订的</i>里是所有还没订的东西，先按哪天订分，再按分类分。同一天同一样东西会加在一起。</li>
+<li>去 Millum 或供应商那里下单。点灰色的 <b>#EPD</b> 号码就能复制，点卡片上的<b>复制</b>可以复制整张卡。</li>
+<li>订好了点这一行的<b>已订</b>，或者卡片上的<b>全部已订</b>。点错了点<b>撤销</b>。所有人看到的勾都一样。</li>
+<li>要换一天订？点<b>换日期</b>。</li>
+<li>黄色字 = 这样东西在另一张单里也有，小心别订两次。</li>
+<li><i>每张单原样</i>可以看某个人交的那一张单。</li></ol>
+<h3>如果这个页面打不开</h3><p>Google 表单和 <b>CP Order List v2</b> 表照常能用。先用 Order List，再告诉 Ran。</p>`};
+const CATORDER=['Groceries','Meat','Vegetables','Mandarinen','Drinks','Service','Hygiene'];
+let LANG='en';try{LANG=localStorage.getItem('cpo-lang')||'en'}catch(e){}
+const T=(k,v)=>{let s=(I18N[LANG][k]??I18N.en[k]);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+const catName=c=>I18N[LANG].cats[c]||c;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n===''||n==null?'':String(Math.round(n*100)/100).replace('.',',');
+const $=id=>document.getElementById(id);
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return new Date(+m[1],m[2]-1,+m[3])};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const wdLabel=s=>{const d=pd(s);const w=DN[d.getDay()];return (I18N[LANG].days[w]||w)+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
+const wd=s=>String(s).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/,m=>I18N[LANG].days[m]||m);
+let D=null,view='todo',pick='',busy=false;
+const isW=d=>d[0]==='W';
+const dayTitle=d=>isW(d)?T('weekly'):d===D.today?T('today'):d===addD(D.today,1)?T('tomorrow'):(d<D.today?T('overdue')+' · ':'')+wdLabel(d);
+const daySub=d=>isW(d)?T('weekly_sub',{d:wdLabel(d.slice(1))}):(d===D.today||d===addD(D.today,1)?wdLabel(d):'');
+const dayKey=d=>isW(d)?addD(d.slice(1),2)+'b':d+'a';
+const subOf=k=>D.subs.find(s=>s.key===k)||{who:'?',list:'',when:''};
+function merged(){
+  const m={};
+  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,st:'',alt:x.alt,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
+  return Object.values(m);
+}
+const isDone=g=>g.parts.every(x=>x.ord);
+function lineHTML(g,showWho,also){
+  const d=isDone(g),ids=g.parts.map(x=>x.k).join('\n');
+  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par))].filter(Boolean).join(' · ');
+  const who=showWho?g.parts.map(x=>esc(subOf(x.sub).who)+' '+fmt(x.q)).join(' + '):'';
+  const notes=g.parts.filter(x=>x.note).map(x=>esc(x.note)).join(' | ');
+  const moved=g.parts.filter(x=>x.day!==x.day0);
+  return `<div class="ln${d?' done':''}">${g.img?`<img class="pic" src="${esc(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
+  <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
+  <div class="q">${fmt(g.q)} <small>${esc(g.u)}</small></div>
+  <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>${d?'':`<button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
+  ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}</div>`;
+}
+function cardHTML(title,groups,opts){
+  const open=groups.filter(g=>!isDone(g)).length,ids=groups.flatMap(g=>g.parts.map(x=>x.k)).join('\n');
+  const cats=[...new Set(groups.map(g=>g.cat))];
+  const body=cats.map(c=>{const gs=groups.filter(g=>g.cat===c);return (cats.length>1?`<div class="cat">${esc(catName(c))}</div>`:'')+gs.map(g=>lineHTML(g,opts.who,opts.also&&opts.also(g))).join('')}).join('');
+  const copyTxt=groups.filter(g=>!isDone(g)||!open).map(g=>[g.art||'-',fmt(g.q)+' '+(g.u||''),g.nm].join('\t')).join('\n');
+  return `<div class="card${opts.red&&open?' urgent':''}"><div class="ch"><span class="who">${esc(title)}</span>${open?`<span class="mut">${T('x_of_y',{a:open,b:groups.length})}</span>`:''}
+  <span class="r"><button class="copy" data-copycard="${esc(copyTxt)}" data-n="${groups.length}">${T('copy')}</button>${open?`<button class="all" data-ids="${esc(ids)}" data-on="1">${T('all')}</button>`:`<button class="undoall" data-ids="${esc(ids)}" data-on="0">${T('all_undo')}</button>`}</span></div>${body}</div>`;
+}
+function render(){
+  document.documentElement.lang=LANG==='zh'?'zh':LANG==='no'?'nb':'en';
+  $('n-todo').textContent=T('todo');$('n-sub').textContent=T('sub');$('reload').textContent=busy?T('loading'):T('reload');$('helpbtn').textContent=T('help');
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  const m=$('main');
+  if(view==='help'){m.innerHTML=`<div class="help">${HELP[LANG]}</div>`;return}
+  if(!D){m.innerHTML=busy?`<div class="empty">${T('loading')}</div>`:`<div class="msg">${T('err')}</div>`;return}
+  const G=merged();let h='';
+  $('c-todo').textContent=G.filter(g=>!isDone(g)).length;
+  $('c-sub').textContent=D.subs.length;
+  if(D.warn&&D.warn.length)h+=`<div class="msg">${D.warn.map(esc).join('<br>')}</div>`;
+  if(view==='todo'){
+    h+=`<p class="rule">${T('rule_todo')}</p>`;
+    let days=[...new Set(G.map(g=>g.day))];
+    if(!days.includes('W'+D.cycle))days.push('W'+D.cycle);
+    days=days.filter(d=>{const gd=G.filter(g=>g.day===d);if(gd.some(g=>!isDone(g)))return true;return isW(d)?d==='W'+D.cycle:d>=addD(D.today,-1)}).sort((a,b)=>dayKey(a)<dayKey(b)?-1:1);
+    const also=g=>{const o=G.filter(x=>x!==g&&x.day!==g.day&&(isW(x.day)||isW(g.day))&&(x.art||x.nm)===(g.art||g.nm)&&!isDone(x));return o.length?o.map(x=>dayTitle(x.day)+' ('+fmt(x.q)+')').join(', '):''};
+    if(!G.some(g=>!isDone(g)))h+=`<div class="empty">${T('nothing')}</div>`;
+    days.forEach(d=>{
+      const gd=G.filter(g=>g.day===d),od=gd.filter(g=>!isDone(g)).length;
+      const cls=d===D.today&&od?' hot':(!isW(d)&&d<D.today&&od?' late':'');
+      h+=`<section class="day${cls}"><h2><span class="t">${esc(dayTitle(d))}<small>${esc(daySub(d))}</small></span><span>${od?T('n_to_order',{n:od}):(gd.length?T('done'):'')}</span></h2>`;
+      const cats=[...new Set(gd.map(g=>g.cat))].sort((a,b)=>CATORDER.indexOf(a)-CATORDER.indexOf(b));
+      const cards=cats.map(c=>({c,gs:gd.filter(g=>g.cat===c)}));
+      const op=cards.filter(c=>c.gs.some(g=>!isDone(g))),dn=cards.filter(c=>c.gs.every(isDone));
+      h+=op.map(c=>cardHTML(catName(c.c),c.gs,{who:true,red:!isW(d)&&d<=D.today,also})).join('');
+      if(dn.length)h+=`<details><summary>${T('done_n',{n:dn.length})}</summary>${dn.map(c=>cardHTML(catName(c.c),c.gs,{who:true})).join('')}</details>`;
+      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}</div></div><div class="q"><small>${esc(r.u)}</small></div><span></span></div>`).join('')}</div></details>`;
+      h+='</section>';
+    });
+  }
+  if(view==='sub'){
+    h+=`<p class="rule">${T('rule_sub')}</p>`;
+    const list=[...D.subs].sort((a,b)=>b.ts-a.ts);
+    if(!list.length)h+=`<div class="empty">${T('nosubs')}</div>`;
+    else{
+      if(!pick||!list.find(s=>s.key===pick))pick=list[0].key;
+      h+=`<div class="card">${list.map(s=>{const rs=D.lines.filter(x=>x.sub===s.key),o=rs.filter(x=>!x.ord).length;return `<button class="srow${s.key===pick?' on':''}" data-pick="${esc(s.key)}"><span><b>${esc(s.who)}</b> · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}${s.days.length?' · '+T('for_')+' '+esc(s.days.map(dayTitle).join(', ')):''}</small></span><span class="mut">${rs.length?(o?T('n_to_order',{n:o}):T('done')):''}</span></button>`}).join('')}</div>`;
+      const s=subOf(pick),rs=D.lines.filter(x=>x.sub===pick).map(x=>({...x,parts:[x]}));
+      h+=`<h2><span class="t">${esc(s.who)} · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}</small></span></h2>`;
+      if(s.notes&&s.notes.length)h+=`<div class="card"><div class="ln"><span></span><div><div class="sub">${T('gen')}</div>${s.notes.map(esc).join('<br>')}</div></div></div>`;
+      if(rs.length)h+=cardHTML(T('lines'),rs,{});
+    }
+  }
+  m.innerHTML=h;
+}
+function load(){
+  busy=true;render();
+  google.script.run.withSuccessHandler(d=>{D=d;busy=false;$('upd').textContent=T('updated',{t:new Date().toTimeString().slice(0,5)});render()})
+    .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).orderGetData({});
+}
+let last=null,tt=0;
+function save(changes,msg,undoChanges){
+  // update screen first, then save; if saving fails, put it back
+  const prev=changes.map(c=>{const l=D.lines.find(x=>x.k===c.k);return {k:c.k,ord:l.ord,day:l.day===l.day0?'':l.day}});
+  apply(changes);render();if(msg)toast(msg);last=undoChanges===false?null:prev;
+  google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{apply(prev);render();toast(T('notsaved'))}).orderSet(changes);
+}
+function apply(ch){ch.forEach(c=>{const l=D.lines.find(x=>x.k===c.k);if(!l)return;if(c.ord!==undefined)l.ord=!!c.ord;if(c.day!==undefined)l.day=c.day||l.day0})}
+function undo(){if(!last)return;const p=last;last=null;hideToast();save(p,null,false)}
+function toast(msg,noUndo){hideToast();const d=document.createElement('div');d.className='toast';d.id='toast';d.innerHTML='<span></span>'+(last&&!noUndo?'<button data-undo="1">'+T('undo')+'</button>':'');d.firstChild.textContent=msg;document.body.appendChild(d);clearTimeout(tt);tt=setTimeout(hideToast,8000)}
+function hideToast(){const d=$('toast');if(d)d.remove()}
+function openMove(ids,from){closeMove();
+  const keys=ids.split('\n'),moved=keys.some(k=>{const l=D.lines.find(x=>x.k===k);return l&&l.day!==l.day0});
+  const opts=[[D.today,T('today')+' · '+wdLabel(D.today)],[addD(D.today,1),T('tomorrow')+' · '+wdLabel(addD(D.today,1))]].filter(o=>o[0]!==from);
+  const d=document.createElement('div');d.className='sheet';d.id='sheet';
+  d.innerHTML='<div class="sh"><b>'+T('which')+'</b>'+opts.map(o=>'<button data-to="'+o[0]+'" class="opt">'+esc(o[1])+'</button>').join('')
+  +'<label class="opt pick">'+T('choose')+' <input type="date" id="mvdate" min="'+D.today+'" value="'+addD(D.today,2)+'"></label><button class="opt" data-todate="1">'+T('go')+'</button>'
+  +(moved?'<button class="opt" data-back="1">'+T('back')+'</button>':'')+'<button class="opt cancel" data-cancel="1">'+T('cancel')+'</button></div>';
+  d.dataset.ids=ids;document.body.appendChild(d);
+  d.addEventListener('click',e=>{if(e.target===d)closeMove()});
+}
+function closeMove(){const d=$('sheet');if(d)d.remove()}
+function moveTo(day){const s=$('sheet');const keys=s.dataset.ids.split('\n');closeMove();save(keys.map(k=>({k,day:day==null?'':day})),T('t_moved',{d:day==null?'':dayTitle(day)}))}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg,true)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg,true)}catch(x){}ta.remove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.v){view=t.dataset.v;render();window.scrollTo(0,0);return}
+  if(t.id==='helpbtn'){view=view==='help'?'todo':'help';render();window.scrollTo(0,0);return}
+  if(t.id==='reload'){load();return}
+  if(t.dataset.undo){undo();return}
+  if(t.dataset.cancel){closeMove();return}
+  if(t.dataset.todate){const v=$('mvdate').value;if(v)moveTo(v);return}
+  if(t.dataset.back){moveTo(null);return}
+  if(t.dataset.to){moveTo(t.dataset.to);return}
+  if(t.dataset.move){openMove(t.dataset.move,t.dataset.from);return}
+  if(t.dataset.pick){pick=t.dataset.pick;render();return}
+  if(t.dataset.copy){copy(t.dataset.copy,T('copied',{x:t.dataset.copy}));return}
+  if(t.dataset.copycard!==undefined){copy(t.dataset.copycard,T('copied_card',{n:t.dataset.copycard.split('\n').filter(Boolean).length}));return}
+  if(t.dataset.ids){const keys=t.dataset.ids.split('\n'),on=t.dataset.on==='1';save(keys.map(k=>({k,ord:on})),on?(t.classList.contains('all')?T('t_card'):T('t_line')):T('t_back'))}
+});
+$('lang').value=LANG;
+$('lang').addEventListener('change',e=>{LANG=e.target.value;try{localStorage.setItem('cpo-lang',LANG)}catch(x){};render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!busy)load()});
+setInterval(()=>{if(!document.hidden&&!busy&&!$('sheet'))load()},180000);
+load();
+}
+</script>
+</body>
+</html>
