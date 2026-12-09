@@ -58,6 +58,9 @@ dialog::backdrop{background:#0008}
 .dh{padding:16px 16px 8px}.db{padding:0 16px;overflow:auto;max-height:55vh}.df{padding:12px 16px 16px;display:flex;gap:10px;justify-content:flex-end}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.od{padding:10px 16px;border-top:1px solid var(--line)}.od b{display:block;margin-bottom:6px}
+.odc{display:flex;flex-wrap:wrap;gap:6px}.odc button{height:38px;border:1px solid var(--line);border-radius:19px;background:transparent;color:var(--ink);padding:0 12px;font-size:14px;cursor:pointer}
+.odc button.on{background:var(--red);border-color:var(--red);color:#fff}.odc input{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:14px;background:var(--card);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .ph{margin-top:6px;margin-left:10px;border:0;background:none;color:var(--mut);font-size:13px;padding:6px 0;cursor:pointer;text-decoration:underline}
 .thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;float:right;margin-left:8px}
@@ -98,11 +101,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </main>
 <div class="msg" id="boot" style="margin:20px">Loading items…</div>
 <div class="foot" id="foot" hidden><button class="btn sec" id="clear" type="button">Clear</button><span class="mut" id="sum" style="flex:1"></span><button class="btn" id="go" type="button" disabled>Review &amp; send</button></div>
-<dialog id="dlg"><div class="dh"><h2 style="margin:0;font-size:20px">Check before sending</h2><div class="mut" id="dsub"></div></div><div class="db" id="dbody"></div><div class="df"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="send" type="button">Send</button></div></dialog>
+<dialog id="dlg"><div class="dh"><h2 style="margin:0;font-size:20px">Check before sending</h2><div class="mut" id="dsub"></div></div><div class="db" id="dbody"></div><div class="od"><b>When should this be ordered?</b><div class="odc" id="odc"><button type="button" data-d="">Normal weekly order</button><button type="button" data-d="0">Today</button><button type="button" data-d="1">Tomorrow</button><button type="button" data-d="2">Day after</button><input type="date" id="odate" aria-label="Pick a date"></div><div class="mut" id="odtxt" style="margin-top:6px"></div></div><div class="df"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="send" type="button">Send</button></div></dialog>
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-08b',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
+const APP='web 2026-12-09a',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -214,20 +217,29 @@ $('go').addEventListener('click',()=>{
     return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
   const V=visible(),miss=V.length-V.filter(it=>num((state[it.name]||{}).stock)!=='').length;
   if(miss)$('dbody').insertAdjacentHTML('beforeend',`<p class="mut">${miss} of your items have no count. That is fine for a top-up order.</p>`);
-  $('dlg').showModal();
+  setOD(orderDate&&orderDate>=plus(0)?orderDate:'');$('dlg').showModal();
 });
 $('back').addEventListener('click',()=>$('dlg').close());
+let orderDate='';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+function setOD(v){orderDate=v||'';$('odate').min=plus(0);$('odate').value=orderDate;
+  document.querySelectorAll('#odc button').forEach(b=>b.classList.toggle('on',b.dataset.d===''?!orderDate:plus(+b.dataset.d)===orderDate));
+  $('odtxt').textContent=orderDate?'Order by '+new Date(orderDate+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(orderDate<=plus(1)?' – urgent, the manager gets a WhatsApp message.':''):'Goes into the normal weekly order.'}
+document.querySelectorAll('#odc button').forEach(b=>b.addEventListener('click',()=>setOD(b.dataset.d===''?'':plus(+b.dataset.d))));
+$('odate').addEventListener('change',()=>setOD($('odate').value<plus(0)?plus(0):$('odate').value));
+setOD('');
 $('send').addEventListener('click',()=>{
   const b=$('send');b.disabled=true;b.textContent='Sending…';
   google.script.run.withSuccessHandler(r=>{
     lines().forEach(x=>{if(x.stock!=='')last[x.name]={v:x.stock,d:'today'}});
-    state={};photos={};$('extraTxt').value='';save();$('dlg').close();render();
+    state={};photos={};$('extraTxt').value='';save();setOD('');$('dlg').close();render();
     const bad=Object.keys(r.fwd||{}).filter(k=>r.fwd[k]==='failed');
     $('status').hidden=false;$('status').className=bad.length?'msg':'msg ok';
-    $('status').textContent=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not sent to the Order List)':'')+(bad.length?` Saved, but not passed on to: ${bad.join(', ')}. Tell the manager.`:'');window.scrollTo({top:0});
+    $('status').textContent=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not sent to the Order List)':'')+(bad.length?` Saved, but not passed on to: ${bad.join(', ')}. Tell the manager.`:'')+(r.wa==='sent'?' The manager got a WhatsApp message.':(r.wa&&r.wa!=='nothing to order'?' Urgent: please also tell the manager yourself.':''));window.scrollTo({top:0});
     b.disabled=false;b.textContent='Send';
   }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Ask the manager before sending again.';b.disabled=false;b.textContent='Send'})
-  .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim()});
+  .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),orderDate});
 });
 $('ver').textContent='Version '+APP;
 load();
