@@ -13,13 +13,13 @@
    IDEA: the paper count sheet on a clipboard – one line per item, ruled, area by area
    PICTURE: the list itself, big tap targets, red mark where stock is under PAR
    COLOUR and TYPE: white sheet, near-black ink, China Palace red accent; Schibsted Grotesk
-   LAYOUT: sticky top bar (name, area chips, progress), list, sticky bottom submit */
+   LAYOUT: top bar scrolls away (more items visible with the number keyboard), round ▲ button brings it back, sticky bottom submit hidden while typing */
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#141312);--card:light-dark(#fff,#1e1c1b);--ink:light-dark(#1a1817,#f1eeea);--mut:light-dark(#6d6862,#a39d96);--line:light-dark(#e3dfd9,#33302d);--red:#c3242b;--redbg:light-dark(#fbe9e9,#3a1d1d);--ok:light-dark(#1f6b3a,#7fd19a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 button,input,textarea{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 8px}
+.top{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 h1{font-size:20px;margin:0;line-height:1.1}
 .tag{font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:2px 6px}
@@ -41,12 +41,15 @@ main{max-width:720px;margin:0 auto;padding:6px 10px}
 .meta b{color:var(--ink);font-weight:600}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .lbl{font-size:12px;color:var(--mut);margin-bottom:3px}
+.lbl .u{font-weight:700;color:var(--ink);background:light-dark(#f1eeea,#2a2725);border-radius:4px;padding:0 5px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:44px}
 .step button{border:0;background:light-dark(#f1eeea,#2a2725);font-size:22px;cursor:pointer}
 .step input{border:0;text-align:center;font-size:18px;font-weight:600;background:transparent;width:100%}
 .sug{margin-top:6px;border:1px dashed var(--red);color:var(--red);background:transparent;border-radius:8px;height:32px;padding:0 10px;font-size:13px;cursor:pointer}
 .nt{margin-top:8px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:transparent;font-size:16px;resize:vertical}
 .addnote{margin-top:6px;border:0;background:none;color:var(--mut);font-size:13px;padding:6px 0;cursor:pointer;text-decoration:underline}
+#up{position:fixed;right:14px;bottom:84px;z-index:6;width:52px;height:52px;border-radius:26px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-size:20px;box-shadow:0 2px 10px #0004}
+body.typing .foot,body.typing #up{display:none}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5}
 .btn{height:48px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;font-size:16px}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -101,12 +104,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
   <p class="mut" style="margin:18px 4px" id="foottxt">Every submit is kept; nothing is overwritten. <span id="ver"></span></p>
 </main>
 <div class="msg" id="boot" style="margin:20px">Loading items…</div>
+<button id="up" type="button" hidden aria-label="Back to top: lists and search">▲</button>
 <div class="foot" id="foot" hidden><button class="btn sec" id="clear" type="button">Clear</button><span class="mut" id="sum" style="flex:1"></span><button class="btn" id="go" type="button" disabled>Review &amp; send</button></div>
 <dialog id="dlg"><div class="dh"><h2 style="margin:0;font-size:20px">Check before sending</h2><div class="mut" id="dsub"></div></div><div class="db" id="dbody"></div><div class="od"><b>When should this be ordered?</b><div class="odc" id="odc"><button type="button" data-d="">Normal weekly order</button><button type="button" data-d="0">Today</button><button type="button" data-d="1">Tomorrow</button><button type="button" data-d="2">Day after</button><input type="date" id="odate" aria-label="Pick a date"></div><div class="mut" id="odtxt" style="margin-top:6px"></div></div><div class="df"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="send" type="button">Send</button></div></dialog>
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-10d',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-10e',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -194,8 +198,8 @@ function render(){
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(it.img)}" alt="" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
 <div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b> (${esc(ld)})</span>${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
-<div class="f"><div><div class="lbl">In stock</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
-<div><div class="lbl">Order</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
+<div class="f"><div><div class="lbl">In stock${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
+<div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
 <label class="ph">📷 Photo for this count<input type="file" accept="image/\x2a" capture="environment" data-photo="1" hidden></label>${it.img?'':'<label class="ph">🖼 Set item picture<input type="file" accept="image/\x2a" capture="environment" data-itemphoto="1" hidden></label>'}${photos[it.name]?'<span class="phok">photo added ✓</span>':''}
@@ -234,7 +238,7 @@ $('go').addEventListener('click',()=>{
   $('dsub').textContent=`${L.length+(ex?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
   const lists=[...new Set(L.map(x=>x.list))].sort((a,b)=>LIST_ORDER.indexOf(a)-LIST_ORDER.indexOf(b));
   $('dbody').innerHTML=lists.map(li=>{const O=ords.filter(x=>x.list===li),c=L.filter(x=>x.list===li).length;
-    return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
+    return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))} ${esc(x.unit)}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
   const V=visible(),miss=V.length-V.filter(it=>num((state[it.name]||{}).stock)!=='').length;
   if(miss)$('dbody').insertAdjacentHTML('beforeend',`<p class="mut">${miss} of your items have no count. That is fine for a top-up order.</p>`);
   setOD(orderDate&&orderDate>=plus(0)?orderDate:'');$('dlg').showModal();
@@ -266,6 +270,18 @@ $('send').addEventListener('click',()=>{
   }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Ask the manager before sending again.';b.disabled=false;b.textContent='Send'})
   .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),orderDate});
 });
+// Top bar is not stuck to the screen: on small phones with the number keyboard open it left room for only one item.
+// While typing a number: hide the bottom bar too and keep the item in view. ▲ button goes back to lists + search.
+(function(){
+  const up=$('up');let t;
+  const show=()=>{up.hidden=$('top').hidden||window.scrollY<$('top').offsetHeight+40};
+  addEventListener('scroll',show,{passive:true});
+  up.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+  document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('#main input,#main textarea'))return;
+    clearTimeout(t);document.body.classList.add('typing');
+    setTimeout(()=>{const c=el.closest('.it')||el;c.scrollIntoView({block:'start',behavior:'smooth'})},350)});
+  document.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('#main input,#main textarea')))document.body.classList.remove('typing');show()},250)});
+})();
 $('ver').textContent='Version '+APP;
 load();
 })();
