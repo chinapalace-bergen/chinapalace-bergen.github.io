@@ -91,7 +91,7 @@ rule_todo:'Everything that still has to be ordered, <b>by the day it must be ord
 rule_sub:'Every list someone sent in (one count = one list), <b>exactly as they sent it</b>, before anything is added up. Tap one to see what was on it. Ticks here are the same ticks as in "To order".',
 today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'counts from {d}',
 n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
-ordered:'Ordered',ordered_on:'✓ Ordered',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
+ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
 stock:'stock',asked:'asked',also:'Also asked for {d} – check you don\'t order twice',moved:'Moved here from {d}',lines:'Lines',for_:'for',
 t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the to-order list',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
 which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
@@ -102,7 +102,7 @@ rule_todo:'Alt som fortsatt skal bestilles, <b>etter dagen det må bestilles</b>
 rule_sub:'Hver liste noen har sendt inn (én telling = én liste), <b>nøyaktig slik den ble sendt</b>, før noe er lagt sammen. Trykk på en for å se hva som sto på den. Hakene her er de samme som under «Skal bestilles».',
 today:'I dag',tomorrow:'I morgen',overdue:'Forsinket',weekly:'Ukebestilling',weekly_sub:'tellinger fra {d}',
 n_to_order:'{n} å bestille',done:'✓ ferdig',x_of_y:'{a} av {b} å bestille',all:'Alt bestilt',all_undo:'✓ Alt bestilt · Angre',copy:'Kopier',
-ordered:'Bestilt',ordered_on:'✓ Bestilt',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
+ordered:'Bestilt',was:'var',ordered_on:'✓ Bestilt',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
 stock:'lager',asked:'bedt om',also:'Også bedt om til {d} – pass på at du ikke bestiller dobbelt',moved:'Flyttet hit fra {d}',lines:'Linjer',for_:'til',
 t_card:'Kortet er merket som bestilt',t_line:'Merket som bestilt',t_back:'Tilbake på listen',t_moved:'Flyttet til {d}',undo:'Angre',copied:'Kopiert: {x}',copied_card:'Kopierte {n} linjer (EPD, antall, navn)',
 which:'Hvilken dag skal dette bestilles?',choose:'Velg en dag',go:'Flytt til valgt dag',back:'Tilbake dit det kom fra',cancel:'Avbryt',
@@ -114,7 +114,7 @@ rule_todo:'所有还没订的东西，<b>先按哪天要订分</b>，再按分�
 rule_sub:'每个人交上来的每一张单（点一次货 = 一张单），<b>跟交上来时一模一样</b>，还没加在一起。点一张就能看那张单上有什么。这里的勾跟「要订的」里是同一个。',
 today:'今天',tomorrow:'明天',overdue:'已过期',weekly:'每周订货',weekly_sub:'{d} 起的点货',
 n_to_order:'{n} 项要订',done:'✓ 完成',x_of_y:'{b} 项里还有 {a} 项要订',all:'全部已订',all_undo:'✓ 全部已订 · 撤销',copy:'复制',
-ordered:'已订',ordered_on:'✓ 已订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
+ordered:'已订',was:'原',ordered_on:'✓ 已订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
 stock:'库存',asked:'谁要的',also:'{d} 也有人要 – 小心别订两次',moved:'从 {d} 挪过来',lines:'明细',for_:'用于',
 t_card:'整张卡片已标为已订',t_line:'已标为已订',t_back:'已放回待订',t_moved:'已挪到 {d}',undo:'撤销',copied:'已复制：{x}',copied_card:'已复制 {n} 行（EPD、数量、名称）',
 which:'这个要哪天订？',choose:'选一天',go:'挪到选的那天',back:'挪回原来那天',cancel:'取消',
@@ -170,14 +170,15 @@ const dayKey=d=>isW(d)?addD(d.slice(1),2)+'b':d+'a';
 const subOf=k=>D.subs.find(s=>s.key===k)||{who:'?',list:'',when:''};
 function merged(){
   const m={};
-  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,full:x.full,ims:x.ims,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
+  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,full:x.full,ims:x.ims,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,pm:x.pm,pfx:x.pfx,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
   return Object.values(m);
 }
+const parTag=g=>g.pm?' · auto'+(g.pfx!==''&&g.pfx!=null&&Number(g.pfx)!==Number(g.par)?' ('+T('was')+' '+fmt(g.pfx)+')':''):'';
 const isDone=g=>g.parts.every(x=>x.ord);
 function othHTML(s){return s?String(s).split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(x=>{const n=(x.match(/\d{3,}$/)||[x])[0];return `<button class="epd oth" data-copy="${esc(n)}">${esc(x)}</button> `}).join(''):''}
 function lineHTML(g,showWho,also){
   const d=isDone(g),ids=g.parts.map(x=>x.k).join('\n');
-  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par))].filter(Boolean).join(' · ');
+  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par)+parTag(g))].filter(Boolean).join(' · ');
   const who=showWho?g.parts.map(x=>esc(subOf(x.sub).who)+' '+fmt(x.q)).join(' + '):'';
   const notes=g.parts.filter(x=>x.note).map(x=>esc(x.note)).join(' | ');
   const moved=g.parts.filter(x=>x.day!==x.day0);
@@ -222,7 +223,7 @@ function render(){
       const op=cards.filter(c=>c.gs.some(g=>!isDone(g))),dn=cards.filter(c=>c.gs.every(isDone));
       h+=op.map(c=>cardHTML(catName(c.c),c.gs,{who:true,red:!isW(d)&&d<=D.today,also})).join('');
       if(dn.length)h+=`<details><summary>${T('done_n',{n:dn.length})}</summary>${dn.map(c=>cardHTML(catName(c.c),c.gs,{who:true})).join('')}</details>`;
-      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${othHTML(r.oth)}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}</div></div><div class="q"><small>${esc(r.u)}</small></div><span></span></div>`).join('')}</div></details>`;
+      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${othHTML(r.oth)}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}${parTag(r)}</div></div><div class="q"><small>${esc(r.u)}</small></div><span></span></div>`).join('')}</div></details>`;
       h+='</section>';
     });
   }
