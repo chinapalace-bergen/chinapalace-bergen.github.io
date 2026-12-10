@@ -73,6 +73,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .lnk{border:0;background:none;color:var(--red);font-size:14px;padding:6px 0;cursor:pointer;text-decoration:underline}
 .tog{height:36px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0 12px;font-size:14px;cursor:pointer}
 .tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg[hidden]{display:none}
+.seg button{border:0;background:var(--card);color:var(--ink);height:34px;padding:0 12px;font-size:14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
 .pick{max-width:520px;margin:30px auto;padding:0 16px}
 .pick h2{font-size:22px;margin:0 0 6px}
 .pick button{display:block;width:100%;text-align:left;height:56px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:18px;font-weight:600;padding:0 16px;cursor:pointer}
@@ -84,7 +89,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <body>
 <header class="top" id="top" hidden>
   <div class="row"><h1>Inventory count</h1><span class="tag" id="testtag" hidden>TEST</span><span class="mut" id="wk"></span></div>
-  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><span style="flex:1"></span><button class="tog" id="all" type="button" aria-pressed="false">Show all items</button></div>
+  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
+  <div class="mut" id="showing" style="font-size:12px;margin-top:4px"></div>
   <input id="who" class="name" placeholder="Your name" autocomplete="name" aria-label="Your name" hidden style="margin-top:8px">
   <div class="row" style="margin-top:6px"><span class="mut" id="prog">0 / 0 counted</span></div>
   <div class="chips" id="chips" role="toolbar" aria-label="Storage areas"></div>
@@ -112,7 +118,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-10g',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-10h',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -169,11 +175,13 @@ function setMe(w){
   $('pick').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;$('status').hidden=true;$('extra').hidden=false;
   $('whoName').textContent=me||'everything';
   $('who').hidden=!!me;if(me)$('who').value=me;
-  $('all').hidden=!me;$('all').setAttribute('aria-pressed',showAll);
+  $('all').hidden=!me;
   render();
 }
 $('change').addEventListener('click',()=>{localStorage.removeItem(WHO);history.replaceState(null,'',location.pathname);pick()});
-$('all').addEventListener('click',()=>{showAll=!showAll;$('all').setAttribute('aria-pressed',showAll);$('all').textContent=showAll?'Only my items':'Show all items';area='All';render()});
+// My items | All items: the dark side with ✓ is what you see now (10.12, Ran found the old single button confusing)
+function segUI(){document.querySelectorAll('#all [data-seg]').forEach(b=>{const on=(b.dataset.seg==='all')===showAll;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+(b.dataset.seg==='all'?'All items':'My items')});$('showing').textContent='Showing: '+(showAll?'all items':'only '+me+"'s items")+' ('+visible().length+')'}
+$('all').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const v=b.dataset.seg==='all';if(v===showAll)return;showAll=v;area='All';render()});
 function load(){
   if(!started){let c=null;try{c=JSON.parse(localStorage.getItem(DATA)||'null')}catch(e){}if(c&&c.items&&c.items.length)start(c,true)}
   let done=false;setTimeout(()=>{if(done)return;if(started)net('Weak connection: showing the list saved on this phone. You can count now; it is all kept on the phone. Send when you have good signal or Wi-Fi.');else $('boot').textContent='Google is slow right now – still trying, please wait…'},8000);
@@ -207,9 +215,10 @@ ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
 <label class="ph">📷 Photo for this count<input type="file" accept="image/\x2a" capture="environment" data-photo="1" hidden></label>${it.img?'':'<label class="ph">🖼 Set item picture<input type="file" accept="image/\x2a" capture="environment" data-itemphoto="1" hidden></label>'}${photos[it.name]?'<span class="phok">photo added ✓</span>':''}
 </div>`});
-  $('list').innerHTML=html||'<p class="mut" style="margin:20px 4px">No items here. Tap "Show all items" or change name.</p>';summary();
+  $('list').innerHTML=html||'<p class="mut" style="margin:20px 4px">No items here. Tap "All items" or change name.</p>';summary();
 }
 function summary(){
+  segUI();
   const V=visible();
   const n=V.filter(it=>num((state[it.name]||{}).stock)!=='').length,o=items.filter(it=>num((state[it.name]||{}).order)>0).length;
   $('prog').textContent=`${n} / ${V.length} counted`;$('barfill').style.width=(V.length?100*n/V.length:0)+'%';
