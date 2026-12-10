@@ -90,6 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </header>
 <div class="pick" id="pick" hidden></div>
 <main id="main" hidden>
+  <div class="msg" id="net" hidden></div>
   <div class="msg" id="status">Loading items…</div>
   <div id="list"></div>
   <div class="it" id="extra" hidden>
@@ -105,7 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-10c',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
+const APP='web 2026-12-10d',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -119,10 +120,20 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');state=d.state||{};$('who
 const mine=it=>!me||it.who.some(w=>norm(w)===norm(me));
 const visible=()=>items.filter(it=>showAll||mine(it));
 
-function start(d){
-  items=d.items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true}));last=d.last;people=d.people||[];test=!!d.test;
-  $('wk').textContent=d.week;$('testtag').hidden=!test;
-  $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
+// The item list is kept on the phone, so the page opens at once even when Google or the mobile signal is slow.
+let started=false,sig='';
+const net=t=>{const n=$('net');n.hidden=!t;n.textContent=t||''};
+function start(d,fromPhone){
+  const s2=JSON.stringify([d.items,d.last,d.people,d.test]);
+  if(!fromPhone)try{localStorage.setItem(DATA,JSON.stringify(d))}catch(e){}
+  if(started){ // fresh list arrived after the saved one was shown
+    $('wk').textContent=d.week;
+    if(s2===sig)return thumbs();
+    const go=()=>{sig=s2;apply(d);render();thumbs()};
+    const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&$('main').contains(a))a.addEventListener('blur',go,{once:true});else go();
+    return;
+  }
+  started=true;sig=s2;apply(d);
   $('boot').hidden=true;
   const q=new URLSearchParams(location.search).get('who');
   let w=q||localStorage.getItem(WHO)||'';
@@ -130,7 +141,13 @@ function start(d){
   if(q)localStorage.setItem(WHO,w);
   if(!w)return pick();
   setMe(w);
-  if(items.some(i=>i.hasThumb))google.script.run.withSuccessHandler(t=>{items.forEach(i=>{if(t[i.name])i.img=t[i.name]});render()}).getThumbs();
+  if(!fromPhone)thumbs();
+}
+function thumbs(){if(items.some(i=>i.hasThumb&&!i.img))google.script.run.withSuccessHandler(t=>{items.forEach(i=>{if(t[i.name])i.img=t[i.name]});render()}).withFailureHandler(()=>{}).getThumbs()}
+function apply(d){
+  items=d.items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true}));last=d.last;people=d.people||[];test=!!d.test;
+  $('wk').textContent=d.week;$('testtag').hidden=!test;
+  $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
 }
 function pick(){
   $('top').hidden=$('main').hidden=$('foot').hidden=true;$('pick').hidden=false;
@@ -151,9 +168,12 @@ function setMe(w){
 $('change').addEventListener('click',()=>{localStorage.removeItem(WHO);history.replaceState(null,'',location.pathname);pick()});
 $('all').addEventListener('click',()=>{showAll=!showAll;$('all').setAttribute('aria-pressed',showAll);$('all').textContent=showAll?'Only my items':'Show all items';area='All';render()});
 function load(){
-  let done=false;setTimeout(()=>{if(!done)$('boot').textContent='Google is slow right now – still trying, please wait…'},20000);
-  google.script.run.withSuccessHandler(d=>{done=true;start(d)})
-   .withFailureHandler(e=>{done=true;$('boot').textContent='Could not load the list: '+(e&&e.message||e)+'. Tap to retry.';$('boot').onclick=()=>{$('boot').onclick=null;$('boot').textContent='Loading items…';load()}}).invGetData();
+  if(!started){let c=null;try{c=JSON.parse(localStorage.getItem(DATA)||'null')}catch(e){}if(c&&c.items&&c.items.length)start(c,true)}
+  let done=false;setTimeout(()=>{if(done)return;if(started)net('Weak connection: showing the list saved on this phone. You can count now; it is all kept on the phone. Send when you have good signal or Wi-Fi.');else $('boot').textContent='Google is slow right now – still trying, please wait…'},8000);
+  google.script.run.withSuccessHandler(d=>{done=true;net('');start(d)})
+   .withFailureHandler(e=>{done=true;
+     if(started){net('No connection to Google: showing the list saved on this phone. You can count now; it is all kept on the phone. Send when you have good signal or Wi-Fi. Tap here to try again.');$('net').onclick=()=>{$('net').onclick=null;net('Trying again…');load()};return}
+     $('boot').textContent='Could not load the list: '+(e&&e.message||e)+'. Tap to retry.';$('boot').onclick=()=>{$('boot').onclick=null;$('boot').textContent='Loading items…';load()}}).invGetData();
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q')render()});
 const label=a=>a.replace(/^\d+\s{0,9}/,'');
