@@ -105,7 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-10a',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
+const APP='web 2026-12-10b',KEY='cp-inv-draft-v1',WHO='cp-inv-who';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -234,10 +234,15 @@ $('send').addEventListener('click',()=>{
   google.script.run.withSuccessHandler(r=>{
     lines().forEach(x=>{if(x.stock!=='')last[x.name]={v:x.stock,d:'today'}});
     state={};photos={};$('extraTxt').value='';save();setOD('');$('dlg').close();render();
-    const bad=Object.keys(r.fwd||{}).filter(k=>r.fwd[k]==='failed');
-    $('status').hidden=false;$('status').className=bad.length?'msg':'msg ok';
-    $('status').textContent=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not sent to the Order List)':'')+(bad.length?` Saved, but not passed on to: ${bad.join(', ')}. Tell the manager.`:'')+(r.wa==='sent'?' The manager got a WhatsApp message.':(r.wa&&r.wa!=='nothing to order'?' Urgent: please also tell the manager yourself.':''));window.scrollTo({top:0});
+    const st=$('status');st.hidden=false;st.className='msg ok';
+    const base=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not sent to the Order List)':'');
+    st.textContent=base+(r.urgent?' The manager will get a WhatsApp message.':'');window.scrollTo({top:0});
     b.disabled=false;b.textContent='Send';
+    // passing on to the Order List + WhatsApp happens now in the background; only show something if it went wrong
+    if(r.queued)google.script.run.withSuccessHandler(p=>{if(!p||p.pending||p.nothing)return;
+      const bad=Object.keys(p.fwd||{}).filter(k=>p.fwd[k]==='failed'),waBad=r.urgent&&/^(failed|not set)/.test(p.wa||'');
+      if(bad.length||waBad){st.className='msg';st.textContent=base+(bad.length?` Saved, but not yet passed on to: ${bad.join(', ')} (tries again automatically).`:'')+(waBad?' Urgent: please also tell the manager yourself.':'')}
+    }).withFailureHandler(()=>{}).invPassOn(r.id);
   }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Ask the manager before sending again.';b.disabled=false;b.textContent='Send'})
   .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),orderDate});
 });
