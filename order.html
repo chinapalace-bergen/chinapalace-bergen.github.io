@@ -170,7 +170,7 @@ const dayKey=d=>isW(d)?addD(d.slice(1),2)+'b':d+'a';
 const subOf=k=>D.subs.find(s=>s.key===k)||{who:'?',list:'',when:''};
 function merged(){
   const m={};
-  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
+  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
   return Object.values(m);
 }
 const isDone=g=>g.parts.every(x=>x.ord);
@@ -183,7 +183,7 @@ function lineHTML(g,showWho,also){
   const moved=g.parts.filter(x=>x.day!==x.day0);
   return `<div class="ln${d?' done':''}">${g.img?`<img class="pic" src="${esc(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
   <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${othHTML(g.oth)}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
-  <div class="q">${fmt(g.q)} <small>${esc(g.u)}</small></div>
+  <div class="q">${g.fr?'':fmt(g.q)} <small>${esc(g.u)}</small></div>
   <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>${d?'':`<button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
   ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}</div>`;
 }
@@ -241,9 +241,11 @@ function render(){
   }
   m.innerHTML=h;
 }
+// clicks not yet confirmed by the server (or confirmed after a reload started) are put back on top of reloaded data (10.12)
+const pend={};let pseq=0;
 function load(){
-  busy=true;render();
-  google.script.run.withSuccessHandler(d=>{D=d;busy=false;$('upd').textContent=T('updated',{t:new Date().toTimeString().slice(0,5)});render()})
+  busy=true;render();const t0=Date.now();
+  google.script.run.withSuccessHandler(d=>{D=d;busy=false;Object.keys(pend).forEach(k=>{const p=pend[k];if(p.done&&p.done<t0)delete pend[k];else apply([p.c])});$('upd').textContent=T('updated',{t:new Date().toTimeString().slice(0,5)});render()})
     .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).orderGetData({});
 }
 let last=null,tt=0;
@@ -251,7 +253,8 @@ function save(changes,msg,undoChanges){
   // update screen first, then save; if saving fails, put it back
   const prev=changes.map(c=>{const l=D.lines.find(x=>x.k===c.k);return {k:c.k,ord:l.ord,day:l.day===l.day0?'':l.day}});
   apply(changes);render();if(msg)toast(msg);last=undoChanges===false?null:prev;
-  google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{apply(prev);render();toast(T('notsaved'))}).orderSet(changes);
+  const s=++pseq;changes.forEach(c=>{const o=pend[c.k];pend[c.k]={c:Object.assign({},o&&o.c,c),s,done:0}});
+  google.script.run.withSuccessHandler(()=>{const now=Date.now();changes.forEach(c=>{const p=pend[c.k];if(p&&p.s===s)p.done=now})}).withFailureHandler(()=>{changes.forEach(c=>{const p=pend[c.k];if(p&&p.s===s)delete pend[c.k]});apply(prev);render();toast(T('notsaved'))}).orderSet(changes);
 }
 function apply(ch){ch.forEach(c=>{const l=D.lines.find(x=>x.k===c.k);if(!l)return;if(c.ord!==undefined)l.ord=!!c.ord;if(c.day!==undefined)l.day=c.day||l.day0})}
 function undo(){if(!last)return;const p=last;last=null;hideToast();save(p,null,false)}
