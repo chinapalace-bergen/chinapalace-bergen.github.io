@@ -40,6 +40,7 @@ h2 .t{font-size:17px;color:var(--ink)}h2 .t small{display:block;font-size:13px;f
 .nm{font-weight:600}
 .alt{font-size:14px;color:#3d3935}
 .sub{font-size:12px;color:var(--mut)}
+.epd.oth{background:#e8eef7;color:#33496b}
 .epd{border:0;background:#f1eee9;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
 .q{font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .q small{font-size:12px;font-weight:400;color:var(--mut)}
@@ -169,10 +170,11 @@ const dayKey=d=>isW(d)?addD(d.slice(1),2)+'b':d+'a';
 const subOf=k=>D.subs.find(s=>s.key===k)||{who:'?',list:'',when:''};
 function merged(){
   const m={};
-  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,st:'',alt:x.alt,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
+  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
   return Object.values(m);
 }
 const isDone=g=>g.parts.every(x=>x.ord);
+function othHTML(s){return s?String(s).split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(x=>{const n=(x.match(/\d{3,}$/)||[x])[0];return `<button class="epd oth" data-copy="${esc(n)}">${esc(x)}</button> `}).join(''):''}
 function lineHTML(g,showWho,also){
   const d=isDone(g),ids=g.parts.map(x=>x.k).join('\n');
   const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par))].filter(Boolean).join(' · ');
@@ -180,7 +182,7 @@ function lineHTML(g,showWho,also){
   const notes=g.parts.filter(x=>x.note).map(x=>esc(x.note)).join(' | ');
   const moved=g.parts.filter(x=>x.day!==x.day0);
   return `<div class="ln${d?' done':''}">${g.img?`<img class="pic" src="${esc(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
-  <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
+  <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${othHTML(g.oth)}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
   <div class="q">${fmt(g.q)} <small>${esc(g.u)}</small></div>
   <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>${d?'':`<button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
   ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}</div>`;
@@ -220,7 +222,7 @@ function render(){
       const op=cards.filter(c=>c.gs.some(g=>!isDone(g))),dn=cards.filter(c=>c.gs.every(isDone));
       h+=op.map(c=>cardHTML(catName(c.c),c.gs,{who:true,red:!isW(d)&&d<=D.today,also})).join('');
       if(dn.length)h+=`<details><summary>${T('done_n',{n:dn.length})}</summary>${dn.map(c=>cardHTML(catName(c.c),c.gs,{who:true})).join('')}</details>`;
-      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}</div></div><div class="q"><small>${esc(r.u)}</small></div><span></span></div>`).join('')}</div></details>`;
+      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${othHTML(r.oth)}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}</div></div><div class="q"><small>${esc(r.u)}</small></div><span></span></div>`).join('')}</div></details>`;
       h+='</section>';
     });
   }
