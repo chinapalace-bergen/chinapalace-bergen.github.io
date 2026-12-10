@@ -100,6 +100,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
     <div class="nm">Something not on the list?</div>
     <div class="meta">Write item, amount and why. It is saved with your count.</div>
     <textarea class="nt" id="extraTxt" placeholder="e.g. Cheap rice 20kg – order 4 bags"></textarea>
+    <label class="ph">📷 Add a photo<input type="file" accept="image/*" id="extraPh" hidden></label>
+    <div id="extraPhs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
   </div>
   <p class="mut" style="margin:18px 4px" id="foottxt">Every submit is kept; nothing is overwritten. <span id="ver"></span></p>
 </main>
@@ -110,7 +112,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-10f',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-10g',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -118,7 +120,7 @@ const fmt=n=>n===''?'':String(Math.round(n*100)/100).replace('.',',');
 // "Michał" = "michal" = "MICHAL": links and saved names match without accents or case
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'l').toLowerCase().trim();
 const LIST_ORDER=['Grocery','Veg','Meat','Service','Hygiene'];
-let items=[],last={},people=[],state={},photos={},area='All',me='',showAll=false,test=false;
+let extraPh=[],items=[],last={},people=[],state={},photos={},area='All',me='',showAll=false,test=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({state,who:$('who').value,extra:$('extraTxt').value}))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');state=d.state||{};$('who').value=d.who||'';$('extraTxt').value=d.extra||''}catch(e){}
 const mine=it=>!me||it.who.some(w=>norm(w)===norm(me));
@@ -211,7 +213,7 @@ function summary(){
   const V=visible();
   const n=V.filter(it=>num((state[it.name]||{}).stock)!=='').length,o=items.filter(it=>num((state[it.name]||{}).order)>0).length;
   $('prog').textContent=`${n} / ${V.length} counted`;$('barfill').style.width=(V.length?100*n/V.length:0)+'%';
-  $('sum').textContent=o?`${o} to order`:'';$('go').disabled=!(lines().length||$('extraTxt').value.trim());
+  $('sum').textContent=o?`${o} to order`:'';$('go').disabled=!(lines().length||$('extraTxt').value.trim()||extraPh.length);
 }
 const upd=(name,k,v)=>{state[name]=state[name]||{};state[name][k]=v;save()};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;render();window.scrollTo({top:0})});
@@ -231,13 +233,17 @@ function shrink(file,m){return new Promise((res,rej)=>{const img=new Image();img
 function rerender(card,focusNote){const y=card.getBoundingClientRect().top;const i=card.dataset.i;render();const c=document.querySelector(`.it[data-i="${i}"]`);if(c){window.scrollBy(0,c.getBoundingClientRect().top-y);if(focusNote){const t=c.querySelector('textarea');t&&t.focus()}}}
 $('who').addEventListener('input',save);$('who').addEventListener('focus',()=>setTimeout(()=>$('who').select(),0)); // tap the name box = whole name selected, just type the new one
 $('extraTxt').addEventListener('input',()=>{save();summary()});
+// photos for "not on the list" (10.12): full size goes to Drive, a small copy shows on the order page
+function showExtraPh(){$('extraPhs').innerHTML=extraPh.map((p,i)=>`<span style="position:relative"><img src="data:image/jpeg;base64,${p.th}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" alt=""><button type="button" data-rmph="${i}" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer" aria-label="Remove photo">×</button></span>`).join('')}
+$('extraPh').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(extraPh.length>=3){alert('Max 3 photos');return}Promise.all([shrink(f,1280),shrink(f,320)]).then(([full,th])=>{extraPh.push({data:full.data,type:full.type,th:th.data});showExtraPh();summary()})});
+$('extraPhs').addEventListener('click',e=>{const b=e.target.closest('[data-rmph]');if(!b)return;extraPh.splice(+b.dataset.rmph,1);showExtraPh();summary()});
 $('clear').addEventListener('click',()=>{if($('clear').dataset.sure){state={};photos={};$('extraTxt').value='';save();render();$('clear').textContent='Clear';delete $('clear').dataset.sure}else{$('clear').textContent='Tap again';$('clear').dataset.sure=1;setTimeout(()=>{$('clear').textContent='Clear';delete $('clear').dataset.sure},3000)}});
 function lines(){return items.filter(it=>{const s=state[it.name]||{};return num(s.stock)!==''||num(s.order)!==''||(s.note||'').trim()||photos[it.name]}).map(it=>{const s=state[it.name]||{};return {name:it.name,list:it.list,unit:it.unit,stock:num(s.stock),order:num(s.order),note:(s.note||'').trim(),photo:photos[it.name]||null}})}
 $('go').addEventListener('click',()=>{
   if(!$('who').value.trim()){$('who').hidden=false;$('who').focus();$('who').placeholder='Write your name first';return}
   const L=lines(),ex=$('extraTxt').value.trim();
   const ords=L.filter(x=>x.order>0);
-  $('dsub').textContent=`${L.length+(ex?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
+  $('dsub').textContent=`${L.length+(ex||extraPh.length?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
   const lists=[...new Set(L.map(x=>x.list))].sort((a,b)=>LIST_ORDER.indexOf(a)-LIST_ORDER.indexOf(b));
   $('dbody').innerHTML=lists.map(li=>{const O=ords.filter(x=>x.list===li),c=L.filter(x=>x.list===li).length;
     return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))} ${esc(x.unit)}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
@@ -259,7 +265,7 @@ $('send').addEventListener('click',()=>{
   const b=$('send');b.disabled=true;b.textContent='Sending…';
   google.script.run.withSuccessHandler(r=>{
     lines().forEach(x=>{if(x.stock!=='')last[x.name]={v:x.stock,d:'today'}});
-    state={};photos={};$('extraTxt').value='';save();setOD('');$('dlg').close();render();
+    state={};photos={};$('extraTxt').value='';extraPh=[];showExtraPh();save();setOD('');$('dlg').close();render();
     const st=$('status');st.hidden=false;st.className='msg ok';
     const base=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not sent to the Order List)':'');
     st.textContent=base+(r.urgent?' The manager will get a WhatsApp message.':'');window.scrollTo({top:0});
@@ -270,7 +276,7 @@ $('send').addEventListener('click',()=>{
       if(bad.length||waBad){st.className='msg';st.textContent=base+(bad.length?` Saved, but not yet passed on to: ${bad.join(', ')} (tries again automatically).`:'')+(waBad?' Urgent: please also tell the manager yourself.':'')}
     }).withFailureHandler(()=>{}).invPassOn(r.id);
   }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Ask the manager before sending again.';b.disabled=false;b.textContent='Send'})
-  .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),orderDate});
+  .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),extraPhotos:extraPh,orderDate});
 });
 // Top bar is not stuck to the screen: on small phones with the number keyboard open it left room for only one item.
 // While typing a number: hide the bottom bar too and keep the item in view. ▲ button goes back to lists + search.
