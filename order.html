@@ -129,7 +129,7 @@ en:`<h3>How the ordering system works</h3><ol>
 <li><b>Order (this page).</b> <i>To order</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
 <li>Order in Millum / with the supplier. Tap the grey <b>#EPD</b> number to copy it, or <b>Copy</b> on a card to copy all its lines.</li>
 <li>Then tap <b>Ordered</b> on the line, or <b>All ordered</b> on the card. Wrong tap? <b>Undo</b>. Everyone sees the same ticks.</li>
-<li>Each line shows two numbers: <b>Asked</b> = what the person wrote, <b>System</b> = PAR − stock. An orange edge = they differ a lot; check before ordering. Hygiene: only stock is counted, so only the system number is there.</li>
+<li>Each line shows two numbers: <b>Asked</b> = what the person wrote, <b>System</b> = PAR − stock. An orange edge = they differ a lot; check before ordering. If someone only counted stock, the line is still here with just the system number; Copy then uses the system number. Vegetables with no chosen day go to the next veg order day (Wed, or Sat/Sun).</li>
 <li>Needs to be ordered another day? <b>Move day</b>.</li>
 <li>Yellow text = the same item is also in another order. Check you don't order it twice.</li>
 <li><i>Each list as sent</i> shows one person's list exactly as sent.</li></ol>
@@ -139,7 +139,7 @@ no:`<h3>Slik virker bestillingssystemet</h3><ol>
 <li><b>Bestilling (denne siden).</b> <i>Skal bestilles</i> viser alt som ikke er bestilt ennå, etter bestillingsdag og så kategori. Samme vare, samme dag = lagt sammen.</li>
 <li>Bestill i Millum / hos leverandøren. Trykk på det grå <b>#EPD</b>-nummeret for å kopiere det, eller <b>Kopier</b> på et kort for å kopiere alle linjene.</li>
 <li>Trykk så <b>Bestilt</b> på linjen, eller <b>Alt bestilt</b> på kortet. Feil trykk? <b>Angre</b>. Alle ser de samme hakene.</li>
-<li>Hver linje har to tall: <b>Ønsket</b> = det personen skrev, <b>System</b> = PAR − lager. Oransje kant = stor forskjell; sjekk før du bestiller. Hygiene: bare lager telles, så bare systemtallet finnes.</li>
+<li>Hver linje har to tall: <b>Ønsket</b> = det personen skrev, <b>System</b> = PAR − lager. Oransje kant = stor forskjell; sjekk før du bestiller. Har noen bare telt lager, står linjen her likevel med bare systemtallet; Kopier bruker da systemtallet. Grønt uten valgt dag havner på neste bestillingsdag for grønt (ons, eller lør/søn).</li>
 <li>Skal det bestilles en annen dag? <b>Flytt dag</b>.</li>
 <li>Gul tekst = samme vare finnes også i en annen bestilling. Pass på at du ikke bestiller dobbelt.</li>
 <li><i>Hver liste som sendt</i> viser én persons liste nøyaktig slik den ble sendt.</li></ol>
@@ -149,7 +149,7 @@ zh:`<h3>订货系统怎么用</h3><ol>
 <li><b>下单（就是这个页面）。</b><i>要订的</i>里是所有还没订的东西，先按哪天订分，再按分类分。同一天同一样东西会加在一起。</li>
 <li>去 Millum 或供应商那里下单。点灰色的 <b>#EPD</b> 号码就能复制，点卡片上的<b>复制</b>可以复制整张卡。</li>
 <li>订好了点这一行的<b>已订</b>，或者卡片上的<b>全部已订</b>。点错了点<b>撤销</b>。所有人看到的勾都一样。</li>
-<li>每行有两个数：<b>员工填</b> = 点货的人写的，<b>系统</b> = PAR − 库存。左边橙色 = 两个数差很多，下单前看一下。Hygiene 只点库存，所以只有系统的数。</li>
+<li>每行有两个数：<b>员工填</b> = 点货的人写的，<b>系统</b> = PAR − 库存。左边橙色 = 两个数差很多，下单前看一下。只点了库存的也会出现在这里，只有系统的数，复制时用系统的数。蔬菜没选日期的，放到下一个蔬菜下单日（周三，或周六/周日）。</li>
 <li>要换一天订？点<b>换日期</b>。</li>
 <li>黄色字 = 这样东西在另一张单里也有，小心别订两次。</li>
 <li><i>每张单原样</i>可以看某个人交的那一张单。</li></ol>
@@ -181,6 +181,7 @@ function merged(){
 const parTag=g=>g.pm?' · auto'+(g.pfx!==''&&g.pfx!=null&&Number(g.pfx)!==Number(g.par)?' ('+T('was')+' '+fmt(g.pfx)+')':''):'';
 const isDone=g=>g.parts.every(x=>x.ord);
 function othHTML(s){return s?String(s).split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(x=>{const n=(x.match(/\d{3,}$/)||[x])[0];return `<button class="epd oth" data-copy="${esc(n)}">${esc(x)}</button> `}).join(''):''}
+const oq=g=>g.qp>0?g.qp:(Number(g.sg)>0?Number(g.sg):(Number(g.q)||0));
 const isDiff=g=>{if(!g.hasP||g.sg===''||g.sg==null)return false;const a=Number(g.qp),b=Number(g.sg);return Math.abs(a-b)>=Math.max(2,0.5*Math.max(a,b))};
 function numsHTML(g){const sy=g.sg===''||g.sg==null?'<span class="na">–</span>':fmt(g.sg);return `<div class="q2"><span class="lb">${T('n_person')}</span><span>${g.hasP?fmt(g.qp)+' <small>'+esc(g.u)+'</small>':'<span class="na">–</span>'}</span><span class="lb">${T('n_sys')}</span><span class="sy"${g.sgb?` title="${esc(g.sgb)}"`:''}>${sy}</span></div>`}
 function lineHTML(g,showWho,also){
@@ -199,7 +200,7 @@ function cardHTML(title,groups,opts){
   const open=groups.filter(g=>!isDone(g)).length,ids=groups.flatMap(g=>g.parts.map(x=>x.k)).join('\n');
   const cats=[...new Set(groups.map(g=>g.cat))];
   const body=cats.map(c=>{const gs=groups.filter(g=>g.cat===c);return (cats.length>1?`<div class="cat">${esc(catName(c))}</div>`:'')+gs.map(g=>lineHTML(g,opts.who,opts.also&&opts.also(g))).join('')}).join('');
-  const copyTxt=groups.filter(g=>!isDone(g)||!open).map(g=>[g.art||'-',fmt(g.q)+' '+(g.u||''),g.nm].join('\t')).join('\n');
+  const copyTxt=groups.filter(g=>!isDone(g)||!open).map(g=>[g.art||'-',fmt(oq(g))+' '+(g.u||''),g.nm].join('\t')).join('\n');
   return `<div class="card${opts.red&&open?' urgent':''}"><div class="ch"><span class="who">${esc(title)}</span>${open?`<span class="mut">${T('x_of_y',{a:open,b:groups.length})}</span>`:''}
   <span class="r"><button class="copy" data-copycard="${esc(copyTxt)}" data-n="${groups.length}">${T('copy')}</button>${open?`<button class="all" data-ids="${esc(ids)}" data-on="1">${T('all')}</button>`:`<button class="undoall" data-ids="${esc(ids)}" data-on="0">${T('all_undo')}</button>`}</span></div>${body}</div>`;
 }
@@ -219,7 +220,7 @@ function render(){
     let days=[...new Set(G.map(g=>g.day))];
     if(!days.includes('W'+D.cycle))days.push('W'+D.cycle);
     days=days.filter(d=>{const gd=G.filter(g=>g.day===d);if(gd.some(g=>!isDone(g)))return true;return isW(d)?d==='W'+D.cycle:d>=addD(D.today,-1)}).sort((a,b)=>dayKey(a)<dayKey(b)?-1:1);
-    const also=g=>{const o=G.filter(x=>x!==g&&x.day!==g.day&&(isW(x.day)||isW(g.day))&&(x.art||x.nm)===(g.art||g.nm)&&!isDone(x));return o.length?o.map(x=>dayTitle(x.day)+' ('+fmt(x.q)+')').join(', '):''};
+    const also=g=>{const o=G.filter(x=>x!==g&&x.day!==g.day&&(isW(x.day)||isW(g.day))&&(x.art||x.nm)===(g.art||g.nm)&&!isDone(x));return o.length?o.map(x=>dayTitle(x.day)+' ('+fmt(oq(x))+')').join(', '):''};
     if(!G.some(g=>!isDone(g)))h+=`<div class="empty">${T('nothing')}</div>`;
     days.forEach(d=>{
       const gd=G.filter(g=>g.day===d),od=gd.filter(g=>!isDone(g)).length;
