@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11b',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11c',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -206,6 +206,8 @@ const label=a=>a.replace(/^\d+\s{0,9}/,'');
 function supBox(a){if(!sups.length)return '';const k=x=>String(x||'').trim().toLowerCase();const names=[...new Set(items.filter(i=>i.area===a).map(i=>k(i.sup)).filter(Boolean))];
   const hit=sups.filter(s=>names.includes(k(s.name)));if(!hit.some(s=>k(s.name)!=='encon'))return '';
   return hit.map(s=>`<div class="sup">🚚 <b>${esc(s.name)}</b>: ${esc(s.tl)}</div>`).join('')}
+// 11.12: some items are counted in a smaller unit (Items Z/AA, e.g. bottles, 12 per box). Staff type bottles; PAR, order and what is sent stay in boxes.
+const cuK=it=>it&&it.cu&&it.cn>0?it.cn:0;
 function fixTyping(){const a=document.activeElement;if(!(a&&a.matches&&a.matches('#main input,#main textarea')))document.body.classList.remove('typing')}
 function render(){
   const V=visible();
@@ -219,12 +221,12 @@ function render(){
     if(qq&&!(it.name+' '+(it.zh||'')+' '+it.art).toLowerCase().includes(qq))return;
     if(it.area!==cur){cur=it.area;html+=`<div class="area">${esc(label(cur))}</div>`+supBox(cur)}
     const s=state[it.name]||{},l=last[it.name],lv=l?l.v:it.start,ld=l?l.d:'wk 49';
-    const st=num(s.stock),low=st!==''&&it.par!==''&&st<it.par,done=st!==''||num(s.order)!=='';
-    const gap=low?Math.ceil(it.par-st):0;
+    const K=cuK(it),st=num(s.stock),stB=st===''||!K?st:st/K,low=stB!==''&&it.par!==''&&stB<it.par,done=st!==''||num(s.order)!=='';
+    const gap=low?Math.ceil(it.par-stB):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(it.img)}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
-<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b> (${esc(ld)})</span>${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
-<div class="f"><div><div class="lbl">In stock${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
+<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
+<div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
 <div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
@@ -255,7 +257,7 @@ addEventListener('popstate',zoomClose); // phone "back" closes the picture inste
 $('list').addEventListener('click',e=>{
   const card=e.target.closest('.it');if(!card)return;const it=items[+card.dataset.i];
   if(e.target.classList.contains('thumb')){zoomOpen(it);return}const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.d){const k=b.dataset.k,cur=num((state[it.name]||{})[k]);let v=(cur===''?(k==='stock'?Math.round(num(last[it.name]?last[it.name].v:it.start)||0):0):cur)+(+b.dataset.d);v=Math.max(0,Math.round(v*100)/100);upd(it.name,k,v);rerender(card)}
+  if(b.dataset.d){const k=b.dataset.k,cur=num((state[it.name]||{})[k]);let v=(cur===''?(k==='stock'?Math.round((num(last[it.name]?last[it.name].v:it.start)||0)*(cuK(it)||1)):0):cur)+(+b.dataset.d);v=Math.max(0,Math.round(v*100)/100);upd(it.name,k,v);rerender(card)}
   else if(b.dataset.sug){upd(it.name,'order',+b.dataset.sug);rerender(card)}
   else if(b.dataset.open){upd(it.name,'open',true);rerender(card,true)}
 });
@@ -274,7 +276,8 @@ function showExtraPh(){$('extraPhs').innerHTML=extraPh.map((p,i)=>`<span style="
 $('extraPh').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(extraPh.length>=3){alert('Max 3 photos');return}Promise.all([shrink(f,1280),shrink(f,320)]).then(([full,th])=>{extraPh.push({data:full.data,type:full.type,th:th.data});showExtraPh();summary()})});
 $('extraPhs').addEventListener('click',e=>{const b=e.target.closest('[data-rmph]');if(!b)return;extraPh.splice(+b.dataset.rmph,1);showExtraPh();summary()});
 $('clear').addEventListener('click',()=>{if($('clear').dataset.sure){state={};photos={};$('extraTxt').value='';save();render();$('clear').textContent='Clear';delete $('clear').dataset.sure}else{$('clear').textContent='Tap again';$('clear').dataset.sure=1;setTimeout(()=>{$('clear').textContent='Clear';delete $('clear').dataset.sure},3000)}});
-function lines(){return items.filter(it=>{const s=state[it.name]||{};return num(s.stock)!==''||num(s.order)!==''||(s.note||'').trim()||photos[it.name]}).map(it=>{const s=state[it.name]||{};return {name:it.name,list:it.list,unit:it.unit,stock:num(s.stock),order:num(s.order),note:(s.note||'').trim(),photo:photos[it.name]||null}})}
+function lines(){return items.filter(it=>{const s=state[it.name]||{};return num(s.stock)!==''||num(s.order)!==''||(s.note||'').trim()||photos[it.name]}).map(it=>{const s=state[it.name]||{};const K=cuK(it),st=num(s.stock),nt=(s.note||'').trim();
+  return {name:it.name,list:it.list,unit:it.unit,stock:K&&st!==''?Math.round(st/K*100)/100:st,order:num(s.order),note:K&&st!==''?(`${fmt(st)} ${it.cu} counted`+(nt?' · '+nt:'')):nt,photo:photos[it.name]||null}})}
 $('go').addEventListener('click',()=>{
   if(!$('who').value.trim()){$('who').hidden=false;$('who').focus();$('who').placeholder='Write your name first';return}
   const L=lines(),ex=$('extraTxt').value.trim();
