@@ -175,7 +175,7 @@ const dayKey=d=>isW(d)?addD(d.slice(1),2)+'b':d+'a';
 const subOf=k=>D.subs.find(s=>s.key===k)||{who:'?',list:'',when:''};
 function merged(){
   const m={};
-  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,full:x.full,ims:x.ims,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,pm:x.pm,pfx:x.pfx,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,qp:0,hasP:false,sg:'',sgb:'',parts:[]};const g=m[k];g.q+=Number(x.q)||0;if(!x.auto&&!x.fr&&x.q!==''){g.qp+=Number(x.q)||0;g.hasP=true}g.parts.push(x);if(x.st!=='')g.st=x.st;if(x.sg!==''&&x.sg!=null){g.sg=x.sg;g.sgb=x.sgb||''}});
+  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,full:x.full,ims:x.ims,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,pm:x.pm,pfx:x.pfx,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,qp:0,hasP:false,sg:'',sgb:'',parts:[]};const g=m[k];g.q+=Number(x.q)||0;if(!x.auto&&!x.fr&&x.q!==''){g.qp+=Number(x.q)||0;g.hasP=true}g.parts.push(x);if(x.st!=='')g.st=x.st;if((x.sg!==''&&x.sg!=null)||x.sgb){g.sg=x.sg;g.sgb=x.sgb||''}});
   return Object.values(m);
 }
 const parTag=g=>g.pm?' · auto'+(g.pfx!==''&&g.pfx!=null&&Number(g.pfx)!==Number(g.par)?' ('+T('was')+' '+fmt(g.pfx)+')':''):'';
@@ -185,7 +185,7 @@ const isDiff=g=>{if(!g.hasP||g.sg===''||g.sg==null)return false;const a=Number(g
 function numsHTML(g){const sy=g.sg===''||g.sg==null?'<span class="na">–</span>':fmt(g.sg);return `<div class="q2"><span class="lb">${T('n_person')}</span><span>${g.hasP?fmt(g.qp)+' <small>'+esc(g.u)+'</small>':'<span class="na">–</span>'}</span><span class="lb">${T('n_sys')}</span><span class="sy"${g.sgb?` title="${esc(g.sgb)}"`:''}>${sy}</span></div>`}
 function lineHTML(g,showWho,also){
   const d=isDone(g),ids=g.parts.map(x=>x.k).join('\n');
-  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par)+parTag(g)),g.sgb&&(T('n_sys')+': '+g.sgb.replace(/\./g,',')+' = '+fmt(g.sg))].filter(Boolean).join(' · ');
+  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par)+parTag(g)),g.sgb&&(T('n_sys')+': '+g.sgb.replace(/(\d)\.(\d)/g,'$1,$2')+(g.sg!==''&&g.sg!=null&&!/=/.test(g.sgb)?' = '+fmt(g.sg):''))].filter(Boolean).join(' · ');
   const who=showWho?g.parts.map(x=>esc(subOf(x.sub).who)+(x.auto?'':' '+fmt(x.q))).join(' + '):'';
   const notes=g.parts.filter(x=>x.note).map(x=>esc(x.note)).join(' | ');
   const moved=g.parts.filter(x=>x.day!==x.day0);
