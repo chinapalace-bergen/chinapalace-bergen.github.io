@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11d',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11e',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -249,8 +249,9 @@ function summary(){
 const upd=(name,k,v)=>{state[name]=state[name]||{};state[name][k]=v;save()};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;render();window.scrollTo({top:0})});
 // big picture: Encon pictures are asked for in a bigger size; if that fails the small one is shown
-function bigUrl(u){u=noCrop(u);return /cms\.commerce\.dynamics\.com/.test(u)?u.replace(/([?&])w=\d+/,'$1w=900').replace(/([?&])h=\d+/,'$1h=900'):u}
-function zoomOpen(it){const z=$('zoom'),im=$('zimg');im.onerror=()=>{im.onerror=null;im.src=it.img};im.src=bigUrl(it.img);
+function bigUrl(u){u=noCrop(u);return /cms\.commerce\.dynamics\.com/.test(u)?u.replace(/([?&])w=\d+/,'$1w=600').replace(/([?&])h=\d+/,'$1h=600'):u}
+function zoomOpen(it){const z=$('zoom'),im=$('zimg'),sm=noCrop(it.img),bg=bigUrl(it.img);im.src=sm; // small picture at once, sharp one swaps in when loaded
+  if(bg!==sm){const p=new Image();p.onload=()=>{if(!z.hidden&&im.src===sm)im.src=bg};p.src=bg}
   $('ztt').textContent=it.name;$('zzh').textContent=[it.zh,it.art?'#'+it.art:''].filter(Boolean).join(' · ');z.hidden=false;
   try{history.pushState({zoom:1},'')}catch(e){}}
 function zoomClose(){if($('zoom').hidden)return;$('zoom').hidden=true;$('zimg').removeAttribute('src')}
