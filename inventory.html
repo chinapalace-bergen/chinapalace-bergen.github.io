@@ -106,6 +106,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .ar button.mv:disabled{opacity:.3}
 .afoot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:7}
 .afoot[hidden]{display:none}
+.ar select.pl{display:block;margin-top:4px;max-width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;padding:0 6px}
+.ar.moved{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .vers{margin:20px 4px;font-size:14px}.vers button{margin:4px 0}
 </style>
 </head>
@@ -144,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11g',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11h',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -183,7 +185,7 @@ function start(d,fromPhone){
 }
 function thumbs(){if(items.some(i=>i.hasThumb&&!i.img))google.script.run.withSuccessHandler(t=>{items.forEach(i=>{if(t[i.name])i.img=t[i.name]});render()}).withFailureHandler(()=>{}).getThumbs()}
 function apply(d){
-  items=d.items;sortItems();last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
+  items=d.items;items.forEach(it=>it.area0=it.area);sortItems();last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
   $('wk').textContent=d.week;$('testtag').hidden=!test;
   $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
 }
@@ -191,7 +193,9 @@ function apply(d){
 // Only when the page is opened as that person. Everyone else: A–Z as before.
 let myOrd=[],ordInfo=null;
 const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true});
-function sortItems(){const ix={};if(me)myOrd.forEach((n,i)=>ix[n]=i);const r=it=>it.name in ix?ix[it.name]:1e6;
+// 11.12 (Ran): a person may also put an item in another storage place, only on their own list ("name<TAB>place" in the saved order)
+function sortItems(){const ix={},pl={};if(me)myOrd.forEach((e,i)=>{const [n,a]=String(e).split('\t');ix[n]=i;if(a)pl[n]=a});const r=it=>it.name in ix?ix[it.name]:1e6;
+  items.forEach(it=>{it.area=(me&&mine(it)&&pl[it.name])||it.area0||it.area});
   items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||r(a)-r(b)||byName(a,b))}
 const ORDK=()=>'cp-inv-ord-'+norm(me);
 function loadOrd(){$('myord').hidden=!me;myOrd=[];ordInfo=null;if(!me)return;
@@ -255,7 +259,7 @@ function render(){
     const gap=low?Math.ceil(it.par-stB):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
-<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
+<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}</div>
 <div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
 <div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
@@ -371,12 +375,19 @@ function openArr(){
 function closeArr(){aw=null;$('arr').hidden=true;$('afoot').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;render();window.scrollTo({top:0})}
 function drawArr(){
   const v=ordInfo&&ordInfo.versions||[];
-  $('arr').innerHTML=`<h2>Change the order of ${esc(me)}'s items</h2><p class="mut" style="margin:0 4px 10px">Put the items in the order you walk past them. Hold ☰ and drag, or use ↑ ↓. Items stay in their storage place. Only ${esc(me)}'s list changes – others still see A–Z. Every saved order is kept, so an old one can always be put back.${ordInfo&&ordInfo.savedAt&&myOrd.length?` Last saved ${esc(ordInfo.savedAt)}.`:''}</p>`+
-   aw.map((g,gi)=>`<div class="area">${esc(label(g.area))}</div><div class="ag" data-g="${gi}">`+g.list.map((it,i)=>`<div class="ar" data-g="${gi}" data-n="${esc(it.name)}"><span class="hd" aria-hidden="true">☰</span><span class="no">${i+1}</span><span class="tx">${esc(it.name)}${it.zh?`<small>${esc(it.zh)}</small>`:''}</span><button type="button" class="mv" data-mv="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="mv" data-mv="1" aria-label="Move down"${i<g.list.length-1?'':' disabled'}>↓</button></div>`).join('')+'</div>').join('')+
+  $('arr').innerHTML=`<h2>Change the order of ${esc(me)}'s items</h2><p class="mut" style="margin:0 4px 10px">Put the items in the order you walk past them. Hold ☰ and drag, or use ↑ ↓. To put an item in another place on your list, change its place under the name. Only ${esc(me)}'s list changes – others still see A–Z. Every saved order is kept, so an old one can always be put back.${ordInfo&&ordInfo.savedAt&&myOrd.length?` Last saved ${esc(ordInfo.savedAt)}.`:''}</p>`+
+   aw.map((g,gi)=>`<div class="area">${esc(label(g.area))}</div><div class="ag" data-g="${gi}">`+g.list.map((it,i)=>`<div class="ar" data-g="${gi}" data-n="${esc(it.name)}"><span class="hd" aria-hidden="true">☰</span><span class="no">${i+1}</span><span class="tx">${esc(it.name)}${it.zh?`<small>${esc(it.zh)}</small>`:''}<select class="pl" aria-label="Place of ${esc(it.name)}">${placeOpts(g.area,it)}</select></span><button type="button" class="mv" data-mv="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="mv" data-mv="1" aria-label="Move down"${i<g.list.length-1?'':' disabled'}>↓</button></div>`).join('')+'</div>').join('')+
    `<div class="vers"><button class="btn sec" type="button" id="areset">Back to A–Z</button>${v.length?`<p style="margin:16px 0 4px"><b>Earlier saved orders</b> (tap to use it again)</p>`+v.map(x=>`<button class="btn sec" type="button" data-row="${x.row}" style="display:block;width:100%;text-align:left;font-weight:400">${esc(x.at)} · ${esc(x.action)} · ${x.n} items</button>`).join(''):''}</div>`;
   $('asum').textContent=aw.reduce((s,g)=>s+g.list.length,0)+' items'}
+const places=()=>[...new Set(items.map(i=>i.area0||i.area))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+function placeOpts(cur,it){return places().map(a=>`<option value="${esc(a)}"${a===cur?' selected':''}>📍 ${esc(label(a))}${a===it.area0&&a!==cur?' (normal)':''}</option>`).join('')}
 function fromDom(){aw.forEach((g,gi)=>{const m={};g.list.forEach(it=>m[it.name]=it);g.list=[...document.querySelectorAll(`.ag[data-g="${gi}"] .ar`)].map(r=>m[r.dataset.n])})}
 function renum(gi){[...document.querySelectorAll(`.ag[data-g="${gi}"] .ar`)].forEach((r,i,a)=>{r.querySelector('.no').textContent=i+1;const b=r.querySelectorAll('.mv');b[0].disabled=!i;b[1].disabled=i===a.length-1})}
+$('arr').addEventListener('change',e=>{const s=e.target.closest('select.pl');if(!s)return;const n=s.closest('.ar').dataset.n,to=s.value;fromDom();
+  let it=null;aw.forEach(g=>{const i=g.list.findIndex(x=>x.name===n);if(i>=0)it=g.list.splice(i,1)[0]});if(!it)return;
+  let g=aw.find(x=>x.area===to);if(!g){g={area:to,list:[]};aw.push(g);aw.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true}))}
+  g.list.push(it);aw=aw.filter(x=>x.list.length);drawArr();
+  const r=[...document.querySelectorAll('#arr .ar')].find(x=>x.dataset.n===n);if(r){r.classList.add('moved');r.scrollIntoView({block:'center'})}});
 $('arr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mv){const r=b.closest('.ar'),d=+b.dataset.mv,o=d<0?r.previousElementSibling:r.nextElementSibling;if(!o)return;
     const y=r.getBoundingClientRect().top;if(d<0)o.before(r);else o.after(r);renum(r.dataset.g);window.scrollBy(0,r.getBoundingClientRect().top-y);r.querySelector(`[data-mv="${d}"]`).focus();return}
@@ -398,7 +409,7 @@ function saveOrd(list,action){const b=$('asave');b.disabled=true;$('asum').textC
   .withFailureHandler(e=>{b.disabled=false;$('asum').textContent='Not saved: '+(e&&e.message||e)}).invOrderSave(me,list,action)}
 function restoreOrd(row){$('asum').textContent='Loading…';
   google.script.run.withSuccessHandler(r=>ordDone(r,'Earlier order is back.')).withFailureHandler(e=>{$('asum').textContent='Not done: '+(e&&e.message||e)}).invOrderRestore(me,row)}
-$('asave').addEventListener('click',()=>{const b=$('asave');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to save';setTimeout(()=>{delete b.dataset.sure;b.textContent='Save this order'},4000);return}delete b.dataset.sure;b.textContent='Save this order';fromDom();const list=aw.flatMap(g=>g.list.map(it=>it.name));saveOrd(list,'saved')});
+$('asave').addEventListener('click',()=>{const b=$('asave');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to save';setTimeout(()=>{delete b.dataset.sure;b.textContent='Save this order'},4000);return}delete b.dataset.sure;b.textContent='Save this order';fromDom();const list=aw.flatMap(g=>g.list.map(it=>g.area!==it.area0?it.name+'\t'+g.area:it.name));saveOrd(list,'saved')});
 $('acancel').addEventListener('click',closeArr);
 $('ver').textContent='Version '+APP;
 load();
