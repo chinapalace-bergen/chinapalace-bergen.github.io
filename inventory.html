@@ -31,6 +31,8 @@ h1{font-size:20px;margin:0;line-height:1.1}
 .bar{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
 main{max-width:720px;margin:0 auto;padding:6px 10px}
 .area{font-size:13px;font-weight:700;color:var(--mut);margin:18px 4px 6px}
+.sup{font-size:13px;line-height:1.35;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:6px 10px;margin:0 0 8px}
+.sup b{font-weight:700}
 .it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .it.low{border-left:4px solid var(--red)}
 .it.done .nm::after{content:" ✓";color:var(--ok)}
@@ -126,7 +128,7 @@ const fmt=n=>n===''?'':String(Math.round(n*100)/100).replace('.',',');
 // "Michał" = "michal" = "MICHAL": links and saved names match without accents or case
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'l').toLowerCase().trim();
 const LIST_ORDER=['Grocery','Veg','Meat','Service','Hygiene'];
-let extraPh=[],items=[],last={},people=[],state={},photos={},area='All',me='',showAll=false,test=false;
+let sups=[],extraPh=[],items=[],last={},people=[],state={},photos={},area='All',me='',showAll=false,test=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({state,who:$('who').value,extra:$('extraTxt').value}))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');state=d.state||{};$('who').value=d.who||'';$('extraTxt').value=d.extra||''}catch(e){}
 const mine=it=>!me||it.who.some(w=>norm(w)===norm(me));
@@ -157,7 +159,7 @@ function start(d,fromPhone){
 }
 function thumbs(){if(items.some(i=>i.hasThumb&&!i.img))google.script.run.withSuccessHandler(t=>{items.forEach(i=>{if(t[i.name])i.img=t[i.name]});render()}).withFailureHandler(()=>{}).getThumbs()}
 function apply(d){
-  items=d.items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true}));last=d.last;people=d.people||[];test=!!d.test;
+  items=d.items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true}));last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
   $('wk').textContent=d.week;$('testtag').hidden=!test;
   $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
 }
@@ -192,6 +194,10 @@ function load(){
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q')render()});
 const label=a=>a.replace(/^\d+\s{0,9}/,'');
+// supplier timelines (Suppliers tab col F) under an area header; Encon only shown when another supplier with a timeline is in the same area
+function supBox(a){if(!sups.length)return '';const k=x=>String(x||'').trim().toLowerCase();const names=[...new Set(items.filter(i=>i.area===a).map(i=>k(i.sup)).filter(Boolean))];
+  const hit=sups.filter(s=>names.includes(k(s.name)));if(!hit.some(s=>k(s.name)!=='encon'))return '';
+  return hit.map(s=>`<div class="sup">🚚 <b>${esc(s.name)}</b>: ${esc(s.tl)}</div>`).join('')}
 function render(){
   const V=visible();
   const ar=['All',...new Set(V.map(i=>i.area))];if(!ar.includes(area))area='All';
@@ -202,7 +208,7 @@ function render(){
     if(!showAll&&!mine(it))return;
     if(area!=='All'&&it.area!==area)return;
     if(qq&&!(it.name+' '+(it.zh||'')+' '+it.art).toLowerCase().includes(qq))return;
-    if(it.area!==cur){cur=it.area;html+=`<div class="area">${esc(label(cur))}</div>`}
+    if(it.area!==cur){cur=it.area;html+=`<div class="area">${esc(label(cur))}</div>`+supBox(cur)}
     const s=state[it.name]||{},l=last[it.name],lv=l?l.v:it.start,ld=l?l.d:'wk 49';
     const st=num(s.stock),low=st!==''&&it.par!==''&&st<it.par,done=st!==''||num(s.order)!=='';
     const gap=low?Math.ceil(it.par-st):0;
