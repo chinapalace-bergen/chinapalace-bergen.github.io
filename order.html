@@ -254,10 +254,10 @@ function render(){
 }
 // clicks not yet confirmed by the server (or confirmed after a reload started) are put back on top of reloaded data (10.12)
 const pend={};let pseq=0;
-function load(){
+function load(fresh){
   busy=true;render();const t0=Date.now();
   google.script.run.withSuccessHandler(d=>{D=d;busy=false;Object.keys(pend).forEach(k=>{const p=pend[k];if(p.done&&p.done<t0)delete pend[k];else apply([p.c])});$('upd').textContent=T('updated',{t:new Date().toTimeString().slice(0,5)});render()})
-    .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).orderGetData({});
+    .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).orderGetData(fresh?{fresh:1}:{});
 }
 let last=null,tt=0;
 function save(changes,msg,undoChanges){
@@ -288,7 +288,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.v){view=t.dataset.v;render();window.scrollTo(0,0);return}
   if(t.id==='helpbtn'){view=view==='help'?'todo':'help';render();window.scrollTo(0,0);return}
-  if(t.id==='reload'){load();return}
+  if(t.id==='reload'){load(true);return}
   if(t.dataset.undo){undo();return}
   if(t.dataset.cancel){closeMove();return}
   if(t.dataset.todate){const v=$('mvdate').value;if(v)moveTo(v);return}
