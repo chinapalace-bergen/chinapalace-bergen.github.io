@@ -120,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-10h',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11a',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -198,6 +198,7 @@ const label=a=>a.replace(/^\d+\s{0,9}/,'');
 function supBox(a){if(!sups.length)return '';const k=x=>String(x||'').trim().toLowerCase();const names=[...new Set(items.filter(i=>i.area===a).map(i=>k(i.sup)).filter(Boolean))];
   const hit=sups.filter(s=>names.includes(k(s.name)));if(!hit.some(s=>k(s.name)!=='encon'))return '';
   return hit.map(s=>`<div class="sup">🚚 <b>${esc(s.name)}</b>: ${esc(s.tl)}</div>`).join('')}
+function fixTyping(){const a=document.activeElement;if(!(a&&a.matches&&a.matches('#main input,#main textarea')))document.body.classList.remove('typing')}
 function render(){
   const V=visible();
   const ar=['All',...new Set(V.map(i=>i.area))];if(!ar.includes(area))area='All';
@@ -221,7 +222,10 @@ ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
 <label class="ph">📷 Photo for this count<input type="file" accept="image/\x2a" capture="environment" data-photo="1" hidden></label>${it.img?'':'<label class="ph">🖼 Set item picture<input type="file" accept="image/\x2a" capture="environment" data-itemphoto="1" hidden></label>'}${photos[it.name]?'<span class="phok">photo added ✓</span>':''}
 </div>`});
+  // 11.12: redrawing the list removes the box the user is in without a 'focusout', so the hidden bottom bar (Review & send) never came back.
+  // So after every redraw: re-check whether a box is still active.
   $('list').innerHTML=html||'<p class="mut" style="margin:20px 4px">No items here. Tap "All items" or change name.</p>';summary();
+  fixTyping();
 }
 function summary(){
   segUI();
@@ -297,13 +301,14 @@ $('send').addEventListener('click',()=>{
 // While typing a number: hide the bottom bar too and keep the item in view. ▲ button goes back to lists + search.
 (function(){
   const up=$('up');let t;
-  const show=()=>{up.hidden=$('top').hidden||window.scrollY<$('top').offsetHeight+40};
+  const show=()=>{fixTyping();up.hidden=$('top').hidden||window.scrollY<$('top').offsetHeight+40};
   addEventListener('scroll',show,{passive:true});
   up.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
   document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('#main input,#main textarea'))return;
     clearTimeout(t);document.body.classList.add('typing');
     setTimeout(()=>{const c=el.closest('.it')||el;c.scrollIntoView({block:'start',behavior:'smooth'})},350)});
-  document.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('#main input,#main textarea')))document.body.classList.remove('typing');show()},250)});
+  document.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(show,250)});
+  addEventListener('touchend',()=>setTimeout(fixTyping,300),{passive:true});setInterval(fixTyping,1500); // safety net: bar always comes back once no box is active
 })();
 $('ver').textContent='Version '+APP;
 load();
