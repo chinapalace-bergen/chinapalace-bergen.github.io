@@ -108,17 +108,26 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .afoot[hidden]{display:none}
 .ar select.pl{display:block;margin-top:4px;max-width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;padding:0 6px}
 .ar.moved{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
-.vers{margin:20px 4px;font-size:14px}.vers button{margin:4px 0}
+.vers{margin:20px 4px;font-size:14px}
+.foot[hidden]{display:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}.cats[hidden]{display:none}
+.cats .chip{height:30px;font-size:13px;padding:0 10px}.cats .chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cath{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:14px 4px 4px}
+.ed{border:1px solid var(--line);background:none;border-radius:6px;font-size:12px;padding:1px 7px;cursor:pointer;color:var(--ink)}
+.edf{margin:12px 0}.edf>b{display:block;margin-bottom:6px}.edf select{width:100%;height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}.ppl label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:15px;cursor:pointer}.ppl input{width:18px;height:18px}
+.hist{font-size:13px;margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.hist div{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.hist span{flex:1}.hist s{color:var(--mut)}.vers button{margin:4px 0}
 </style>
 </head>
 <body>
 <header class="top" id="top" hidden>
   <div class="row"><h1>Inventory count</h1><span class="tag" id="testtag" hidden>TEST</span><span class="mut" id="wk"></span></div>
-  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><button class="lnk" id="myord" type="button" hidden>↕ Change item order</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
+  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><button class="lnk" id="myord" type="button" hidden>↕ Change item order</button><button class="lnk" id="mypin" type="button" hidden>🔑 My PIN</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
   <div class="mut" id="showing" style="font-size:12px;margin-top:4px"></div>
   <input id="who" class="name" placeholder="Your name" autocomplete="name" aria-label="Your name" hidden style="margin-top:8px">
   <div class="row" style="margin-top:6px"><span class="mut" id="prog">0 / 0 counted</span></div>
   <div class="chips" id="chips" role="toolbar" aria-label="Storage areas"></div>
+  <div class="cats" id="cats" role="toolbar" aria-label="Type of item" hidden></div>
   <input class="q" id="q" type="search" placeholder="Search 搜索…" aria-label="Search items" autocomplete="off">
   <div class="bar"><i id="barfill"></i></div>
 </header>
@@ -142,11 +151,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <section id="arr" hidden aria-label="Change item order"></section>
 <div class="afoot" id="afoot" hidden><button class="btn sec" id="acancel" type="button">Cancel</button><span class="mut" id="asum" style="flex:1"></span><button class="btn" id="asave" type="button">Save this order</button></div>
 <div class="foot" id="foot" hidden><button class="btn sec" id="clear" type="button">Clear</button><span class="mut" id="sum" style="flex:1"></span><button class="btn" id="go" type="button" disabled>Review &amp; send</button></div>
+<dialog id="edlg"><div class="dh"><h2 style="margin:0;font-size:20px" id="edt">Change item</h2><div class="mut" id="eds">Changes are for everyone. Every change is kept and can be undone.</div></div><div class="db" id="edb"></div><div class="df"><span class="mut" id="edm" style="flex:1;align-self:center"></span><button class="btn sec" id="edc" type="button">Close</button><button class="btn" id="eds2" type="button">Save</button></div></dialog>
+<dialog id="pdlg"><div class="dh"><h2 style="margin:0;font-size:20px" id="pdt">My PIN</h2></div><div class="db" id="pdb"></div><div class="df"><span class="mut" id="pdm" style="flex:1;align-self:center"></span><button class="btn sec" id="pdc" type="button">Close</button></div></dialog>
 <dialog id="dlg"><div class="dh"><h2 style="margin:0;font-size:20px">Check before sending</h2><div class="mut" id="dsub"></div></div><div class="db" id="dbody"></div><div class="od"><b>When should this be ordered?</b><div class="odc" id="odc"><button type="button" data-d="">Normal weekly order</button><button type="button" data-d="0">Today</button><button type="button" data-d="1">Tomorrow</button><button type="button" data-d="2">Day after</button><input type="date" id="odate" aria-label="Pick a date"></div><div class="mut" id="odtxt" style="margin-top:6px"></div></div><div class="df"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="send" type="button">Send</button></div></dialog>
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11h',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11i',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -159,6 +170,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({state,who:$('who').
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');state=d.state||{};$('who').value=d.who||'';$('extraTxt').value=d.extra||''}catch(e){}
 const mine=it=>!me||it.who.some(w=>norm(w)===norm(me));
 const visible=()=>items.filter(it=>showAll||mine(it));
+// 11.12 (Ran): managers change who counts / storage place / type on the page, never in the sheet
+// Ran + Charlotte: every item. Iacob + Mladen: only items counted by Iacob or Mladen, and only between the two of them (server checks the same)
+const ADM=['ran','charlotte'],BAR=['iacob','mladen'];const isMan=()=>isAdm()||(!!me&&BAR.includes(norm(me)));
+const isAdm=()=>isAdmNow();const canEd=it=>isAdm()||(isMan()&&it.who.some(w=>BAR.includes(norm(w))));
+let cats=new Set();const catOf=it=>it.cat||'Other';
 
 // The item list is kept on the phone, so the page opens at once even when Google or the mobile signal is slow.
 let started=false,sig='';
@@ -209,10 +225,28 @@ function pick(){
     people.map(p=>`<button type="button" data-p="${esc(p)}">${esc(p)}<span>${cnt(p)} items</span></button>`).join('')+
     `<button type="button" data-p="*">Everything<span>all ${items.length} items</span></button>`;
 }
-$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;localStorage.setItem(WHO,b.dataset.p);if(b.dataset.p==='*'&&people.some(p=>norm(p)===norm($('who').value))){$('who').value='';save()} // picked "Everything": don't keep the last person's name in the box
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;if(b.dataset.p==='__other'){localStorage.removeItem(WHO);history.replaceState(null,'',location.pathname);return pick()}localStorage.setItem(WHO,b.dataset.p);if(b.dataset.p==='*'&&people.some(p=>norm(p)===norm($('who').value))){$('who').value='';save()} // picked "Everything": don't keep the last person's name in the box
   setMe(b.dataset.p)});
+// 11.12 (Ran): every person has a personal PIN (staff start at 8888, change it with "🔑 My PIN"). Ran/Charlotte: own PIN, and with it they can open everyone's list.
+const MPK=w=>'cp-mpin-'+norm(w),pinOk={};let viaAdm='';
+const rpc=(fn,...a)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
+const auth=()=>{const o={by:me,mpin:pinOk[norm(me)]?localStorage.getItem(MPK(me))||'':''};const a=ADM.find(x=>pinOk[x]&&localStorage.getItem(MPK(x)));if(a){o.adm=a;o.apin=localStorage.getItem(MPK(a))}return o};
+function isAdmNow(){return ADM.some(x=>pinOk[x]&&localStorage.getItem(MPK(x)))}
+function askPin(w,wrong){const k=norm(w),adm=ADM.includes(k);
+  $('top').hidden=$('main').hidden=$('foot').hidden=true;$('pick').hidden=false;
+  $('pick').innerHTML=`<h2>${esc(w)}'s PIN</h2><p class="mut">${adm?'Your personal PIN (not the shop PIN).':'Your own PIN. First time? It is 8888 – change it after with 🔑 My PIN.'}</p>${wrong?'<p class="msg" style="color:var(--red)">Wrong PIN. Try again.</p>':''}<form id="mpf"><input id="mpi" class="name" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN" style="font-size:22px;letter-spacing:4px;text-align:center"><button class="btn" type="submit" style="width:100%;margin-top:10px;background:var(--red);color:#fff;border-color:var(--red);justify-content:center;font-weight:700">OK</button></form><button type="button" data-p="__other" style="margin-top:14px">Not ${esc(w)}? Pick another name</button>`;
+  const f=$('mpf');$('mpi').focus();
+  f.onsubmit=ev=>{ev.preventDefault();const v=$('mpi').value.replace(/\D/g,'');if(!v)return;const b=f.querySelector('button');b.disabled=true;b.textContent='Checking…';
+    rpc('invPinCheck',w,v).then(ok=>{if(ok){localStorage.setItem(MPK(w),v);pinOk[k]=1;setMe(w)}else askPin(w,true)}).catch(e=>{b.disabled=false;b.textContent='OK – '+(e&&e.message||e)})}}
+async function gate(w){const k=norm(w);
+  $('top').hidden=$('main').hidden=$('foot').hidden=true;$('pick').hidden=false;$('pick').innerHTML='<p class="mut">Checking PIN…</p>';
+  try{const v=localStorage.getItem(MPK(w));if(v){if(await rpc('invPinCheck',w,v)){pinOk[k]=1;return setMe(w)}localStorage.removeItem(MPK(w))}
+    if(!ADM.includes(k))for(const a of ADM){const av=localStorage.getItem(MPK(a));if(!av)continue;if(pinOk[a]||await rpc('invPinCheck',a,av)){pinOk[a]=1;viaAdm=a;pinOk[k]=2;return setMe(w)}localStorage.removeItem(MPK(a))}
+  }catch(e){}
+  askPin(w)}
 function setMe(w){
-  me=w==='*'?'':w;showAll=!me;area='All';
+  if(w&&w!=='*'&&!pinOk[norm(w)])return gate(w);
+  me=w==='*'?'':w;$('mypin').hidden=!me;showAll=!me;area='All';
   $('pick').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;$('status').hidden=true;$('extra').hidden=false;
   $('whoName').textContent=me||'everything';
   $('who').hidden=!!me;if(me)$('who').value=me;
@@ -223,7 +257,7 @@ function setMe(w){
 $('change').addEventListener('click',()=>{localStorage.removeItem(WHO);history.replaceState(null,'',location.pathname);pick()});
 // My items | All items: the dark side with ✓ is what you see now (10.12, Ran found the old single button confusing)
 function segUI(){document.querySelectorAll('#all [data-seg]').forEach(b=>{const on=(b.dataset.seg==='all')===showAll;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+(b.dataset.seg==='all'?'All items':'My items')});$('showing').textContent='Showing: '+(showAll?'all items':'only '+me+"'s items")+' ('+visible().length+')'}
-$('all').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const v=b.dataset.seg==='all';if(v===showAll)return;showAll=v;area='All';render()});
+$('all').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const v=b.dataset.seg==='all';if(v===showAll)return;showAll=v;area='All';cats=new Set();render()});
 function load(){
   if(!started){let c=null;try{c=JSON.parse(localStorage.getItem(DATA)||'null')}catch(e){}if(c&&c.items&&c.items.length)start(c,true)}
   let done=false;setTimeout(()=>{if(done)return;if(started)net('Weak connection: showing the list saved on this phone. You can count now; it is all kept on the phone. Send when you have good signal or Wi-Fi.');else $('boot').textContent='Google is slow right now – still trying, please wait…'},8000);
@@ -247,11 +281,16 @@ function render(){
   const V=visible();
   const ar=['All',...new Set(V.map(i=>i.area))];if(!ar.includes(area))area='All';
   $('chips').innerHTML=ar.map(a=>`<button class="chip" type="button" data-a="${esc(a)}" aria-pressed="${a===area}">${esc(label(a))}</button>`).join('');
+  const inA=V.filter(i=>area==='All'||i.area===area),cl=[...new Set(inA.map(catOf))].sort((a,b)=>a==='Other'?1:b==='Other'?-1:a.localeCompare(b));
+  cats.forEach(c=>{if(!cl.includes(c))cats.delete(c)});
+  $('cats').hidden=cl.length<2;
+  $('cats').innerHTML=cl.length<2?'':`<button class="chip" type="button" data-c="*" aria-pressed="${!cats.size}">All types</button>`+cl.map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${cats.has(c)}">${cats.has(c)?'✓ ':''}${esc(c)} <span style="opacity:.6">${inA.filter(i=>catOf(i)===c).length}</span></button>`).join('');
   const qq=($('q').value||'').trim().toLowerCase();
   let html='',cur='';
   items.forEach((it,i)=>{
     if(!showAll&&!mine(it))return;
     if(area!=='All'&&it.area!==area)return;
+    if(cats.size&&!cats.has(catOf(it)))return;
     if(qq&&!(it.name+' '+(it.zh||'')+' '+it.art).toLowerCase().includes(qq))return;
     if(it.area!==cur){cur=it.area;html+=`<div class="area">${esc(label(cur))}</div>`+supBox(cur)}
     const s=state[it.name]||{},l=last[it.name],lv=l?l.v:it.start,ld=l?l.d:'wk 49';
@@ -259,7 +298,7 @@ function render(){
     const gap=low?Math.ceil(it.par-stB):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
-<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}</div>
+<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:''}</div>
 <div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
 <div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
@@ -279,7 +318,9 @@ function summary(){
   $('sum').textContent=o?`${o} to order`:'';$('go').disabled=!(lines().length||$('extraTxt').value.trim()||extraPh.length);
 }
 const upd=(name,k,v)=>{state[name]=state[name]||{};state[name][k]=v;save()};
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;render();window.scrollTo({top:0})});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;cats=new Set();render();window.scrollTo({top:0})});
+// type chips: several can be on at once; 'All types' = whole list again
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;if(c==='*')cats=new Set();else if(cats.has(c))cats.delete(c);else cats.add(c);render();window.scrollTo({top:0})});
 // big picture: Encon pictures are asked for in a bigger size; if that fails the small one is shown
 function bigUrl(u){u=noCrop(u);return /cms\.commerce\.dynamics\.com/.test(u)?u.replace(/([?&])w=\d+/,'$1w=600').replace(/([?&])h=\d+/,'$1h=600'):u}
 function zoomOpen(it){const z=$('zoom'),im=$('zimg'),sm=noCrop(it.img),bg=bigUrl(it.img);im.src=sm; // small picture at once, sharp one swaps in when loaded
@@ -295,6 +336,7 @@ $('list').addEventListener('click',e=>{
   if(b.dataset.d){const k=b.dataset.k,cur=num((state[it.name]||{})[k]);let v=(cur===''?(k==='stock'?Math.round((num(last[it.name]?last[it.name].v:it.start)||0)*(cuK(it)||1)):0):cur)+(+b.dataset.d);v=Math.max(0,Math.round(v*100)/100);upd(it.name,k,v);rerender(card)}
   else if(b.dataset.sug){upd(it.name,'order',+b.dataset.sug);rerender(card)}
   else if(b.dataset.open){upd(it.name,'open',true);rerender(card,true)}
+  else if(b.dataset.ed){openEd(it)}
 });
 $('list').addEventListener('change',e=>{const card=e.target.closest('.it');if(!card)return;const it=items[+card.dataset.i];
   if(e.target.dataset.photo){const f=e.target.files[0];if(f)shrink(f,1280).then(p=>{photos[it.name]=p;rerender(card)});return}
@@ -404,6 +446,43 @@ $('arr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   const end=()=>{if(!r)return;r.classList.remove('drag');r=null;clearInterval(timer)};
   $('arr').addEventListener('pointerup',end);$('arr').addEventListener('pointercancel',end);})();
 function ordDone(r,msg){ordInfo=r;myOrd=r.order||[];try{localStorage.setItem(ORDK(),JSON.stringify(r))}catch(e){}sortItems();closeArr();const st=$('status');st.hidden=false;st.className='msg ok';st.textContent=msg}
+// ---- 11.12 Edit (managers): who counts, storage place, type. Pick from lists only; server checks again, logs old→new, Undo per change.
+let edIt=null;
+const fieldName={who:'Who counts',area:'Place',cat:'Type',undo:'Undo'};
+function openEd(it){edIt=it;$('edt').textContent=it.name;$('edm').textContent='';
+  const ppl=(isAdm()?[...new Set([...people,'Ran','Iacob','Mladen','Charlotte'].map(p=>people.find(q=>norm(q)===norm(p))||p))]:['Iacob','Mladen'].map(p=>people.find(q=>norm(q)===norm(p))||p)).sort((a,b)=>a.localeCompare(b));
+  const pls=[...new Set(items.map(i=>i.area0))].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const cs=[...new Set(items.map(i=>i.cat).filter(Boolean))].sort();
+  $('edb').innerHTML=`<div class="edf"><b>Who counts it</b><div class="ppl">${ppl.map(p=>`<label><input type="checkbox" value="${esc(p)}"${it.who.some(w=>norm(w)===norm(p))?' checked':''}>${esc(p)}</label>`).join('')}</div></div>
+<div class="edf"><b>Storage place (for everyone)</b><select id="edA">${pls.map(a=>`<option value="${esc(a)}"${a===it.area0?' selected':''}>${esc(label(a))}</option>`).join('')}</select></div>
+<div class="edf"><b>Type (group inside the place)</b><select id="edC"><option value=""${it.cat?'':' selected'}>– none –</option>${cs.map(c=>`<option value="${esc(c)}"${c===it.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+<div class="hist" id="edH"><span class="mut">Loading changes…</span></div>`;
+  $('eds').textContent=isAdm()?'Changes are for everyone. Every change is kept and can be undone.':'You can change items counted by Iacob or Mladen, between the two of you. Every change is kept and can be undone.';$('edlg').showModal();loadHist(it)}
+function histHtml(h){return h&&h.length?'<b>Earlier changes to this item</b>'+h.map(x=>`<div><span>${esc(x.when)} · ${esc(x.by)} · ${esc(fieldName[x.field]||x.field)}: ${x.undone?'<s>':''}${esc(label(x.old||'–'))} → ${esc(label(x.nw||'–'))}${x.undone?'</s> (undone)':''}</span>${x.undone||x.field==='undo'?'':`<button class="ed" type="button" data-undo="${x.row}">Undo</button>`}</div>`).join(''):'<span class="mut">No changes yet.</span>'}
+function loadHist(it){google.script.run.withSuccessHandler(h=>{if(edIt===it)$('edH').innerHTML=histHtml(h)}).withFailureHandler(()=>{if(edIt===it)$('edH').innerHTML='<span class="mut">Could not load earlier changes.</span>'}).invItemLog(it.id)}
+function edApply(r){if(!r||!r.item)return;const it=items.find(i=>i.id===r.item.id);if(!it)return;it.who=r.item.who;it.area0=r.item.area;it.cat=r.item.cat;sortItems();render();$('edH').innerHTML=histHtml(r.hist)}
+$('edc').addEventListener('click',()=>{$('edlg').close();edIt=null});
+$('eds2').addEventListener('click',()=>{const it=edIt;if(!it)return;const who=[...$('edb').querySelectorAll('.ppl input:checked')].map(i=>i.value);
+  if(!who.length){$('edm').textContent='Pick at least one person.';return}
+  const b=$('eds2');b.disabled=true;$('edm').textContent='Saving…';
+  google.script.run.withSuccessHandler(r=>{b.disabled=false;$('edm').textContent=r.changed.length?'Saved ✓ ('+r.changed.map(f=>fieldName[f]).join(', ')+')':'Nothing changed.';edApply(r)})
+   .withFailureHandler(e=>{b.disabled=false;$('edm').textContent='Not saved: '+(e&&e.message||e)}).invItemEdit({...auth(),id:it.id,who,area:$('edA').value,cat:$('edC').value})});
+$('edb').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(!b)return;b.disabled=true;$('edm').textContent='Undoing…';
+  google.script.run.withSuccessHandler(r=>{$('edm').textContent='Undone ✓';edApply(r);const it=edIt;if(it){const A=$('edA'),C=$('edC');if(A)A.value=it.area0;if(C)C.value=it.cat||'';$('edb').querySelectorAll('.ppl input').forEach(i=>i.checked=it.who.some(w=>norm(w)===norm(i.value)))}})
+   .withFailureHandler(er=>{b.disabled=false;$('edm').textContent='Not undone: '+(er&&er.message||er)}).invItemUndo({...auth(),row:+b.dataset.undo})});
+// ---- 🔑 My PIN: change own PIN; Ran/Charlotte can also reset a staff PIN to 8888
+$('mypin').addEventListener('click',()=>{const self=pinOk[norm(me)]===1;$('pdm').textContent='';
+  $('pdt').textContent=self?'My PIN – '+me:'PINs';
+  $('pdb').innerHTML=(self?`<div class="edf"><b>Change my PIN</b><input id="po" class="name" inputmode="numeric" maxlength="8" placeholder="Old PIN" autocomplete="off"><input id="pn" class="name" inputmode="numeric" maxlength="8" placeholder="New PIN (4 digits)" autocomplete="off" style="margin-top:6px"><input id="pn2" class="name" inputmode="numeric" maxlength="8" placeholder="New PIN again" autocomplete="off" style="margin-top:6px"><button class="btn" id="pgo" type="button" style="margin-top:8px;width:100%">Save new PIN</button></div>`:`<p class="mut">You opened ${esc(me)}'s list with ${esc(viaAdm||'a manager')}'s PIN. ${esc(me)} changes their own PIN on their phone.</p>`)+
+   (isAdm()?`<div class="edf"><b>Someone forgot their PIN?</b><div class="mut" style="font-size:13px;margin-bottom:6px">Sets it back to 8888. They then change it themselves.</div><select id="prw">${people.filter(p=>!ADM.includes(norm(p))).map(p=>`<option>${esc(p)}</option>`).join('')}</select><button class="btn sec" id="prs" type="button" style="margin-top:8px;width:100%">Reset to 8888</button></div>`:'');
+  $('pdlg').showModal()});
+$('pdc').addEventListener('click',()=>$('pdlg').close());
+$('pdb').addEventListener('click',e=>{const m=$('pdm');
+  if(e.target.id==='pgo'){const o=$('po').value.replace(/\D/g,''),n=$('pn').value.replace(/\D/g,''),n2=$('pn2').value.replace(/\D/g,'');
+    if(n!==n2){m.textContent='The two new PINs are not the same.';return}m.textContent='Saving…';
+    rpc('invPinChange',{who:me,old:o,nw:n}).then(()=>{localStorage.setItem(MPK(me),n);m.textContent='New PIN saved ✓';$('po').value=$('pn').value=$('pn2').value=''}).catch(er=>m.textContent='Not saved: '+(er&&er.message||er))}
+  if(e.target.id==='prs'){const w=$('prw').value;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again: reset '+w+' to 8888';return}
+    m.textContent='Resetting…';rpc('invPinReset',{...auth(),who:w}).then(()=>{m.textContent=w+"'s PIN is 8888 again ✓";e.target.dataset.sure='';e.target.textContent='Reset to 8888'}).catch(er=>m.textContent='Not done: '+(er&&er.message||er))}});
 function saveOrd(list,action){const b=$('asave');b.disabled=true;$('asum').textContent='Saving…';
   google.script.run.withSuccessHandler(r=>{b.disabled=false;ordDone(r,list.length?'Your order is saved. The list now follows it. (Old orders are kept – "↕ Change item order" → Earlier saved orders.)':'Back to A–Z. (Your old order is kept under "Earlier saved orders".)')})
   .withFailureHandler(e=>{b.disabled=false;$('asum').textContent='Not saved: '+(e&&e.message||e)}).invOrderSave(me,list,action)}
