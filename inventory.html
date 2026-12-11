@@ -158,7 +158,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-12a',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+// 12.12: ?store=by = Bao Ying preview for Ran/Charlotte only (BY items hidden from staff until BY starts); own draft/name keys, never sends
+const BYV=/[?&]store=by\b/i.test(location.search);
+const APP='web 2026-12-12b',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
@@ -208,7 +210,7 @@ function start(d,fromPhone){
 function thumbs(){if(items.some(i=>i.hasThumb&&!i.img))google.script.run.withSuccessHandler(t=>{items.forEach(i=>{if(t[i.name])i.img=t[i.name]});render()}).withFailureHandler(()=>{}).getThumbs()}
 function apply(d){
   items=d.items;items.forEach(it=>it.area0=it.area);sortItems();last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
-  $('wk').textContent=d.week;$('testtag').hidden=!test;
+  $('wk').textContent=d.week;$('testtag').hidden=!test&&!BYV;
   $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
 }
 // 11.12 own order (Kateryna): items keep their storage area; inside an area the person's saved walking order, the rest A–Z after it.
@@ -265,6 +267,7 @@ $('change').addEventListener('click',()=>{localStorage.removeItem(WHO);history.r
 function segUI(){document.querySelectorAll('#all [data-seg]').forEach(b=>{const on=(b.dataset.seg==='all')===showAll;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+(b.dataset.seg==='all'?'All items':'My items')});$('showing').textContent='Showing: '+(showAll?'all items':'only '+me+"'s items")+' ('+visible().length+')'}
 $('all').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;const v=b.dataset.seg==='all';if(v===showAll)return;showAll=v;area='All';cats=new Set();render()});
 function load(){
+  if(BYV)return loadBY();
   if(!started){let c=null;try{c=JSON.parse(localStorage.getItem(DATA)||'null')}catch(e){}if(c&&c.items&&c.items.length)start(c,true)}
   let done=false;setTimeout(()=>{if(done)return;if(started)net('Weak connection: showing the list saved on this phone. You can count now; it is all kept on the phone. Send when you have good signal or Wi-Fi.');else $('boot').textContent='Google is slow right now – still trying, please wait…'},8000);
   google.script.run.withSuccessHandler(d=>{done=true;net('');start(d)})
@@ -361,6 +364,17 @@ $('extraPhs').addEventListener('click',e=>{const b=e.target.closest('[data-rmph]
 $('clear').addEventListener('click',()=>{if($('clear').dataset.sure){state={};photos={};$('extraTxt').value='';save();render();$('clear').textContent='Clear';delete $('clear').dataset.sure}else{$('clear').textContent='Tap again';$('clear').dataset.sure=1;setTimeout(()=>{$('clear').textContent='Clear';delete $('clear').dataset.sure},3000)}});
 function lines(){return items.filter(it=>{const s=state[it.name]||{};return num(s.stock)!==''||num(s.order)!==''||(s.note||'').trim()||photos[it.name]}).map(it=>{const s=state[it.name]||{};const K=cuK(it),st=num(s.stock),nt=(s.note||'').trim();
   return {name:it.name,list:it.list,unit:it.unit,stock:K&&st!==''?Math.round(st/K*100)/100:st,order:num(s.order),note:K&&st!==''?(`${fmt(st)} ${it.cu} counted`+(nt?' · '+nt:'')):nt,photo:photos[it.name]||null}})}
+// BY preview: look only, nothing is sent
+function loadBY(){
+  document.title='BY preview – Inventory count';document.querySelector('#top h1').textContent='Bao Ying (BY) – preview';
+  $('testtag').textContent='PREVIEW';
+  const a=ADM.find(x=>localStorage.getItem(MPK(x)));
+  if(!a){$('boot').innerHTML='BY preview is only for Ran and Charlotte.<br>Open the <a href="inventory.html">normal count page</a> once, choose your name and type your own PIN. Then open this link again.';return}
+  google.script.run.withSuccessHandler(d=>{start(d,true);$('testtag').hidden=false})
+   .withFailureHandler(e=>{$('boot').textContent='Could not load BY: '+(e&&e.message||e)+'. Tap to retry.';$('boot').onclick=()=>{$('boot').onclick=null;$('boot').textContent='Loading items…';loadBY()}})
+   .invGetData({store:'BY',adm:a,apin:localStorage.getItem(MPK(a))});
+}
+$('go').addEventListener('click',e=>{if(!BYV)return;e.stopImmediatePropagation();alert('BY preview – nothing is sent. Bao Ying starts using the count page after New Year.')},true);
 $('go').addEventListener('click',()=>{
   if(!$('who').value.trim()){$('who').hidden=false;$('who').focus();$('who').placeholder='Write your name first';return}
   const L=lines(),ex=$('extraTxt').value.trim();
