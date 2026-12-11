@@ -93,12 +93,26 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .pick button span{font-weight:400;font-size:14px;color:var(--mut);margin-left:8px}
 .lst{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mut)}
 .other{opacity:.75}
+/* 11.12 Arrange my order (Kateryna): own walking order, every save kept as a version */
+#arr{max-width:640px;margin:0 auto;padding:10px 10px 110px}
+#arr[hidden]{display:none}
+#arr h2{font-size:21px;margin:6px 4px}
+.ar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 6px;margin-bottom:5px;user-select:none;-webkit-user-select:none}
+.ar.drag{opacity:.95;box-shadow:0 4px 16px #0005;border-color:var(--red);position:relative;z-index:3}
+.ar .hd{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--mut);touch-action:none;cursor:grab}
+.ar .no{flex:none;width:26px;text-align:right;font-size:13px;color:var(--mut)}
+.ar .tx{flex:1;line-height:1.25}.ar .tx small{display:block;color:var(--mut);font-size:12px}
+.ar button.mv{flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:light-dark(#f1eeea,#2a2725);font-size:18px;cursor:pointer}
+.ar button.mv:disabled{opacity:.3}
+.afoot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:7}
+.afoot[hidden]{display:none}
+.vers{margin:20px 4px;font-size:14px}.vers button{margin:4px 0}
 </style>
 </head>
 <body>
 <header class="top" id="top" hidden>
   <div class="row"><h1>Inventory count</h1><span class="tag" id="testtag" hidden>TEST</span><span class="mut" id="wk"></span></div>
-  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
+  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><button class="lnk" id="myord" type="button" hidden>↕ Change item order</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
   <div class="mut" id="showing" style="font-size:12px;margin-top:4px"></div>
   <input id="who" class="name" placeholder="Your name" autocomplete="name" aria-label="Your name" hidden style="margin-top:8px">
   <div class="row" style="margin-top:6px"><span class="mut" id="prog">0 / 0 counted</span></div>
@@ -123,12 +137,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <div class="msg" id="boot" style="margin:20px">Loading items…</div>
 <div id="zoom" hidden role="dialog" aria-label="Item picture"><img id="zimg" alt=""><div class="zt" id="ztt"></div><div class="zz" id="zzh"></div><button type="button" id="zclose">Close ✕</button></div>
 <button id="up" type="button" hidden aria-label="Back to top: lists and search">▲</button>
+<section id="arr" hidden aria-label="Change item order"></section>
+<div class="afoot" id="afoot" hidden><button class="btn sec" id="acancel" type="button">Cancel</button><span class="mut" id="asum" style="flex:1"></span><button class="btn" id="asave" type="button">Save this order</button></div>
 <div class="foot" id="foot" hidden><button class="btn sec" id="clear" type="button">Clear</button><span class="mut" id="sum" style="flex:1"></span><button class="btn" id="go" type="button" disabled>Review &amp; send</button></div>
 <dialog id="dlg"><div class="dh"><h2 style="margin:0;font-size:20px">Check before sending</h2><div class="mut" id="dsub"></div></div><div class="db" id="dbody"></div><div class="od"><b>When should this be ordered?</b><div class="odc" id="odc"><button type="button" data-d="">Normal weekly order</button><button type="button" data-d="0">Today</button><button type="button" data-d="1">Tomorrow</button><button type="button" data-d="2">Day after</button><input type="date" id="odate" aria-label="Pick a date"></div><div class="mut" id="odtxt" style="margin-top:6px"></div></div><div class="df"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="send" type="button">Send</button></div></dialog>
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11e',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11g',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -167,10 +183,21 @@ function start(d,fromPhone){
 }
 function thumbs(){if(items.some(i=>i.hasThumb&&!i.img))google.script.run.withSuccessHandler(t=>{items.forEach(i=>{if(t[i.name])i.img=t[i.name]});render()}).withFailureHandler(()=>{}).getThumbs()}
 function apply(d){
-  items=d.items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true}));last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
+  items=d.items;sortItems();last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
   $('wk').textContent=d.week;$('testtag').hidden=!test;
   $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
 }
+// 11.12 own order (Kateryna): items keep their storage area; inside an area the person's saved walking order, the rest A–Z after it.
+// Only when the page is opened as that person. Everyone else: A–Z as before.
+let myOrd=[],ordInfo=null;
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'nb',{sensitivity:'base',numeric:true});
+function sortItems(){const ix={};if(me)myOrd.forEach((n,i)=>ix[n]=i);const r=it=>it.name in ix?ix[it.name]:1e6;
+  items.sort((a,b)=>a.area.localeCompare(b.area,undefined,{numeric:true})||r(a)-r(b)||byName(a,b))}
+const ORDK=()=>'cp-inv-ord-'+norm(me);
+function loadOrd(){$('myord').hidden=!me;myOrd=[];ordInfo=null;if(!me)return;
+  try{const c=JSON.parse(localStorage.getItem(ORDK())||'null');if(c&&Array.isArray(c.order)){myOrd=c.order;ordInfo=c}}catch(e){}
+  const who=me;google.script.run.withSuccessHandler(r=>{if(norm(who)!==norm(me)||!r)return;const ch=JSON.stringify(r.order)!==JSON.stringify(myOrd);ordInfo=r;myOrd=r.order||[];try{localStorage.setItem(ORDK(),JSON.stringify(r))}catch(e){}
+    if(ch&&$('arr').hidden){sortItems();render()}}).withFailureHandler(()=>{}).invOrderGet(who)}
 function pick(){
   $('top').hidden=$('main').hidden=$('foot').hidden=true;$('pick').hidden=false;
   const cnt=p=>items.filter(it=>it.who.some(w=>norm(w)===norm(p))).length;
@@ -186,6 +213,7 @@ function setMe(w){
   $('whoName').textContent=me||'everything';
   $('who').hidden=!!me;if(me)$('who').value=me;
   $('all').hidden=!me;
+  loadOrd();sortItems();
   render();
 }
 $('change').addEventListener('click',()=>{localStorage.removeItem(WHO);history.replaceState(null,'',location.pathname);pick()});
@@ -333,6 +361,45 @@ $('send').addEventListener('click',()=>{
   document.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(show,250)});
   addEventListener('touchend',()=>setTimeout(fixTyping,300),{passive:true});setInterval(fixTyping,1500); // safety net: bar always comes back once no box is active
 })();
+// ---------- Arrange my order ----------
+let aw=null; // working copy: [{area, list:[item]}]
+$('myord').addEventListener('click',()=>{if(me)openArr()});
+function openArr(){
+  const mineSorted=items.filter(mine); // already in area + own order
+  aw=[];mineSorted.forEach(it=>{let g=aw[aw.length-1];if(!g||g.area!==it.area){g={area:it.area,list:[]};aw.push(g)}g.list.push(it)});
+  $('top').hidden=$('main').hidden=$('foot').hidden=true;$('up').hidden=true;$('arr').hidden=false;$('afoot').hidden=false;drawArr();window.scrollTo({top:0})}
+function closeArr(){aw=null;$('arr').hidden=true;$('afoot').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;render();window.scrollTo({top:0})}
+function drawArr(){
+  const v=ordInfo&&ordInfo.versions||[];
+  $('arr').innerHTML=`<h2>Change the order of ${esc(me)}'s items</h2><p class="mut" style="margin:0 4px 10px">Put the items in the order you walk past them. Hold ☰ and drag, or use ↑ ↓. Items stay in their storage place. Only ${esc(me)}'s list changes – others still see A–Z. Every saved order is kept, so an old one can always be put back.${ordInfo&&ordInfo.savedAt&&myOrd.length?` Last saved ${esc(ordInfo.savedAt)}.`:''}</p>`+
+   aw.map((g,gi)=>`<div class="area">${esc(label(g.area))}</div><div class="ag" data-g="${gi}">`+g.list.map((it,i)=>`<div class="ar" data-g="${gi}" data-n="${esc(it.name)}"><span class="hd" aria-hidden="true">☰</span><span class="no">${i+1}</span><span class="tx">${esc(it.name)}${it.zh?`<small>${esc(it.zh)}</small>`:''}</span><button type="button" class="mv" data-mv="-1" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="mv" data-mv="1" aria-label="Move down"${i<g.list.length-1?'':' disabled'}>↓</button></div>`).join('')+'</div>').join('')+
+   `<div class="vers"><button class="btn sec" type="button" id="areset">Back to A–Z</button>${v.length?`<p style="margin:16px 0 4px"><b>Earlier saved orders</b> (tap to use it again)</p>`+v.map(x=>`<button class="btn sec" type="button" data-row="${x.row}" style="display:block;width:100%;text-align:left;font-weight:400">${esc(x.at)} · ${esc(x.action)} · ${x.n} items</button>`).join(''):''}</div>`;
+  $('asum').textContent=aw.reduce((s,g)=>s+g.list.length,0)+' items'}
+function fromDom(){aw.forEach((g,gi)=>{const m={};g.list.forEach(it=>m[it.name]=it);g.list=[...document.querySelectorAll(`.ag[data-g="${gi}"] .ar`)].map(r=>m[r.dataset.n])})}
+function renum(gi){[...document.querySelectorAll(`.ag[data-g="${gi}"] .ar`)].forEach((r,i,a)=>{r.querySelector('.no').textContent=i+1;const b=r.querySelectorAll('.mv');b[0].disabled=!i;b[1].disabled=i===a.length-1})}
+$('arr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mv){const r=b.closest('.ar'),d=+b.dataset.mv,o=d<0?r.previousElementSibling:r.nextElementSibling;if(!o)return;
+    const y=r.getBoundingClientRect().top;if(d<0)o.before(r);else o.after(r);renum(r.dataset.g);window.scrollBy(0,r.getBoundingClientRect().top-y);r.querySelector(`[data-mv="${d}"]`).focus();return}
+  if(b.id==='areset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: back to A–Z';return}saveOrd([],'back to A–Z');return}
+  if(b.dataset.row){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to use this order';return}restoreOrd(+b.dataset.row)}});
+// drag with the ☰ handle (finger or mouse); screen scrolls by itself near the top/bottom edge
+(function(){let r=null,sy=0,timer=null,lastY=0;
+  const move=y=>{lastY=y;const g=r.dataset.g;const sib=[...document.querySelectorAll(`.ag[data-g="${g}"] .ar`)].filter(x=>x!==r);
+    for(const x of sib){const b=x.getBoundingClientRect();if(y<b.top+b.height/2){if(x.previousElementSibling!==r)x.before(r);renum(g);return}}
+    const l=sib[sib.length-1];if(l&&l.nextElementSibling!==r)l.after(r);renum(g)};
+  $('arr').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();r=h.closest('.ar');r.classList.add('drag');h.setPointerCapture(e.pointerId);lastY=e.clientY;
+    timer=setInterval(()=>{if(!r)return;const H=innerHeight;let d=lastY<90?-12:lastY>H-150?12:0;if(d){window.scrollBy(0,d);move(lastY)}},30)});
+  $('arr').addEventListener('pointermove',e=>{if(r){e.preventDefault();move(e.clientY)}});
+  const end=()=>{if(!r)return;r.classList.remove('drag');r=null;clearInterval(timer)};
+  $('arr').addEventListener('pointerup',end);$('arr').addEventListener('pointercancel',end);})();
+function ordDone(r,msg){ordInfo=r;myOrd=r.order||[];try{localStorage.setItem(ORDK(),JSON.stringify(r))}catch(e){}sortItems();closeArr();const st=$('status');st.hidden=false;st.className='msg ok';st.textContent=msg}
+function saveOrd(list,action){const b=$('asave');b.disabled=true;$('asum').textContent='Saving…';
+  google.script.run.withSuccessHandler(r=>{b.disabled=false;ordDone(r,list.length?'Your order is saved. The list now follows it. (Old orders are kept – "↕ Change item order" → Earlier saved orders.)':'Back to A–Z. (Your old order is kept under "Earlier saved orders".)')})
+  .withFailureHandler(e=>{b.disabled=false;$('asum').textContent='Not saved: '+(e&&e.message||e)}).invOrderSave(me,list,action)}
+function restoreOrd(row){$('asum').textContent='Loading…';
+  google.script.run.withSuccessHandler(r=>ordDone(r,'Earlier order is back.')).withFailureHandler(e=>{$('asum').textContent='Not done: '+(e&&e.message||e)}).invOrderRestore(me,row)}
+$('asave').addEventListener('click',()=>{const b=$('asave');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to save';setTimeout(()=>{delete b.dataset.sure;b.textContent='Save this order'},4000);return}delete b.dataset.sure;b.textContent='Save this order';fromDom();const list=aw.flatMap(g=>g.list.map(it=>it.name));saveOrd(list,'saved')});
+$('acancel').addEventListener('click',closeArr);
 $('ver').textContent='Version '+APP;
 load();
 })();
