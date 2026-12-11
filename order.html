@@ -98,7 +98,7 @@ stock:'stock',asked:'asked',ob:'{s}: order by {o} → arrives ≈ {d}',ago:'coun
 t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the to-order list',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
 which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
 nothing:'Nothing to order right now ✓',nosubs:'No lists sent in yet.',err:'Could not load. Check the internet and tap Refresh.',notsaved:'Not saved – check the internet and try again.',gen:'General note',
-cats:{},days:{}},
+cats:{YY:'YY storage'},days:{}},
 no:{todo:'Skal bestilles',sub:'Hver liste som sendt',reload:'Oppdater',help:'Slik virker det',loading:'Laster…',updated:'Oppdatert {t}',
 rule_todo:'Alt som fortsatt skal bestilles, <b>etter dagen det må bestilles</b>, deretter etter kategori. Ber flere om samme vare til samme dag, blir det <b>lagt sammen</b> på én linje. Trenger du det en annen dag? Trykk <b>Flytt dag</b>.',
 rule_sub:'Hver liste noen har sendt inn (én telling = én liste), <b>nøyaktig slik den ble sendt</b>, før noe er lagt sammen. Trykk på en for å se hva som sto på den. Hakene her er de samme som under «Skal bestilles».',
@@ -109,7 +109,7 @@ stock:'lager',asked:'bedt om',ob:'{s}: bestill innen {o} → kommer ≈ {d}',ago
 t_card:'Kortet er merket som bestilt',t_line:'Merket som bestilt',t_back:'Tilbake på listen',t_moved:'Flyttet til {d}',undo:'Angre',copied:'Kopiert: {x}',copied_card:'Kopierte {n} linjer (EPD, antall, navn)',
 which:'Hvilken dag skal dette bestilles?',choose:'Velg en dag',go:'Flytt til valgt dag',back:'Tilbake dit det kom fra',cancel:'Avbryt',
 nothing:'Ingenting å bestille nå ✓',nosubs:'Ingen lister sendt inn ennå.',err:'Kunne ikke laste. Sjekk internett og trykk Oppdater.',notsaved:'Ikke lagret – sjekk internett og prøv igjen.',gen:'Generell merknad',
-cats:{Groceries:'Dagligvarer',Meat:'Kjøtt',Vegetables:'Grønnsaker',Drinks:'Drikke',Service:'Servering',Hygiene:'Renhold'},
+cats:{Groceries:'Dagligvarer',Meat:'Kjøtt',Vegetables:'Grønnsaker',Drinks:'Drikke',Service:'Servering',Hygiene:'Renhold',YY:'YY-lager'},
 days:{Mon:'man',Tue:'tir',Wed:'ons',Thu:'tor',Fri:'fre',Sat:'lør',Sun:'søn'}},
 zh:{todo:'要订的',sub:'每张单原样',reload:'刷新',help:'使用说明',loading:'加载中…',updated:'{t} 更新',
 rule_todo:'所有还没订的东西，<b>先按哪天要订分</b>，再按分类分。同一天、同一样东西几个人都要，就<b>加在一起</b>成一行。要换一天订？点<b>换日期</b>。',
@@ -121,7 +121,7 @@ stock:'库存',asked:'谁要的',ob:'{s}：{o} 前下单 → 约 {d} 到货',ago
 t_card:'整张卡片已标为已订',t_line:'已标为已订',t_back:'已放回待订',t_moved:'已挪到 {d}',undo:'撤销',copied:'已复制：{x}',copied_card:'已复制 {n} 行（EPD、数量、名称）',
 which:'这个要哪天订？',choose:'选一天',go:'挪到选的那天',back:'挪回原来那天',cancel:'取消',
 nothing:'现在没有要订的 ✓',nosubs:'还没有人交单。',err:'加载失败。检查网络后点刷新。',notsaved:'没存上 – 检查网络再试一次。',gen:'备注',
-cats:{Groceries:'干货',Meat:'肉类',Vegetables:'蔬菜水果',Drinks:'饮料',Service:'服务用品',Hygiene:'清洁用品'},
+cats:{Groceries:'干货',Meat:'肉类',Vegetables:'蔬菜水果',Drinks:'饮料',Service:'服务用品',Hygiene:'清洁用品',YY:'YY 仓库'},
 days:{Mon:'周一',Tue:'周二',Wed:'周三',Thu:'周四',Fri:'周五',Sat:'周六',Sun:'周日'}}};
 const HELP={
 en:`<h3>How the ordering system works</h3><ol>
@@ -154,7 +154,7 @@ zh:`<h3>订货系统怎么用</h3><ol>
 <li>黄色字 = 这样东西在另一张单里也有，小心别订两次。</li>
 <li><i>每张单原样</i>可以看某个人交的那一张单。</li></ol>
 <h3>如果这个页面打不开</h3><p>Google 表单和 <b>CP Order List v2</b> 表照常能用。先用 Order List，再告诉 Ran。</p>`};
-const CATORDER=['Groceries','Meat','Vegetables','Mandarinen','Drinks','Service','Hygiene'];
+const CATORDER=['Groceries','Meat','Vegetables','Mandarinen','Drinks','YY','Service','Hygiene'];
 let LANG='en';try{LANG=localStorage.getItem('cpo-lang')||'en'}catch(e){}
 const T=(k,v)=>{let s=(I18N[LANG][k]??I18N.en[k]);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const catName=c=>I18N[LANG].cats[c]||c;
