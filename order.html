@@ -44,6 +44,8 @@ h2 .t{font-size:17px;color:var(--ink)}h2 .t small{display:block;font-size:13px;f
 .epd{border:0;background:#f1eee9;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
 .q{font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .q small{font-size:12px;font-weight:400;color:var(--mut)}
+.q2{display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:baseline;justify-items:end}.q2 .lb{font-size:12px;font-weight:400;color:var(--mut)}.q2 .sy{font-size:16px;color:#33496b}.q2 .na{color:var(--mut);font-weight:400}
+.ln.diff{box-shadow:inset 4px 0 0 #e08a00}.diffw{grid-column:2/-1;font-size:12px;font-weight:600;color:#9a5b00}.autow{grid-column:2/-1;font-size:12px;color:#33496b}
 .note{grid-column:2/-1;font-size:13px;background:#f6f3ee;border-radius:6px;padding:4px 8px}
 .also{grid-column:2/-1;font-size:12px;color:var(--warn)}
 .btns{display:flex;flex-direction:column;gap:2px;align-items:stretch}
@@ -92,7 +94,7 @@ rule_sub:'Every list someone sent in (one count = one list), <b>exactly as they 
 today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'counts from {d}',
 n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
 ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
-stock:'stock',asked:'asked',also:'Also asked for {d} – check you don\'t order twice',moved:'Moved here from {d}',lines:'Lines',for_:'for',
+stock:'stock',asked:'asked',n_person:'Asked',n_sys:'System',sys_auto:'Only stock counted – number is from the system',sys_diff:'Big difference – check before ordering',sys_none:'no PAR/stock',also:'Also asked for {d} – check you don\'t order twice',moved:'Moved here from {d}',lines:'Lines',for_:'for',
 t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the to-order list',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
 which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
 nothing:'Nothing to order right now ✓',nosubs:'No lists sent in yet.',err:'Could not load. Check the internet and tap Refresh.',notsaved:'Not saved – check the internet and try again.',gen:'General note',
@@ -103,7 +105,7 @@ rule_sub:'Hver liste noen har sendt inn (én telling = én liste), <b>nøyaktig 
 today:'I dag',tomorrow:'I morgen',overdue:'Forsinket',weekly:'Ukebestilling',weekly_sub:'tellinger fra {d}',
 n_to_order:'{n} å bestille',done:'✓ ferdig',x_of_y:'{a} av {b} å bestille',all:'Alt bestilt',all_undo:'✓ Alt bestilt · Angre',copy:'Kopier',
 ordered:'Bestilt',was:'var',ordered_on:'✓ Bestilt',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
-stock:'lager',asked:'bedt om',also:'Også bedt om til {d} – pass på at du ikke bestiller dobbelt',moved:'Flyttet hit fra {d}',lines:'Linjer',for_:'til',
+stock:'lager',asked:'bedt om',n_person:'Ønsket',n_sys:'System',sys_auto:'Bare lager telt – tallet er fra systemet',sys_diff:'Stor forskjell – sjekk før du bestiller',sys_none:'mangler PAR/lager',also:'Også bedt om til {d} – pass på at du ikke bestiller dobbelt',moved:'Flyttet hit fra {d}',lines:'Linjer',for_:'til',
 t_card:'Kortet er merket som bestilt',t_line:'Merket som bestilt',t_back:'Tilbake på listen',t_moved:'Flyttet til {d}',undo:'Angre',copied:'Kopiert: {x}',copied_card:'Kopierte {n} linjer (EPD, antall, navn)',
 which:'Hvilken dag skal dette bestilles?',choose:'Velg en dag',go:'Flytt til valgt dag',back:'Tilbake dit det kom fra',cancel:'Avbryt',
 nothing:'Ingenting å bestille nå ✓',nosubs:'Ingen lister sendt inn ennå.',err:'Kunne ikke laste. Sjekk internett og trykk Oppdater.',notsaved:'Ikke lagret – sjekk internett og prøv igjen.',gen:'Generell merknad',
@@ -115,7 +117,7 @@ rule_sub:'每个人交上来的每一张单（点一次货 = 一张单），<b>�
 today:'今天',tomorrow:'明天',overdue:'已过期',weekly:'每周订货',weekly_sub:'{d} 起的点货',
 n_to_order:'{n} 项要订',done:'✓ 完成',x_of_y:'{b} 项里还有 {a} 项要订',all:'全部已订',all_undo:'✓ 全部已订 · 撤销',copy:'复制',
 ordered:'已订',was:'原',ordered_on:'✓ 已订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
-stock:'库存',asked:'谁要的',also:'{d} 也有人要 – 小心别订两次',moved:'从 {d} 挪过来',lines:'明细',for_:'用于',
+stock:'库存',asked:'谁要的',n_person:'员工填',n_sys:'系统',sys_auto:'只点了库存，数字是系统算的',sys_diff:'两个数差很多，下单前看一下',sys_none:'没有 PAR/库存',also:'{d} 也有人要 – 小心别订两次',moved:'从 {d} 挪过来',lines:'明细',for_:'用于',
 t_card:'整张卡片已标为已订',t_line:'已标为已订',t_back:'已放回待订',t_moved:'已挪到 {d}',undo:'撤销',copied:'已复制：{x}',copied_card:'已复制 {n} 行（EPD、数量、名称）',
 which:'这个要哪天订？',choose:'选一天',go:'挪到选的那天',back:'挪回原来那天',cancel:'取消',
 nothing:'现在没有要订的 ✓',nosubs:'还没有人交单。',err:'加载失败。检查网络后点刷新。',notsaved:'没存上 – 检查网络再试一次。',gen:'备注',
@@ -127,6 +129,7 @@ en:`<h3>How the ordering system works</h3><ol>
 <li><b>Order (this page).</b> <i>To order</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
 <li>Order in Millum / with the supplier. Tap the grey <b>#EPD</b> number to copy it, or <b>Copy</b> on a card to copy all its lines.</li>
 <li>Then tap <b>Ordered</b> on the line, or <b>All ordered</b> on the card. Wrong tap? <b>Undo</b>. Everyone sees the same ticks.</li>
+<li>Each line shows two numbers: <b>Asked</b> = what the person wrote, <b>System</b> = PAR − stock. An orange edge = they differ a lot; check before ordering. Hygiene: only stock is counted, so only the system number is there.</li>
 <li>Needs to be ordered another day? <b>Move day</b>.</li>
 <li>Yellow text = the same item is also in another order. Check you don't order it twice.</li>
 <li><i>Each list as sent</i> shows one person's list exactly as sent.</li></ol>
@@ -136,6 +139,7 @@ no:`<h3>Slik virker bestillingssystemet</h3><ol>
 <li><b>Bestilling (denne siden).</b> <i>Skal bestilles</i> viser alt som ikke er bestilt ennå, etter bestillingsdag og så kategori. Samme vare, samme dag = lagt sammen.</li>
 <li>Bestill i Millum / hos leverandøren. Trykk på det grå <b>#EPD</b>-nummeret for å kopiere det, eller <b>Kopier</b> på et kort for å kopiere alle linjene.</li>
 <li>Trykk så <b>Bestilt</b> på linjen, eller <b>Alt bestilt</b> på kortet. Feil trykk? <b>Angre</b>. Alle ser de samme hakene.</li>
+<li>Hver linje har to tall: <b>Ønsket</b> = det personen skrev, <b>System</b> = PAR − lager. Oransje kant = stor forskjell; sjekk før du bestiller. Hygiene: bare lager telles, så bare systemtallet finnes.</li>
 <li>Skal det bestilles en annen dag? <b>Flytt dag</b>.</li>
 <li>Gul tekst = samme vare finnes også i en annen bestilling. Pass på at du ikke bestiller dobbelt.</li>
 <li><i>Hver liste som sendt</i> viser én persons liste nøyaktig slik den ble sendt.</li></ol>
@@ -145,6 +149,7 @@ zh:`<h3>订货系统怎么用</h3><ol>
 <li><b>下单（就是这个页面）。</b><i>要订的</i>里是所有还没订的东西，先按哪天订分，再按分类分。同一天同一样东西会加在一起。</li>
 <li>去 Millum 或供应商那里下单。点灰色的 <b>#EPD</b> 号码就能复制，点卡片上的<b>复制</b>可以复制整张卡。</li>
 <li>订好了点这一行的<b>已订</b>，或者卡片上的<b>全部已订</b>。点错了点<b>撤销</b>。所有人看到的勾都一样。</li>
+<li>每行有两个数：<b>员工填</b> = 点货的人写的，<b>系统</b> = PAR − 库存。左边橙色 = 两个数差很多，下单前看一下。Hygiene 只点库存，所以只有系统的数。</li>
 <li>要换一天订？点<b>换日期</b>。</li>
 <li>黄色字 = 这样东西在另一张单里也有，小心别订两次。</li>
 <li><i>每张单原样</i>可以看某个人交的那一张单。</li></ol>
@@ -170,23 +175,25 @@ const dayKey=d=>isW(d)?addD(d.slice(1),2)+'b':d+'a';
 const subOf=k=>D.subs.find(s=>s.key===k)||{who:'?',list:'',when:''};
 function merged(){
   const m={};
-  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,full:x.full,ims:x.ims,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,pm:x.pm,pfx:x.pfx,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,parts:[]};const g=m[k];g.q+=Number(x.q)||0;g.parts.push(x);if(x.st!=='')g.st=x.st});
+  D.lines.forEach(x=>{const k=x.day+'|'+(x.art||x.nm);if(!m[k])m[k]={fr:x.fr,full:x.full,ims:x.ims,day:x.day,cat:x.cat,art:x.art,nm:x.nm,u:x.u,par:x.par,pm:x.pm,pfx:x.pfx,st:'',alt:x.alt,oth:x.oth,img:x.img,q:0,qp:0,hasP:false,sg:'',sgb:'',parts:[]};const g=m[k];g.q+=Number(x.q)||0;if(!x.auto&&!x.fr&&x.q!==''){g.qp+=Number(x.q)||0;g.hasP=true}g.parts.push(x);if(x.st!=='')g.st=x.st;if(x.sg!==''&&x.sg!=null){g.sg=x.sg;g.sgb=x.sgb||''}});
   return Object.values(m);
 }
 const parTag=g=>g.pm?' · auto'+(g.pfx!==''&&g.pfx!=null&&Number(g.pfx)!==Number(g.par)?' ('+T('was')+' '+fmt(g.pfx)+')':''):'';
 const isDone=g=>g.parts.every(x=>x.ord);
 function othHTML(s){return s?String(s).split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(x=>{const n=(x.match(/\d{3,}$/)||[x])[0];return `<button class="epd oth" data-copy="${esc(n)}">${esc(x)}</button> `}).join(''):''}
+const isDiff=g=>{if(!g.hasP||g.sg===''||g.sg==null)return false;const a=Number(g.qp),b=Number(g.sg);return Math.abs(a-b)>=Math.max(2,0.5*Math.max(a,b))};
+function numsHTML(g){const sy=g.sg===''||g.sg==null?'<span class="na">–</span>':fmt(g.sg);return `<div class="q2"><span class="lb">${T('n_person')}</span><span>${g.hasP?fmt(g.qp)+' <small>'+esc(g.u)+'</small>':'<span class="na">–</span>'}</span><span class="lb">${T('n_sys')}</span><span class="sy"${g.sgb?` title="${esc(g.sgb)}"`:''}>${sy}</span></div>`}
 function lineHTML(g,showWho,also){
   const d=isDone(g),ids=g.parts.map(x=>x.k).join('\n');
-  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par)+parTag(g))].filter(Boolean).join(' · ');
-  const who=showWho?g.parts.map(x=>esc(subOf(x.sub).who)+' '+fmt(x.q)).join(' + '):'';
+  const info=[g.st!==''&&g.st!=null&&(T('stock')+' '+fmt(g.st)),g.par!==''&&g.par!=null&&('PAR '+fmt(g.par)+parTag(g)),g.sgb&&(T('n_sys')+': '+g.sgb.replace(/\./g,',')+' = '+fmt(g.sg))].filter(Boolean).join(' · ');
+  const who=showWho?g.parts.map(x=>esc(subOf(x.sub).who)+(x.auto?'':' '+fmt(x.q))).join(' + '):'';
   const notes=g.parts.filter(x=>x.note).map(x=>esc(x.note)).join(' | ');
   const moved=g.parts.filter(x=>x.day!==x.day0);
-  return `<div class="ln${d?' done':''}">${g.img?`<img class="pic" src="${esc(g.img)}"${g.ims&&g.ims.length?` data-ims="${esc(g.ims.join(' '))}" data-full="${esc((g.full||[]).join(' '))}" style="cursor:zoom-in"`:''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
+  return `<div class="ln${d?' done':''}${!d&&isDiff(g)?' diff':''}">${g.img?`<img class="pic" src="${esc(g.img)}"${g.ims&&g.ims.length?` data-ims="${esc(g.ims.join(' '))}" data-full="${esc((g.full||[]).join(' '))}" style="cursor:zoom-in"`:''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
   <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${othHTML(g.oth)}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
-  <div class="q">${g.fr?'':fmt(g.q)} <small>${esc(g.u)}</small></div>
+  <div class="q">${g.fr?'':numsHTML(g)}</div>
   <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>${d?'':`<button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
-  ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}</div>`;
+  ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}${!d&&isDiff(g)?`<div class="diffw">⚠ ${T('sys_diff')}</div>`:''}${!g.hasP&&g.sg!==''&&!g.fr?`<div class="autow">${T('sys_auto')}</div>`:''}</div>`;
 }
 function cardHTML(title,groups,opts){
   const open=groups.filter(g=>!isDone(g)).length,ids=groups.flatMap(g=>g.parts.map(x=>x.k)).join('\n');
@@ -223,7 +230,7 @@ function render(){
       const op=cards.filter(c=>c.gs.some(g=>!isDone(g))),dn=cards.filter(c=>c.gs.every(isDone));
       h+=op.map(c=>cardHTML(catName(c.c),c.gs,{who:true,red:!isW(d)&&d<=D.today,also})).join('');
       if(dn.length)h+=`<details><summary>${T('done_n',{n:dn.length})}</summary>${dn.map(c=>cardHTML(catName(c.c),c.gs,{who:true})).join('')}</details>`;
-      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${othHTML(r.oth)}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}${parTag(r)}</div></div><div class="q"><small>${esc(r.u)}</small></div><span></span></div>`).join('')}</div></details>`;
+      if(d==='W'+D.cycle&&D.below.length)h+=`<details><summary>${T('below',{n:D.below.length})}</summary><div class="card">${D.below.map(r=>`<div class="ln">${r.img?`<img class="pic" src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="nopic"></span>'}<div><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${r.art?`<button class="epd" data-copy="${esc(r.art)}">#${esc(r.art)}</button> `:''}${othHTML(r.oth)}${T('stock')} ${fmt(r.st)} · PAR ${fmt(r.par)}${parTag(r)}</div></div><div class="q"><div class="q2"><span class="lb">${T('n_person')}</span><span class="na">0</span><span class="lb">${T('n_sys')}</span><span class="sy">${fmt(r.sg)} <small>${esc(r.u)}</small></span></div></div><span></span></div>`).join('')}</div></details>`;
       h+='</section>';
     });
   }
