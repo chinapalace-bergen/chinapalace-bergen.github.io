@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CP Data check</title>
+<script src="config.js?v=4"></script>
+<script>window.CP_READ_TIMEOUT=20000;</script>
+<script src="gas.js?v=7"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#141312);--card:light-dark(#fff,#1e1c1b);--ink:light-dark(#1a1817,#f1eeea);--mut:light-dark(#6d6862,#a39d96);--line:light-dark(#e3dfd9,#33302d);--red:#c3242b;--redbg:light-dark(#fbe9e9,#3a1d1d);--ok:light-dark(#1f6b3a,#7fd19a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
+h1{font-size:22px;margin:4px 0}h2{font-size:18px;margin:22px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.card.odd{border-left:4px solid var(--red)}.card.void{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{height:40px;border:0;border-radius:10px;padding:0 14px;font-size:15px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+input,select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
+.msg{margin:12px 0;padding:12px;border-radius:10px;background:var(--redbg);font-size:14px}.msg.ok{background:light-dark(#e6f3ea,#173022)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}td.n{text-align:right;white-space:nowrap}
+tr.void td{text-decoration:line-through;color:var(--mut)}tr.oddr td:first-child{color:var(--red);font-weight:700}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<h1>Data check</h1>
+<p class="mut" style="margin-top:0">Numbers that look wrong are not used for PAR until you check them. Void = never used again (the row is kept). Everything can be undone.</p>
+<div id="login" class="card" hidden>
+  <div class="row"><select id="adm" aria-label="Who are you"><option>Ran</option><option>Charlotte</option></select><input id="apin" inputmode="numeric" maxlength="4" placeholder="Your own PIN" aria-label="Your own PIN" style="width:150px"><button class="btn" id="lgo" type="button">Open</button></div>
+  <div class="mut" id="lmsg" style="margin-top:6px">Only Ran or Charlotte, with their own PIN.</div>
+</div>
+<div id="msg" class="msg" hidden></div>
+<div id="main" hidden>
+  <h2>⚠ To check <span id="nodd" class="mut"></span></h2><div id="odd"></div>
+  <h2>Lists sent, last 14 days</h2><div id="subs"></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v===''||v==null?'–':String(Math.round(v*100)/100).replace('.',',');
+const K=w=>'cp-mpin-'+String(w).normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
+let A=null,D=null;
+function auth(){return {adm:A.adm,apin:A.apin}}
+function show(t,ok){const m=$('msg');m.hidden=!t;m.className='msg'+(ok?' ok':'');m.textContent=t||''}
+function load(){show('Loading…',true);
+  google.script.run.withSuccessHandler(d=>{D=d;show('');$('login').hidden=true;$('main').hidden=false;render()})
+  .withFailureHandler(e=>{show('');$('login').hidden=false;$('main').hidden=true;$('lmsg').textContent=(e&&e.message)||String(e);localStorage.removeItem(K(A.adm))}).chkList(auth());
+}
+function lineTxt(l){return `${l.st!==''?'stock '+fmt(l.st):''}${l.st!==''&&l.q!==''?' · ':''}${l.q!==''?'order '+fmt(l.q):''} ${esc(l.unit)}${l.par!==''?' · PAR '+fmt(l.par):''}`}
+function render(){
+  $('nodd').textContent=D.odd.length?'('+D.odd.length+')':'';
+  $('odd').innerHTML=D.odd.length?D.odd.map(l=>`<div class="card odd"><b>${esc(l.item)}</b> <span class="mut">· ${esc(l.list)}</span><div>${lineTxt(l)}</div><div class="mut">${esc(l.who)} · ${esc(l.when)}</div><div class="mut">${esc(l.chk.replace(/^suspicious:\s*/i,''))}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" data-act="valid" data-rows="${l.row}" type="button">✓ It is right</button><button class="btn red" data-act="void" data-rows="${l.row}" type="button">✗ Void</button></div></div>`).join(''):'<p class="mut">Nothing to check. 👍</p>';
+  $('subs').innerHTML=D.subs.length?D.subs.map(s=>{const all=s.voids===s.n;
+    return `<details class="card${all?' void':''}"><summary><div class="row" style="justify-content:space-between"><div><b>${esc(s.who||'(no name)')}</b> · ${esc(s.lists.join(', '))}<div class="mut">${esc(s.when)} · ${s.n} lines${s.odd?` · <b style="color:var(--red)">${s.odd} to check</b>`:''}${s.voids?` · ${s.voids} void`:''}</div></div><span class="mut">▾</span></div></summary>
+    <table>${s.lines.map(l=>`<tr class="${/^void/i.test(l.chk)?'void':/^suspicious/i.test(l.chk)?'oddr':''}"><td>${esc(l.item)}</td><td class="n">${lineTxt(l)}</td><td class="n">${/^void/i.test(l.chk)?`<button class="btn sec" data-act="undo" data-rows="${l.row}" type="button">Undo</button>`:`<button class="btn sec" data-act="void" data-rows="${l.row}" type="button">Void</button>`}</td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:8px">${all?`<button class="btn sec" data-act="undo" data-sub="${esc(s.id)}" type="button">Undo void of whole list</button>`:`<button class="btn red" data-act="void" data-sub="${esc(s.id)}" type="button">✗ Void whole list</button>`}</div></details>`}).join(''):'<p class="mut">No lists.</p>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='void'&&!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent='Tap again to void';setTimeout(()=>{if(b.isConnected){b.textContent=t;delete b.dataset.sure}},3000);return}
+  b.disabled=true;const p=Object.assign(auth(),{action:b.dataset.act});if(b.dataset.sub)p.sub=b.dataset.sub;else p.rows=b.dataset.rows.split(',').map(Number);
+  google.script.run.withSuccessHandler(r=>{show((r.changed||0)+' changed.',true);load()}).withFailureHandler(er=>{b.disabled=false;show((er&&er.message)||String(er))}).chkSet(p);
+});
+$('lgo').addEventListener('click',()=>{const a=$('adm').value,p=$('apin').value.trim();if(!/^\d{4}$/.test(p)){$('lmsg').textContent='PIN is 4 digits.';return}localStorage.setItem(K(a),p);A={adm:a,apin:p};load()});
+$('apin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgo').click()});
+for(const a of ['Ran','Charlotte']){const p=localStorage.getItem(K(a));if(p){A={adm:a,apin:p};break}}
+if(A)load();else $('login').hidden=false;
+})();
+</script>
+</body>
+</html>
