@@ -57,6 +57,7 @@ body.typing .foot,body.typing #up{display:none}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.5}
 .msg{margin:12px 0;padding:12px;border-radius:10px;background:var(--redbg);font-size:14px}
+.odd{margin:0 0 12px;padding:12px;border-radius:10px;background:var(--redbg);border:2px solid #c3242b;font-size:15px}.odd ul{margin:6px 0 10px;padding-left:20px}.odd label{display:flex;gap:10px;align-items:center;font-weight:700}.odd input{width:24px;height:24px}
 .msg.ok{background:light-dark(#e6f3ea,#173022)}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:86vh;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -157,9 +158,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11i',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-12a',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
+  if((st!==''&&st<0)||(q!==''&&q<0))w.push('a number below 0');
+  if(st!==''){if(P!==''?st>3*P+3&&(pv===''||st>3*pv+3):((pv!==''&&st>5*pv+10)||st>=500))w.push(`stock ${st}${U}`+(pl?` (${pl})`:''))}
+  if(q!==''&&q>0&&(P!==''?q>3*P+3:q>=100))w.push(`order ${q}${U}`+(P!==''?` (PAR is ${P})`:''));return w.join(', ')}
+let oddNames=[];
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
 const fmt=n=>n===''?'':String(Math.round(n*100)/100).replace('.',',');
 // "Michał" = "michal" = "MICHAL": links and saved names match without accents or case
@@ -365,6 +371,9 @@ $('go').addEventListener('click',()=>{
     return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))} ${esc(x.unit)}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
   const V=visible(),miss=V.length-V.filter(it=>num((state[it.name]||{}).stock)!=='').length;
   if(miss)$('dbody').insertAdjacentHTML('beforeend',`<p class="mut">${miss} of your items have no count. That is fine for a top-up order.</p>`);
+  const odd=L.map(x=>{const it=items.find(i=>i.name===x.name)||{},l=last[x.name];return {x,why:oddWhy(x.stock,x.order,num(it.par),l?num(l.v):'',x.unit)}}).filter(o=>o.why);
+  oddNames=odd.map(o=>o.x.name);$('send').disabled=!!odd.length;
+  if(odd.length){$('dbody').insertAdjacentHTML('afterbegin',`<div class="odd" role="alert"><b>⚠ Please check ${odd.length===1?'this number':'these numbers'} – ${odd.length===1?'it looks':'they look'} unusual:</b><ul>${odd.map(o=>`<li><b>${esc(o.x.name)}</b>: ${esc(o.why)}</li>`).join('')}</ul><label><input type="checkbox" id="oddok"> Yes, I checked. ${odd.length===1?'It is':'They are'} right.</label><div class="mut" style="margin-top:6px">Wrong? Tap Back and fix it.</div></div>`);$('oddok').addEventListener('change',e=>{$('send').disabled=!e.target.checked})}
   setOD(orderDate&&orderDate>=plus(0)?orderDate:'');$('dlg').showModal();
 });
 $('back').addEventListener('click',()=>$('dlg').close());
@@ -391,6 +400,7 @@ $('send').addEventListener('click',()=>{
       const bad=Object.keys(p.fwd||{}).filter(k=>p.fwd[k]==='failed'),waBad=r.urgent&&/^(failed|not set)/.test(p.wa||'');
       if(bad.length||waBad){st.className='msg';st.textContent=base+(bad.length?` Saved, but not yet passed on to: ${bad.join(', ')} (tries again automatically).`:'')+(waBad?' Urgent: please also tell the manager yourself.':'')}
     }).withFailureHandler(()=>{}).invPassOn(r.id);
+    if(r.id&&!r.test)google.script.run.withFailureHandler(()=>{}).invFlagCheck(r.id,oddNames);oddNames=[];
   }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Ask the manager before sending again.';b.disabled=false;b.textContent='Send'})
   .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),extraPhotos:extraPh,orderDate});
 });
