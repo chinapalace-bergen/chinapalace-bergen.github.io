@@ -195,7 +195,7 @@ function lineHTML(g,showWho,also){
   <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${othHTML(g.oth)}${age>7?'<b style="color:var(--red)">⚠ </b>':''}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
   <div class="q">${g.fr?'':numsHTML(g)}</div>
   <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>${d?'':`<button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
-  ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}${!d&&g.supName&&g.obd&&!/^encon$/i.test(g.supName)?`<div class="autow">🚚 ${esc(g.supName)}</div>`:''}${!d&&isDiff(g)?`<div class="diffw">⚠ ${T('sys_diff')}</div>`:''}${!g.hasP&&g.sg!==''&&!g.fr?`<div class="autow">${T('sys_auto')}</div>`:''}</div>`;
+  ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}${!d&&g.supName&&g.obd&&!/^encon$/i.test(g.supName)?`<div class="autow">🚚 ${esc(g.supName)}</div>`:''}${g.parts.some(x=>x.chk)?`<div class="diffw">⚠ ${({en:'Number looks unusual – check before ordering',no:'Tallet ser rart ut – sjekk før du bestiller',zh:'这个数字看着不对，下单前确认一下'})[LANG]||'Number looks unusual – check before ordering'}: ${esc(g.parts.filter(x=>x.chk).map(x=>x.chk).join(' | '))}</div>`:''}${!d&&isDiff(g)?`<div class="diffw">⚠ ${T('sys_diff')}</div>`:''}${!g.hasP&&g.sg!==''&&!g.fr?`<div class="autow">${T('sys_auto')}</div>`:''}</div>`;
 }
 function supLine(gs){const open=gs.filter(g=>!isDone(g)&&g.supName&&g.obd);if(!open.some(g=>!/^encon$/i.test(g.supName)))return '';const seen={};const rows=[];open.forEach(g=>{if(seen[g.supName])return;seen[g.supName]=1;const cfg=(D.sups||[]).find(x=>x.name.toLowerCase()===g.supName.toLowerCase());const late=g.obd<D.today;rows.push(`<div${late?' style="color:var(--red);font-weight:600"':''}>🚚 ${esc(T('ob',{s:g.supName,o:wdLabel(g.obd),d:wdLabel(g.dlv)}))}${cfg&&cfg.tl?` <span class="mut">(${esc(cfg.tl)})</span>`:''}</div>`)});return `<div class="supl">${rows.join('')}</div>`}
 function cardHTML(title,groups,opts){
@@ -217,6 +217,7 @@ function render(){
   $('c-todo').textContent=G.filter(g=>!isDone(g)).length;
   $('c-sub').textContent=D.subs.length;
   if(D.warn&&D.warn.length)h+=`<div class="msg">${D.warn.map(esc).join('<br>')}</div>`;
+  if(D.chk>0)h+=`<div class="msg">⚠ ${D.chk}${({en:` number(s) look unusual and are not used for PAR until Ran or Charlotte checks them.`,no:` tall ser rare ut og brukes ikke i PAR før Ran eller Charlotte har sjekket.`,zh:` 个数字看着不对，Ran 或 Charlotte 确认前不进 PAR 计算。`})[LANG]} <a href="check.html">check.html</a></div>`;
   if(view==='todo'){
     h+=`<p class="rule">${T('rule_todo')}</p>`;
     let days=[...new Set(G.map(g=>g.day))];
