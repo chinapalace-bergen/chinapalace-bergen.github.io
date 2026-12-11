@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
 <script>
 (function(){
-const APP='web 2026-12-11c',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-11d',KEY='cp-inv-draft-v1',WHO='cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
@@ -207,6 +207,8 @@ function supBox(a){if(!sups.length)return '';const k=x=>String(x||'').trim().toL
   const hit=sups.filter(s=>names.includes(k(s.name)));if(!hit.some(s=>k(s.name)!=='encon'))return '';
   return hit.map(s=>`<div class="sup">🚚 <b>${esc(s.name)}</b>: ${esc(s.tl)}</div>`).join('')}
 // 11.12: some items are counted in a smaller unit (Items Z/AA, e.g. bottles, 12 per box). Staff type bottles; PAR, order and what is sent stay in boxes.
+// Encon pictures: m=6 cuts the picture to a square (half the jar was missing) – without m we get the whole picture
+const noCrop=u=>/cms\.commerce\.dynamics\.com/.test(u)?u.replace(/&m=\d+/,''):u;
 const cuK=it=>it&&it.cu&&it.cn>0?it.cn:0;
 function fixTyping(){const a=document.activeElement;if(!(a&&a.matches&&a.matches('#main input,#main textarea')))document.body.classList.remove('typing')}
 function render(){
@@ -224,7 +226,7 @@ function render(){
     const K=cuK(it),st=num(s.stock),stB=st===''||!K?st:st/K,low=stB!==''&&it.par!==''&&stB<it.par,done=st!==''||num(s.order)!=='';
     const gap=low?Math.ceil(it.par-stB):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
-${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(it.img)}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
+${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
 <div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}</div>
 <div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div></div>
 <div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div></div></div>
@@ -247,7 +249,7 @@ function summary(){
 const upd=(name,k,v)=>{state[name]=state[name]||{};state[name][k]=v;save()};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;render();window.scrollTo({top:0})});
 // big picture: Encon pictures are asked for in a bigger size; if that fails the small one is shown
-function bigUrl(u){return /cms\.commerce\.dynamics\.com/.test(u)?u.replace(/([?&])w=\d+/,'$1w=900').replace(/([?&])h=\d+/,'$1h=900'):u}
+function bigUrl(u){u=noCrop(u);return /cms\.commerce\.dynamics\.com/.test(u)?u.replace(/([?&])w=\d+/,'$1w=900').replace(/([?&])h=\d+/,'$1h=900'):u}
 function zoomOpen(it){const z=$('zoom'),im=$('zimg');im.onerror=()=>{im.onerror=null;im.src=it.img};im.src=bigUrl(it.img);
   $('ztt').textContent=it.name;$('zzh').textContent=[it.zh,it.art?'#'+it.art:''].filter(Boolean).join(' · ');z.hidden=false;
   try{history.pushState({zoom:1},'')}catch(e){}}
