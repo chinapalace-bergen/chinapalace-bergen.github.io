@@ -123,7 +123,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <body>
 <header class="top" id="top" hidden>
   <div class="row"><h1>Inventory count</h1><span class="tag" id="testtag" hidden>TEST</span><span class="mut" id="wk"></span></div>
-  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><button class="lnk" id="myord" type="button" hidden>↕ Change item order</button><button class="lnk" id="mypin" type="button" hidden>🔑 My PIN</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
+  <div class="who"><span>Counting: <b id="whoName"></b></span><button class="lnk" id="change" type="button">change</button><button class="lnk" id="myord" type="button" hidden>↕ Change item order</button><button class="lnk" id="mypin" type="button" hidden>🔑 My PIN</button><button class="lnk" id="stopped" type="button" hidden>⏸ Stopped items</button><span style="flex:1"></span><span class="seg" id="all" role="group" aria-label="Which items"><button type="button" data-seg="me">My items</button><button type="button" data-seg="all">All items</button></span></div>
   <div class="mut" id="showing" style="font-size:12px;margin-top:4px"></div>
   <input id="who" class="name" placeholder="Your name" autocomplete="name" aria-label="Your name" hidden style="margin-top:8px">
   <div class="row" style="margin-top:6px"><span class="mut" id="prog">0 / 0 counted</span></div>
@@ -153,6 +153,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <div class="afoot" id="afoot" hidden><button class="btn sec" id="acancel" type="button">Cancel</button><span class="mut" id="asum" style="flex:1"></span><button class="btn" id="asave" type="button">Save this order</button></div>
 <div class="foot" id="foot" hidden><button class="btn sec" id="clear" type="button">Clear</button><span class="mut" id="sum" style="flex:1"></span><button class="btn" id="go" type="button" disabled>Review &amp; send</button></div>
 <dialog id="edlg"><div class="dh"><h2 style="margin:0;font-size:20px" id="edt">Change item</h2><div class="mut" id="eds">Changes are for everyone. Every change is kept and can be undone.</div></div><div class="db" id="edb"></div><div class="df"><span class="mut" id="edm" style="flex:1;align-self:center"></span><button class="btn sec" id="edc" type="button">Close</button><button class="btn" id="eds2" type="button">Save</button></div></dialog>
+<dialog id="sdlg"><div class="dh"><h2 style="margin:0;font-size:20px">Stopped items</h2><div class="mut">Not counted or ordered any more. Nothing is deleted. Tap "Use again" to bring one back for everyone.</div></div><div class="db" id="sdb"></div><div class="df"><span class="mut" id="sdm" style="flex:1;align-self:center"></span><button class="btn sec" id="sdc" type="button">Close</button></div></dialog>
 <dialog id="pdlg"><div class="dh"><h2 style="margin:0;font-size:20px" id="pdt">My PIN</h2></div><div class="db" id="pdb"></div><div class="df"><span class="mut" id="pdm" style="flex:1;align-self:center"></span><button class="btn sec" id="pdc" type="button">Close</button></div></dialog>
 <dialog id="dlg"><div class="dh"><h2 style="margin:0;font-size:20px">Check before sending</h2><div class="mut" id="dsub"></div></div><div class="db" id="dbody"></div><div class="od"><b>When should this be ordered?</b><div class="odc" id="odc"><button type="button" data-d="">Normal weekly order</button><button type="button" data-d="0">Today</button><button type="button" data-d="1">Tomorrow</button><button type="button" data-d="2">Day after</button><input type="date" id="odate" aria-label="Pick a date"></div><div class="mut" id="odtxt" style="margin-top:6px"></div></div><div class="df"><button class="btn sec" id="back" type="button">Back</button><button class="btn" id="send" type="button">Send</button></div></dialog>
 <script>window.onerror=function(m,s,l){var e=document.getElementById('boot');if(e){e.hidden=false;e.className='msg';e.textContent='Page error: '+m+' (line '+l+'). Please send a screenshot.'}};</script>
@@ -160,7 +161,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 (function(){
 // 12.12: ?store=by = Bao Ying preview for Ran/Charlotte only (BY items hidden from staff until BY starts); own draft/name keys, never sends
 const BYV=/[?&]store=by\b/i.test(location.search);
-const APP='web 2026-12-12b',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-12c',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
@@ -254,7 +255,7 @@ async function gate(w){const k=norm(w);
   askPin(w)}
 function setMe(w){
   if(w&&w!=='*'&&!pinOk[norm(w)])return gate(w);
-  me=w==='*'?'':w;$('mypin').hidden=!me;showAll=!me;area='All';
+  me=w==='*'?'':w;$('mypin').hidden=!me;$('stopped').hidden=!(isAdm()&&!BYV);showAll=!me;area='All';
   $('pick').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;$('status').hidden=true;$('extra').hidden=false;
   $('whoName').textContent=me||'everything';
   $('who').hidden=!!me;if(me)$('who').value=me;
@@ -472,7 +473,7 @@ $('arr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function ordDone(r,msg){ordInfo=r;myOrd=r.order||[];try{localStorage.setItem(ORDK(),JSON.stringify(r))}catch(e){}sortItems();closeArr();const st=$('status');st.hidden=false;st.className='msg ok';st.textContent=msg}
 // ---- 11.12 Edit (managers): who counts, storage place, type. Pick from lists only; server checks again, logs old→new, Undo per change.
 let edIt=null;
-const fieldName={who:'Who counts',area:'Place',cat:'Type',undo:'Undo'};
+const fieldName={who:'Who counts',area:'Place',cat:'Type',undo:'Undo',active:'In use'};
 function openEd(it){edIt=it;$('edt').textContent=it.name;$('edm').textContent='';
   const ppl=(isAdm()?[...new Set([...people,'Ran','Iacob','Mladen','Charlotte'].map(p=>people.find(q=>norm(q)===norm(p))||p))]:['Iacob','Mladen'].map(p=>people.find(q=>norm(q)===norm(p))||p)).sort((a,b)=>a.localeCompare(b));
   const pls=[...new Set(items.map(i=>i.area0))].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
@@ -480,11 +481,12 @@ function openEd(it){edIt=it;$('edt').textContent=it.name;$('edm').textContent=''
   $('edb').innerHTML=`<div class="edf"><b>Who counts it</b><div class="ppl">${ppl.map(p=>`<label><input type="checkbox" value="${esc(p)}"${it.who.some(w=>norm(w)===norm(p))?' checked':''}>${esc(p)}</label>`).join('')}</div></div>
 <div class="edf"><b>Storage place (for everyone)</b><select id="edA">${pls.map(a=>`<option value="${esc(a)}"${a===it.area0?' selected':''}>${esc(label(a))}</option>`).join('')}</select></div>
 <div class="edf"><b>Type (group inside the place)</b><select id="edC"><option value=""${it.cat?'':' selected'}>– none –</option>${cs.map(c=>`<option value="${esc(c)}"${c===it.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+${isAdm()&&!BYV?`<div class="edf"><b>Not used any more?</b><div class="mut" style="font-size:13px">Takes it off everyone's count list, the order page and the order forms. Nothing is deleted. Bring it back any time under ⏸ Stopped items.</div><button class="btn sec" id="edOff" type="button" style="margin-top:8px;width:100%;color:#b3261e">⏸ Stop this item</button></div>`:''}
 <div class="hist" id="edH"><span class="mut">Loading changes…</span></div>`;
   $('eds').textContent=isAdm()?'Changes are for everyone. Every change is kept and can be undone.':'You can change items counted by Iacob or Mladen, between the two of you. Every change is kept and can be undone.';$('edlg').showModal();loadHist(it)}
 function histHtml(h){return h&&h.length?'<b>Earlier changes to this item</b>'+h.map(x=>`<div><span>${esc(x.when)} · ${esc(x.by)} · ${esc(fieldName[x.field]||x.field)}: ${x.undone?'<s>':''}${esc(label(x.old||'–'))} → ${esc(label(x.nw||'–'))}${x.undone?'</s> (undone)':''}</span>${x.undone||x.field==='undo'?'':`<button class="ed" type="button" data-undo="${x.row}">Undo</button>`}</div>`).join(''):'<span class="mut">No changes yet.</span>'}
 function loadHist(it){google.script.run.withSuccessHandler(h=>{if(edIt===it)$('edH').innerHTML=histHtml(h)}).withFailureHandler(()=>{if(edIt===it)$('edH').innerHTML='<span class="mut">Could not load earlier changes.</span>'}).invItemLog(it.id)}
-function edApply(r){if(!r||!r.item)return;const it=items.find(i=>i.id===r.item.id);if(!it)return;it.who=r.item.who;it.area0=r.item.area;it.cat=r.item.cat;sortItems();render();$('edH').innerHTML=histHtml(r.hist)}
+function edApply(r){if(!r||!r.item)return;const it=items.find(i=>i.id===r.item.id);if(!it)return;if(r.item.active===false){dropItem(it);return}it.who=r.item.who;it.area0=r.item.area;it.cat=r.item.cat;sortItems();render();$('edH').innerHTML=histHtml(r.hist)}
 $('edc').addEventListener('click',()=>{$('edlg').close();edIt=null});
 $('eds2').addEventListener('click',()=>{const it=edIt;if(!it)return;const who=[...$('edb').querySelectorAll('.ppl input:checked')].map(i=>i.value);
   if(!who.length){$('edm').textContent='Pick at least one person.';return}
@@ -494,6 +496,21 @@ $('eds2').addEventListener('click',()=>{const it=edIt;if(!it)return;const who=[.
 $('edb').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(!b)return;b.disabled=true;$('edm').textContent='Undoing…';
   google.script.run.withSuccessHandler(r=>{$('edm').textContent='Undone ✓';edApply(r);const it=edIt;if(it){const A=$('edA'),C=$('edC');if(A)A.value=it.area0;if(C)C.value=it.cat||'';$('edb').querySelectorAll('.ppl input').forEach(i=>i.checked=it.who.some(w=>norm(w)===norm(i.value)))}})
    .withFailureHandler(er=>{b.disabled=false;$('edm').textContent='Not undone: '+(er&&er.message||er)}).invItemUndo({...auth(),row:+b.dataset.undo})});
+// ---- 12.12 Stop / use again (Ran + Charlotte only; server checks again). Items sheet col I Active = no, row kept, logged, Undo.
+function dropItem(it){items=items.filter(i=>i!==it);if(state[it.name]){delete state[it.name];save()}$('edlg').close();edIt=null;render();const st=$('status');st.hidden=false;st.className='msg ok';st.textContent='Stopped: '+it.name+'. Find it under ⏸ Stopped items.'}
+$('edb').addEventListener('click',e=>{if(!e.target.closest('#edOff'))return;const it=edIt;if(!it)return;
+  if(!confirm('Stop "'+it.name+'" for everyone?\n\nIt leaves the count list, the order page and the order forms. Nothing is deleted.'))return;
+  const b=$('edOff');b.disabled=true;$('edm').textContent='Stopping…';
+  google.script.run.withSuccessHandler(r=>{b.disabled=false;if(r&&r.item&&r.item.active===false)dropItem(it);else $('edm').textContent='Nothing changed.'})
+   .withFailureHandler(er=>{b.disabled=false;$('edm').textContent='Not stopped: '+(er&&er.message||er)}).invItemEdit({...auth(),id:it.id,active:false})});
+function loadStopped(){$('sdb').innerHTML='<span class="mut">Loading…</span>';
+  google.script.run.withSuccessHandler(L=>{$('sdb').innerHTML=L&&L.length?L.map(x=>`<div class="edf" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${esc(x.name)}</b><div class="mut" style="font-size:13px">${esc([x.list,label(x.area),x.who,x.art?'#'+x.art:'',x.when?'stopped '+x.when:''].filter(Boolean).join(' · '))}</div></div><button class="btn sec" type="button" data-on="${esc(x.id)}">▶ Use again</button></div>`).join(''):'<span class="mut">No stopped items.</span>'})
+   .withFailureHandler(e=>{$('sdb').innerHTML='<span class="mut">Could not load: '+esc(e&&e.message||e)+'</span>'}).invInactiveList(auth())}
+$('stopped').addEventListener('click',()=>{$('sdm').textContent='';$('sdlg').showModal();loadStopped()});
+$('sdc').addEventListener('click',()=>$('sdlg').close());
+$('sdb').addEventListener('click',e=>{const b=e.target.closest('[data-on]');if(!b)return;b.disabled=true;$('sdm').textContent='Saving…';
+  google.script.run.withSuccessHandler(()=>{$('sdm').textContent='Back in use ✓ – list is reloading';b.closest('.edf').remove();load()})
+   .withFailureHandler(er=>{b.disabled=false;$('sdm').textContent='Not saved: '+(er&&er.message||er)}).invItemEdit({...auth(),id:b.dataset.on,active:true})});
 // ---- 🔑 My PIN: change own PIN; Ran/Charlotte can also reset a staff PIN to 8888
 $('mypin').addEventListener('click',()=>{const self=pinOk[norm(me)]===1;$('pdm').textContent='';
   $('pdt').textContent=self?'My PIN – '+me:'PINs';
