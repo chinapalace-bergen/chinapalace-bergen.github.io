@@ -6,7 +6,7 @@
 <title>CP Inventory count</title>
 <script src="config.js?v=4"></script>
 <script>window.CP_READ_TIMEOUT=15000;</script>
-<script src="gas.js?v=7"></script>
+<script src="gas.js?v=10"></script>
 <style>
 /* staff version of the test page: same look */
 /* VOICE: a calm work tool for a storeroom, one hand on a phone
@@ -161,7 +161,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 (function(){
 // 12.12: ?store=by = Bao Ying preview for Ran/Charlotte only (BY items hidden from staff until BY starts); own draft/name keys, never sends
 const BYV=/[?&]store=by\b/i.test(location.search);
-const APP='web 2026-12-12c',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-12d',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
@@ -403,7 +403,14 @@ $('odate').addEventListener('change',()=>setOD($('odate').value<plus(0)?plus(0):
 setOD('');
 $('send').addEventListener('click',()=>{
   const b=$('send');b.disabled=true;b.textContent='Sending…';
+  // 12.12b: every send gets an id. Same numbers sent again (after a lost answer) → same id → the server saves it only once.
+  const payload={who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),extraPhotos:extraPh,orderDate};
+  let h=5381;const sg=JSON.stringify(payload);for(let i=0;i<sg.length;i++)h=((h<<5)+h+sg.charCodeAt(i))|0;
+  let S={};try{S=JSON.parse(localStorage.getItem('cp-inv-send')||'{}')}catch(e){}
+  if(S.h!==h){S={h,cid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)};try{localStorage.setItem('cp-inv-send',JSON.stringify(S))}catch(e){}}
+  payload.cid=S.cid;
   google.script.run.withSuccessHandler(r=>{
+    try{localStorage.removeItem('cp-inv-send')}catch(e){}
     lines().forEach(x=>{if(x.stock!=='')last[x.name]={v:x.stock,d:'today'}});
     state={};photos={};$('extraTxt').value='';extraPh=[];showExtraPh();save();setOD('');$('dlg').close();render();
     const st=$('status');st.hidden=false;st.className='msg ok';
@@ -416,8 +423,8 @@ $('send').addEventListener('click',()=>{
       if(bad.length||waBad){st.className='msg';st.textContent=base+(bad.length?` Saved, but not yet passed on to: ${bad.join(', ')} (tries again automatically).`:'')+(waBad?' Urgent: please also tell the manager yourself.':'')}
     }).withFailureHandler(()=>{}).invPassOn(r.id);
     if(r.id&&!r.test)google.script.run.withFailureHandler(()=>{}).invFlagCheck(r.id,oddNames);oddNames=[];
-  }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Ask the manager before sending again.';b.disabled=false;b.textContent='Send'})
-  .invSubmit({who:$('who').value.trim(),lines:lines(),extra:$('extraTxt').value.trim(),extraPhotos:extraPh,orderDate});
+  }).withFailureHandler(e=>{$('dsub').textContent='Not sent: '+(e&&e.message||e)+'. Your numbers are kept. Tap Send again – it will not be counted twice.';b.disabled=false;b.textContent='Send'})
+  .invSubmit(payload);
 });
 // Top bar is not stuck to the screen: on small phones with the number keyboard open it left room for only one item.
 // While typing a number: hide the bottom bar too and keep the item in view. ▲ button goes back to lists + search.
