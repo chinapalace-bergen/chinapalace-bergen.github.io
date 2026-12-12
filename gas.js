@@ -4,14 +4,19 @@
 // Shop PIN: asked once, kept on this phone; asked again if it is wrong or was changed.
 (function(){
   var API = window.CP_API_URL, KEY = 'cp-pin', asking = null;
-  // Read-only calls: if Google does not answer in 12 s, try again (a request sometimes hangs). Saves are never repeated.
+  // Read-only calls: if Google does not answer in time, try again (a request sometimes hangs).
+  // 12.12b: max 3 tries, each waiting longer (base, 1.6x, 2.6x, max 90 s) – before, 6 quick tries made Google run the same work many times at once.
   var READS = {getData:1, getThumbs:1, countGetData:1, checkPin:1, checklistData:1, invGetData:1, orderGetData:1};
-  function post(body, read, n){
-    if (!read || !window.AbortController) return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow'});
-    var ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, window.CP_READ_TIMEOUT || 10000);
+  // Saves that carry a send id (cid): the server gives back the first answer if it already saved, so these may be tried again too.
+  var SAFE_WRITES = {invSubmit:1};
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function post(body, base, n){
+    n = n || 0;
+    if (!base || !window.AbortController) return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow'});
+    var ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, Math.min(base * Math.pow(1.6, n), Math.max(base, 90000)));
     return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow', signal:ac.signal})
       .then(function(r){ return r.text().then(function(x){ clearTimeout(t); return {text:function(){ return x; }}; }); })
-      .catch(function(e){ clearTimeout(t); if ((n || 0) < 5) return post(body, read, (n || 0) + 1); throw e; });
+      .catch(function(e){ clearTimeout(t); if (n < 2) return wait(n ? 3000 : 1000).then(function(){ return post(body, base, n + 1); }); throw e; });
   }
   function getPin(again){
     if (window.CP_NO_PIN) return Promise.resolve('-'); // pages that need no PIN (delivery checklist: the random delivery id is the key)
@@ -39,11 +44,12 @@
     });
     return asking;
   }
-  function call(name, args, ok, fail, tries){
-    tries = tries || 0;
+  function call(name, args, ok, fail, tries, busy){
+    tries = tries || 0; busy = busy || 0;
+    var safe = SAFE_WRITES[name] && args && args[0] && args[0].cid;
     getPin(tries > 0).then(function(pin){
       if (!pin) throw new Error('PIN needed. Reload the page and write the shop PIN.');
-      return post(JSON.stringify({fn:name, args:args, pin:pin}), READS[name]);
+      return post(JSON.stringify({fn:name, args:args, pin:pin}), READS[name] ? (window.CP_READ_TIMEOUT || 10000) : (safe ? 40000 : 0));
     })
       .then(function(r){ return r.text(); })
       .then(function(t){
@@ -53,7 +59,12 @@
           if (tries < 2) { call(name, args, ok, fail, tries + 1); return; }
           throw new Error('Wrong PIN. Reload the page to try again.');
         }
-        if (j.ok) { if (ok) ok(j.result); } else { throw new Error(j.error || 'Server error'); }
+        if (j.ok) { if (ok) ok(j.result); return; }
+        // 12.12b: Google busy (lock / too many at once) → a safe save waits a moment and tries again (max 2 more times)
+        if (safe && busy < 2 && /lock|timed out|too many|try again|Service/i.test(j.error || '')) {
+          wait(3000 + busy * 4000).then(function(){ call(name, args, ok, fail, tries, busy + 1); }); return;
+        }
+        throw new Error(j.error || 'Server error');
       })
       .catch(function(e){
         var m = e && e.message || String(e);
