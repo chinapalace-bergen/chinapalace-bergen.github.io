@@ -93,9 +93,9 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 <script>
 {
 const I18N={
-en:{todo:'To order',sub:'Each list as sent',reload:'Refresh',help:'How it works',loading:'Loading…',updated:'Updated {t}',
+en:{todo:'Order list',sub:'Archive',reload:'Refresh',help:'How it works',loading:'Loading…',updated:'Updated {t}',
 rule_todo:'Everything that still has to be ordered, <b>by the day it must be ordered</b>, then by category. If several people ask for the same item for the same day, it is <b>added up</b> into one line. Need it on another day? Tap <b>Move day</b>.',
-rule_sub:'Every list someone sent in (one count = one list), <b>exactly as they sent it</b>, before anything is added up. Tap one to see what was on it. Ticks here are the same ticks as in "To order".',
+rule_sub:'Archive: every list someone sent in, <b>exactly as they filled it in</b> (stock counted, what they wrote to order, what the system suggested). Only for reading – ordering is done on <b>Order list</b>.',
 today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'arrives {d}',
 n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
 ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
@@ -104,9 +104,9 @@ t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the t
 which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
 nothing:'Nothing to order right now ✓',nosubs:'No lists sent in yet.',err:'Could not load. Check the internet and tap Refresh.',notsaved:'Not saved – check the internet and try again.',gen:'General note',
 cats:{YY:'YY storage'},days:{}},
-no:{todo:'Skal bestilles',sub:'Hver liste som sendt',reload:'Oppdater',help:'Slik virker det',loading:'Laster…',updated:'Oppdatert {t}',
+no:{todo:'Bestillingsliste',sub:'Arkiv',reload:'Oppdater',help:'Slik virker det',loading:'Laster…',updated:'Oppdatert {t}',
 rule_todo:'Alt som fortsatt skal bestilles, <b>etter dagen det må bestilles</b>, deretter etter kategori. Ber flere om samme vare til samme dag, blir det <b>lagt sammen</b> på én linje. Trenger du det en annen dag? Trykk <b>Flytt dag</b>.',
-rule_sub:'Hver liste noen har sendt inn (én telling = én liste), <b>nøyaktig slik den ble sendt</b>, før noe er lagt sammen. Trykk på en for å se hva som sto på den. Hakene her er de samme som under «Skal bestilles».',
+rule_sub:'Arkiv: hver liste noen har sendt inn, <b>nøyaktig slik den ble fylt inn</b> (telt lager, hva de skrev at skal bestilles, hva systemet foreslo). Bare for å lese – bestilling gjøres under <b>Bestillingsliste</b>.',
 today:'I dag',tomorrow:'I morgen',overdue:'Forsinket',weekly:'Ukebestilling',weekly_sub:'levering {d}',
 n_to_order:'{n} å bestille',done:'✓ ferdig',x_of_y:'{a} av {b} å bestille',all:'Alt bestilt',all_undo:'✓ Alt bestilt · Angre',copy:'Kopier',
 ordered:'Bestilt',was:'var',ordered_on:'✓ Bestilt',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
@@ -116,9 +116,9 @@ which:'Hvilken dag skal dette bestilles?',choose:'Velg en dag',go:'Flytt til val
 nothing:'Ingenting å bestille nå ✓',nosubs:'Ingen lister sendt inn ennå.',err:'Kunne ikke laste. Sjekk internett og trykk Oppdater.',notsaved:'Ikke lagret – sjekk internett og prøv igjen.',gen:'Generell merknad',
 cats:{Groceries:'Dagligvarer',Meat:'Kjøtt',Vegetables:'Grønnsaker',Drinks:'Drikke',Service:'Servering',Hygiene:'Renhold',YY:'YY-lager'},
 days:{Mon:'man',Tue:'tir',Wed:'ons',Thu:'tor',Fri:'fre',Sat:'lør',Sun:'søn'}},
-zh:{todo:'要订的',sub:'每张单原样',reload:'刷新',help:'使用说明',loading:'加载中…',updated:'{t} 更新',
+zh:{todo:'订货单',sub:'存档',reload:'刷新',help:'使用说明',loading:'加载中…',updated:'{t} 更新',
 rule_todo:'所有还没订的东西，<b>先按哪天要订分</b>，再按分类分。同一天、同一样东西几个人都要，就<b>加在一起</b>成一行。要换一天订？点<b>换日期</b>。',
-rule_sub:'每个人交上来的每一张单（点一次货 = 一张单），<b>跟交上来时一模一样</b>，还没加在一起。点一张就能看那张单上有什么。这里的勾跟「要订的」里是同一个。',
+rule_sub:'存档：每个人交上来的每一张单，<b>跟他填的一模一样</b>（点的库存、写的要订、系统建议）。只用来看，订货在「<b>订货单</b>」那一页做。',
 today:'今天',tomorrow:'明天',overdue:'已过期',weekly:'每周订货',weekly_sub:'{d} 到货',
 n_to_order:'{n} 项要订',done:'✓ 完成',x_of_y:'{b} 项里还有 {a} 项要订',all:'全部已订',all_undo:'✓ 全部已订 · 撤销',copy:'复制',
 ordered:'已订',was:'原',ordered_on:'✓ 已订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
@@ -131,33 +131,33 @@ days:{Mon:'周一',Tue:'周二',Wed:'周三',Thu:'周四',Fri:'周五',Sat:'周�
 const HELP={
 en:`<h3>How the ordering system works</h3><ol>
 <li><b>Count.</b> Staff count on the <a href="inventory.html">Inventory count</a> page and write how much to order. Before sending they choose <i>When should this be ordered?</i>: Normal weekly, Today, Tomorrow or a date. Today/Tomorrow also sends a WhatsApp to "CP Order Responsible Group".</li>
-<li><b>Order (this page).</b> <i>To order</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
+<li><b>Order (this page).</b> <i>Order list</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
 <li>Order in Millum / with the supplier. Tap the grey <b>#EPD</b> number to copy it, or <b>Copy</b> on a card to copy all its lines.</li>
 <li>Then tap <b>Ordered</b> on the line, or <b>All ordered</b> on the card. Wrong tap? <b>Undo</b>. Everyone sees the same ticks.</li>
 <li>Each line shows two numbers: <b>Asked</b> = what the person wrote, <b>System</b> = PAR − stock. An orange edge = they differ a lot; check before ordering. If someone only counted stock, the line is still here with just the system number; Copy then uses the system number. Vegetables with no chosen day go to the next veg order day (Wed, or Sat/Sun). The system number already counts the days from the count to the delivery after the coming one, so it is the same on Friday and Tuesday; a new count replaces it. A red ⚠ = counted more than 7 days ago. 🚚 = supplier with another order day / delivery time (tab 'Suppliers'), e.g. Norengros: order by Sunday, arrives about 6 days later – the system number already covers that.</li>
 <li>Needs to be ordered another day? <b>Move day</b>.</li>
 <li>Yellow text = the same item is also in another order. Check you don't order it twice.</li>
-<li><i>Each list as sent</i> shows one person's list exactly as sent.</li></ol>
+<li><i>Archive</i> shows one person's list exactly as sent.</li></ol>
 <h3>If this page does not work</h3><p>The Google Forms and the <b>CP Order List v2</b> sheet still work as before. Use the Order List and tell Ran.</p>`,
 no:`<h3>Slik virker bestillingssystemet</h3><ol>
 <li><b>Telling.</b> De ansatte teller på <a href="inventory.html">Inventory count</a> og skriver hvor mye som skal bestilles. Før de sender velger de <i>Når skal dette bestilles?</i>: vanlig ukebestilling, i dag, i morgen eller en dato. I dag/i morgen sender også en WhatsApp til «CP Order Responsible Group».</li>
-<li><b>Bestilling (denne siden).</b> <i>Skal bestilles</i> viser alt som ikke er bestilt ennå, etter bestillingsdag og så kategori. Samme vare, samme dag = lagt sammen.</li>
+<li><b>Bestilling (denne siden).</b> <i>Bestillingsliste</i> viser alt som ikke er bestilt ennå, etter bestillingsdag og så kategori. Samme vare, samme dag = lagt sammen.</li>
 <li>Bestill i Millum / hos leverandøren. Trykk på det grå <b>#EPD</b>-nummeret for å kopiere det, eller <b>Kopier</b> på et kort for å kopiere alle linjene.</li>
 <li>Trykk så <b>Bestilt</b> på linjen, eller <b>Alt bestilt</b> på kortet. Feil trykk? <b>Angre</b>. Alle ser de samme hakene.</li>
 <li>Hver linje har to tall: <b>Ønsket</b> = det personen skrev, <b>System</b> = PAR − lager. Oransje kant = stor forskjell; sjekk før du bestiller. Har noen bare telt lager, står linjen her likevel med bare systemtallet; Kopier bruker da systemtallet. Grønt uten valgt dag havner på neste bestillingsdag for grønt (ons, eller lør/søn). Systemtallet regner allerede med dagene fra tellingen til leveringen etter den neste, så det er likt fredag og tirsdag; en ny telling erstatter det. Rød ⚠ = telt for mer enn 7 dager siden. 🚚 = leverandør med annen bestillingsdag / leveringstid (fanen 'Suppliers'), f.eks. Norengros: bestill innen søndag, kommer ca. 6 dager senere – systemtallet regner med det.</li>
 <li>Skal det bestilles en annen dag? <b>Flytt dag</b>.</li>
 <li>Gul tekst = samme vare finnes også i en annen bestilling. Pass på at du ikke bestiller dobbelt.</li>
-<li><i>Hver liste som sendt</i> viser én persons liste nøyaktig slik den ble sendt.</li></ol>
+<li><i>Arkiv</i> viser én persons liste nøyaktig slik den ble sendt.</li></ol>
 <h3>Hvis siden ikke virker</h3><p>Google-skjemaene og arket <b>CP Order List v2</b> virker som før. Bruk Order List og si fra til Ran.</p>`,
 zh:`<h3>订货系统怎么用</h3><ol>
 <li><b>点货。</b>员工在 <a href="inventory.html">Inventory count</a> 页面点货，写上要订多少。交单前选<i>什么时候订</i>：正常每周订、今天、明天或者某一天。选今天/明天会同时发 WhatsApp 到「CP Order Responsible Group」。</li>
-<li><b>下单（就是这个页面）。</b><i>要订的</i>里是所有还没订的东西，先按哪天订分，再按分类分。同一天同一样东西会加在一起。</li>
+<li><b>下单（就是这个页面）。</b><i>订货单</i>里是所有还没订的东西，先按哪天订分，再按分类分。同一天同一样东西会加在一起。</li>
 <li>去 Millum 或供应商那里下单。点灰色的 <b>#EPD</b> 号码就能复制，点卡片上的<b>复制</b>可以复制整张卡。</li>
 <li>订好了点这一行的<b>已订</b>，或者卡片上的<b>全部已订</b>。点错了点<b>撤销</b>。所有人看到的勾都一样。</li>
 <li>每行有两个数：<b>员工填</b> = 点货的人写的，<b>系统</b> = PAR − 库存。左边橙色 = 两个数差很多，下单前看一下。只点了库存的也会出现在这里，只有系统的数，复制时用系统的数。蔬菜没选日期的，放到下一个蔬菜下单日（周三，或周六/周日）。系统的数已经算进了从点货到下下次到货之间的用量，所以周五刷新和周二刷新是一样的；重新点货就用新的数。红色 ⚠ = 超过 7 天没点。🚚 = 下单日或送货时间不一样的供应商（表里的 Suppliers 页），比如 Norengros：周日前下单，大约 6 天后到，系统的数已经算进去了。</li>
 <li>要换一天订？点<b>换日期</b>。</li>
 <li>黄色字 = 这样东西在另一张单里也有，小心别订两次。</li>
-<li><i>每张单原样</i>可以看某个人交的那一张单。</li></ol>
+<li><i>存档</i>可以看某个人交的那一张单。</li></ol>
 <h3>如果这个页面打不开</h3><p>Google 表单和 <b>CP Order List v2</b> 表照常能用。先用 Order List，再告诉 Ran。</p>`};
 const CATORDER=['Groceries','Meat','Vegetables','Mandarinen','Drinks','YY','Service','Hygiene'];
 let LANG='en';try{LANG=localStorage.getItem('cpo-lang')||'en'}catch(e){}
@@ -173,11 +173,10 @@ function sentHTML(s,rs){
   const lineOf=r=>{const n=String(r.nm).toLowerCase();let l=rs.find(x=>!used.has(x)&&String(x.nm).toLowerCase()===n);if(!l)l=rs.find(x=>!used.has(x)&&(String(x.nm).toLowerCase().indexOf(n)===0||n.indexOf(String(x.nm).toLowerCase())===0));if(l)used.add(l);return l};
   const cell=(n,u)=>n===''||n==null?`<span class="na">–</span>`:`<span class="v">${fmt(n)}</span> <span class="u">${esc(shortU(u))}</span>`;
   const sysCell=r=>r.sg!==''&&r.sg!=null?`<span class="v sy">${fmt(r.sg)}</span> <span class="u">${esc(shortU(r.u))}</span>`:`<span class="na">–</span>`;
-  const tick=l=>{if(!l)return '';const d=!!l.ord;return `<button class="tick" data-ids="${esc(l.k)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>`};
-  let h=`<div class="card"><table class="sent"><thead><tr><th>${T3('f_item')}</th><th>${T3('f_stock')}</th><th>${T3('f_ord')}</th><th>${T3('f_sys')}</th><th></th></tr></thead><tbody>`;
-  const row=(nm,par,st,q,u,sgCell,note,l,big)=>`<tr class="${l&&l.ord?'done':''}${big?' hi':''}"><td><div class="nm">${esc(nm)}</div>${par!==''&&par!=null?`<div class="sub">PAR ${fmt(par)}</div>`:''}${note?`<div class="nt">${esc(note)}</div>`:''}</td><td>${cell(st,u)}</td><td>${cell(q,u)}</td><td>${sgCell}</td><td>${tick(l)}</td></tr>`;
-  R.forEach(r=>{const big=r.par!==''&&r.q!==''&&Number(r.par)>0&&Number(r.q)>1.5*Number(r.par);h+=row(r.nm,r.par,r.st,r.q,r.u,sysCell(r),r.note,lineOf(r),big)});
-  rs.filter(l=>!used.has(l)).forEach(l=>{h+=row(l.nm,l.par,'',l.fr?'':l.q,l.u,l.sg!==''&&l.sg!=null?`<span class="v sy">${fmt(l.sg)}</span>`:`<span class="na">–</span>`,l.fr?l.note:'',l,false)});
+  let h=`<div class="card"><table class="sent"><thead><tr><th>${T3('f_item')}</th><th>${T3('f_stock')}</th><th>${T3('f_ord')}</th><th>${T3('f_sys')}</th></tr></thead><tbody>`;
+  const row=(nm,par,st,q,u,sgCell,note,big)=>`<tr class="${big?'hi':''}"><td><div class="nm">${esc(nm)}</div>${par!==''&&par!=null?`<div class="sub">PAR ${fmt(par)}</div>`:''}${note?`<div class="nt">${esc(note)}</div>`:''}</td><td>${cell(st,u)}</td><td>${cell(q,u)}</td><td>${sgCell}</td></tr>`;
+  R.forEach(r=>{lineOf(r);const big=r.par!==''&&r.q!==''&&Number(r.par)>0&&Number(r.q)>1.5*Number(r.par);h+=row(r.nm,r.par,r.st,r.q,r.u,sysCell(r),r.note,big)});
+  rs.filter(l=>!used.has(l)).forEach(l=>{h+=row(l.nm,l.par,'',l.fr?'':l.q,l.u,`<span class="na">–</span>`,l.fr?l.note:'',false)});
   h+=`</tbody></table>`;
   const nts=(s.rawNotes||[]).filter(t=>!rs.some(l=>l.fr&&l.nm===t));if(nts.length)h+=`<div class="ssum" style="border-top:1px solid var(--line)"><span>${T3('f_notes')}: <b>${nts.map(esc).join(' | ')}</b></span></div>`;
   return h+`</div>`;
@@ -270,12 +269,11 @@ function render(){
     if(!list.length)h+=`<div class="empty">${T('nosubs')}</div>`;
     else{
       if(!pick||!list.find(s=>s.key===pick))pick=list[0].key;
-      h+=`<div class="card">${list.map(s=>{const rs=D.lines.filter(x=>x.sub===s.key),o=rs.filter(x=>!x.ord).length;return `<button class="srow${s.key===pick?' on':''}" data-pick="${esc(s.key)}"><span><b>${esc(s.who)}</b> · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}${s.days.length?' · '+T('for_')+' '+esc(s.days.map(dayTitle).join(', ')):''}</small></span><span class="mut">${[s.raw&&s.raw.length?T3('f_n',{n:s.raw.length}):'',rs.length?(o?T('n_to_order',{n:o}):T('done')):''].filter(Boolean).join(' · ')}</span></button>`}).join('')}</div>`;
+      h+=`<div class="card">${list.map(s=>{const rs=D.lines.filter(x=>x.sub===s.key),o=rs.filter(x=>!x.ord).length;return `<button class="srow${s.key===pick?' on':''}" data-pick="${esc(s.key)}"><span><b>${esc(s.who)}</b> · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}${s.days.length?' · '+T('for_')+' '+esc(s.days.map(dayTitle).join(', ')):''}</small></span><span class="mut">${T3('f_n',{n:(s.raw&&s.raw.length)||rs.length})}</span></button>`}).join('')}</div>`;
       const s=subOf(pick),rs=D.lines.filter(x=>x.sub===pick).map(x=>({...x,parts:[x],qp:Number(x.q)||0,hasP:!x.auto&&!x.fr&&x.q!==''&&x.q!=null}));
       h+=`<h2><span class="t">${s.raw?esc(T3('filled',{w:String(s.who).replace(/\s*\(app\)$/,'')})):esc(s.who)} · ${esc(catName(s.cat))}<small>${esc(wd(s.rawWhen||s.when))}</small></span></h2>`;
       if(s.notes&&s.notes.length)h+=`<div class="card"><div class="ln"><span></span><div><div class="sub">${T('gen')}</div>${s.notes.map(esc).join('<br>')}</div></div></div>`;
-      if(s.raw)h+=sentHTML(s,rs);
-      else if(rs.length)h+=cardHTML(T('lines'),rs,{});
+      h+=sentHTML(s,rs);
     }
   }
   m.innerHTML=h;
