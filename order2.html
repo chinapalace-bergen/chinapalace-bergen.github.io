@@ -41,7 +41,8 @@ h2.today{color:var(--red)}
 .q{text-align:right;white-space:nowrap;cursor:pointer}.q .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.q .u{font-size:12px;color:var(--mut)}
 .q .ask{display:block;font-size:12px;color:var(--mut)}
 .why{grid-column:2/-1;font-size:12px;color:var(--blue);display:none}.ln.open .why{display:block}
-.tick{height:38px;min-width:76px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;grid-row:span 2}
+.bt{display:flex;flex-direction:column;gap:2px;grid-row:span 2}.tick{height:38px;min-width:76px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px}.skp{height:26px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
+.ln.skip .tick{background:#f1eee9;border-color:var(--line);color:var(--mut)}
 .ln.done{background:#fafaf8}.ln.done .nm,.ln.done .q .n{color:var(--mut);text-decoration:line-through}
 .ln.done .tick{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
 .warn{color:var(--red)}
@@ -73,7 +74,7 @@ const I={
 zh:{ttl:'订货单',test:'测试版',reload:'刷新',all:'全部',who:'谁订：',loading:'正在算…',upd:'{t} 更新',
 rule:'每次打开都按<b>最新库存</b>重新算：PAR − 库存 − 已订还没到的。只列出<b>还要订</b>的东西，按下单日期和供应商分开。过了的日子不显示。大字是系统建议，小字是员工自己写的数量（只做参考）。点数字看怎么算的。',
 today:'今天',tomorrow:'明天',order:'下单',arrive:'到货 ≈ {d}',stock:'库存 {s}',by:'{w} 点',ago:'{n} 天前',now:'今天',transit:'在路上 {n}',
-asked:'{w} 写了 {q}',tick:'已订',done:'✓ 已订',undo:'撤销',copy:'复制',copied:'已复制',total:'合计约 <b>{t} kr</b>',
+asked:'{w} 写了 {q}',tick:'已订',done:'✓ 已订',skip:'不订',skip_on:'✗ 不订',undo:'撤销',copy:'复制',copied:'已复制',total:'合计约 <b>{t} kr</b>',
 step_at:'已到 {p}% 折扣',step_next:'再加 <b>{d} kr</b> 到 {p}%',step_top:'已到最高 {p}%',freight_ok:'✓ 满 {a} kr 免运费',freight_no:'还差 <b>{d} kr</b> 免运费（满 {a}）',
 est:'（折扣表是估计的）',noprice:'{n} 样没价格',cheaper:'比 {o} 便宜，选这家',
 big:'大单：耐放的（洋葱、胡萝卜、卷心菜等）都放在这一单，争取过折扣档。',small:'小单：只补新鲜的，洋葱胡萝卜这类耐放的留到大单。',
@@ -82,7 +83,7 @@ wd:['周日','周一','周二','周三','周四','周五','周六']},
 en:{ttl:'Order list',test:'test',reload:'Refresh',all:'All',who:'Who orders:',loading:'Calculating…',upd:'Updated {t}',
 rule:'Recalculated every time from the <b>latest stock</b>: PAR − stock − ordered but not delivered. Only what <b>still needs ordering</b>, by order day and supplier. Past days are not shown. Big number = system, small = what staff wrote (reference). Tap the number to see how.',
 today:'Today',tomorrow:'Tomorrow',order:'order',arrive:'arrives ≈ {d}',stock:'stock {s}',by:'{w}',ago:'{n} d ago',now:'today',transit:'on the way {n}',
-asked:'{w} wrote {q}',tick:'Ordered',done:'✓ Ordered',undo:'Undo',copy:'Copy',copied:'Copied',total:'Total ≈ <b>{t} kr</b>',
+asked:'{w} wrote {q}',tick:'Ordered',done:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',undo:'Undo',copy:'Copy',copied:'Copied',total:'Total ≈ <b>{t} kr</b>',
 step_at:'{p}% discount reached',step_next:'<b>{d} kr</b> more → {p}%',step_top:'top step {p}% reached',freight_ok:'✓ free freight (over {a} kr)',freight_no:'<b>{d} kr</b> more for free freight ({a})',
 est:'(discount table is an estimate)',noprice:'{n} without price',cheaper:'cheaper than {o}',
 big:'Big order: put long-keeping items (onion, carrot, cabbage…) here and aim for the next discount step.',small:'Small order: only fresh top-up; long-keeping items wait for the big order.',
@@ -91,7 +92,7 @@ wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']},
 no:{ttl:'Bestillingsliste',test:'test',reload:'Oppdater',all:'Alle',who:'Hvem bestiller:',loading:'Regner…',upd:'Oppdatert {t}',
 rule:'Regnes på nytt hver gang fra <b>siste telling</b>: PAR − lager − bestilt men ikke levert. Bare det som <b>må bestilles</b>, per bestillingsdag og leverandør. Tidligere dager vises ikke. Stort tall = systemet, lite = det ansatte skrev (referanse). Trykk på tallet for å se utregningen.',
 today:'I dag',tomorrow:'I morgen',order:'bestill',arrive:'kommer ≈ {d}',stock:'lager {s}',by:'{w}',ago:'{n} d siden',now:'i dag',transit:'på vei {n}',
-asked:'{w} skrev {q}',tick:'Bestilt',done:'✓ Bestilt',undo:'Angre',copy:'Kopier',copied:'Kopiert',total:'Sum ≈ <b>{t} kr</b>',
+asked:'{w} skrev {q}',tick:'Bestilt',done:'✓ Bestilt',skip:'Bestiller ikke',skip_on:'✗ Bestiller ikke',undo:'Angre',copy:'Kopier',copied:'Kopiert',total:'Sum ≈ <b>{t} kr</b>',
 step_at:'{p}% rabatt nådd',step_next:'<b>{d} kr</b> til → {p}%',step_top:'høyeste trinn {p}% nådd',freight_ok:'✓ fri frakt (over {a} kr)',freight_no:'<b>{d} kr</b> til fri frakt ({a})',
 est:'(rabatttabellen er et estimat)',noprice:'{n} uten pris',cheaper:'billigere enn {o}',
 big:'Stor bestilling: legg varer som holder seg (løk, gulrot, kål…) her og prøv å nå neste rabattrinn.',small:'Liten bestilling: bare ferskvare; varer som holder seg venter til den store.',
@@ -110,7 +111,7 @@ const dayLbl=s=>{const d=dt(s),t=D.today;const td=dt(t);const diff=Math.round((d
 const short=s=>{const d=dt(s);return T('wd')[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
 const supKey=s=>/m[åa]kestad/i.test(s||'')?'TL Måkestad':(s||'—');
 const supName=s=>s=='Encon F&G'?'Encon F&G (Grønthallen)':s=='TL Måkestad'?'Måkestad':s;
-const qty=l=>l.done?(+l.done.qty||+l.done.q||0):(l.sys>0?l.sys:(l.ask&&l.ask.q>0?l.ask.q:0));
+const qty=l=>l.done?(l.done.skip?0:(+l.done.qty||+l.done.q||0)):(l.sys>0?l.sys:(l.ask&&l.ask.q>0?l.ask.q:0));
 const whoOk=w=>!SEL.length||String(w||'').split(/\s*,\s*/).some(x=>SEL.indexOf(x)>=0);
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)}
 function copy(txt){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(T('copied')+': '+txt.split('\n')[0]+(txt.indexOf('\n')>0?' …':''))).catch(()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(T('copied'))})}
@@ -139,11 +140,11 @@ function lineHTML(l){
   const ch=(l.sup=='Encon F&G'&&/m[åa]kestad/i.test(l.oth||''))?' <span class="mut">· '+esc(T('cheaper',{o:'Måkestad'}))+'</span>':'';
   const ask=l.ask&&l.ask.q>0?'<span class="ask">'+esc(T('asked',{w:l.ask.who||'?',q:num(l.ask.q)}))+'</span>':'';
   const why=l.why=='veg'?'veg model (use until next delivery × buffer − stock)':l.why;
-  return '<div class="ln'+(l.done?' done':'')+'" data-id="'+esc(l.id)+'" data-day="'+l.day+'">'+
+  return '<div class="ln'+(l.done?' done':'')+(l.done&&l.done.skip?' skip':'')+'" data-id="'+esc(l.id)+'" data-day="'+l.day+'">'+
    (l.img?'<img class="pic" loading="lazy" src="'+esc(String(l.img).replace(/([?&])m=6&?/,'$1'))+'" onerror="this.style.visibility=\'hidden\'">':'<span class="pic"></span>')+
    '<div><div class="nm">'+esc(l.nm)+'</div>'+(l.zh?'<div class="zh">'+esc(l.zh)+'</div>':'')+'</div>'+
    '<div class="q"><span class="n">'+num(q)+'</span> <span class="u">'+esc(u)+'</span>'+ask+'</div>'+
-   '<button class="tick">'+esc(l.done?T('done'):T('tick'))+'</button>'+
+   '<div class="bt"><button class="tick">'+esc(l.done?(l.done.skip?T('skip_on'):T('done')):T('tick'))+'</button>'+(l.done?'':'<button class="skp">'+esc(T('skip'))+'</button>')+'</div>'+
    '<div class="sub">'+nums+ch+'<br>'+sub.join(' · ')+'</div>'+
    '<div class="why">'+esc(why||'')+'</div></div>';
 }
@@ -182,6 +183,8 @@ document.addEventListener('click',e=>{
   const w=e.target.closest('.chip');if(w){const p=w.dataset.w;if(!p)SEL=[];else{const i=SEL.indexOf(p);if(i>=0)SEL.splice(i,1);else SEL.push(p)}try{localStorage.setItem('cpo2-who',JSON.stringify(SEL))}catch(x){}render();return}
   const c=e.target.closest('.epd');if(c){copy(c.dataset.c);return}
   const cp=e.target.closest('.cp');if(cp){const ls=D.lines.filter(l=>l.day==cp.dataset.d&&supKey(l.sup)==cp.dataset.s&&whoOk(l.who)&&!l.done);copy(ls.map(l=>(l.art||'')+'\t'+num(qty(l))+'\t'+l.nm).join('\n'));return}
+  const sk=e.target.closest('.skp');if(sk){const el=sk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;const prev=l.done;l.done={skip:true,by:SEL.join('+')||'page',t:Date.now()};render();
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:'',on:'skip',by:SEL.join('+')||'page',nm:l.nm});return}
   const tk=e.target.closest('.tick');if(tk){const el=tk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;
     const on=!l.done,q=qty(l),prev=l.done;l.done=on?{qty:q,by:SEL.join('+')||'page',t:Date.now()}:null;render();
     google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:q,on:on,by:SEL.join('+')||'page',nm:l.nm});return}
