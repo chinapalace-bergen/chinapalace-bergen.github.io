@@ -36,8 +36,9 @@ h2.today{color:var(--red)}
 .pic{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#f3f1ee;grid-row:span 2}
 .nm{font-weight:600}.zh{font-size:13px;color:#3d3935}
 .sub{font-size:12px;color:var(--mut);grid-column:2/3}
-.epd{border:0;background:#f1eee9;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;margin-right:4px}
-.epd.oth{background:#e8eef7;color:var(--blue)}
+.epd{border:0;background:#dce8fb;color:#1f4f99;font-weight:600;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;margin-right:4px}
+.epd.oth{background:#eeeeee;color:#8a8a8a;font-weight:400}
+.tabs{display:flex;gap:2px;max-width:820px;margin:6px auto 0}.tabs a{flex:1;text-align:center;padding:8px 4px;border-bottom:3px solid transparent;font-weight:600;color:var(--mut);text-decoration:none}.tabs a.on{color:var(--ink);border-color:var(--red)}
 .q{text-align:right;white-space:nowrap;cursor:pointer}.q .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.q .u{font-size:12px;color:var(--mut)}
 .q .ask{display:block;font-size:12px;color:var(--mut)}
 .why{grid-column:2/-1;font-size:12px;color:var(--blue);display:none}.ln.open .why{display:block}
@@ -62,6 +63,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
     <select class="lang" id="lang"><option value="zh">中文</option><option value="en">EN</option><option value="no">NO</option></select>
   </div>
   <div class="who" id="who"></div>
+  <nav class="tabs"><a class="on">订货单 · Order list</a><a href="order.html?v=sub">存档 · Archive</a></nav>
 </header>
 <main id="main"><div class="empty">…</div></main>
 <div class="toast" id="toast"></div>
@@ -72,7 +74,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 {
 const I={
 zh:{ttl:'订货单',test:'测试版',reload:'刷新',all:'全部',who:'谁订：',loading:'正在算…',upd:'{t} 更新',
-rule:'每次打开都按<b>最新库存</b>重新算：PAR − 库存 − 已订还没到的。只列出<b>还要订</b>的东西，按下单日期和供应商分开。过了的日子不显示。大字是系统建议，小字是员工自己写的数量（只做参考）。点数字看怎么算的。',
+rule:'每次打开都按<b>最新库存</b>重新算：PAR − 库存 − 已订还没到的。只列出<b>还要订</b>的东西，按下单日期和供应商分开。过了的日子不显示。大字是系统建议，小字是员工自己写的数量（只做参考）。点数字看怎么算的。<b style="color:#1f4f99">蓝色号码</b>是首选供应商（便宜的），<b style="color:#8a8a8a">灰色</b>是首选缺货时的备选。',
 today:'今天',tomorrow:'明天',order:'下单',arrive:'到货 ≈ {d}',stock:'库存 {s}',by:'{w} 点',ago:'{n} 天前',now:'今天',transit:'在路上 {n}',
 asked:'{w} 写了 {q}',tick:'已订',done:'✓ 已订',skip:'不订',skip_on:'✗ 不订',undo:'撤销',copy:'复制',copied:'已复制',total:'合计约 <b>{t} kr</b>',
 step_at:'已到 {p}% 折扣',step_next:'再加 <b>{d} kr</b> 到 {p}%',step_top:'已到最高 {p}%',freight_ok:'✓ 满 {a} kr 免运费',freight_no:'还差 <b>{d} kr</b> 免运费（满 {a}）',
@@ -81,7 +83,7 @@ big:'大单：耐放的（洋葱、胡萝卜、卷心菜等）都放在这一单
 none:'还算不出来的 {n} 样',nopar:'没设 PAR',nocount:'还没点过库存',nothing:'这个筛选下现在没有要订的。',err:'没连上，再试一次',notsaved:'没保存，再试一次',
 wd:['周日','周一','周二','周三','周四','周五','周六']},
 en:{ttl:'Order list',test:'test',reload:'Refresh',all:'All',who:'Who orders:',loading:'Calculating…',upd:'Updated {t}',
-rule:'Recalculated every time from the <b>latest stock</b>: PAR − stock − ordered but not delivered. Only what <b>still needs ordering</b>, by order day and supplier. Past days are not shown. Big number = system, small = what staff wrote (reference). Tap the number to see how.',
+rule:'Recalculated every time from the <b>latest stock</b>: PAR − stock − ordered but not delivered. Only what <b>still needs ordering</b>, by order day and supplier. Past days are not shown. Big number = system, small = what staff wrote (reference). Tap the number to see how. <b style="color:#1f4f99">Blue number</b> = preferred (cheaper) supplier, <b style="color:#8a8a8a">grey</b> = backup if the preferred one is out of stock.',
 today:'Today',tomorrow:'Tomorrow',order:'order',arrive:'arrives ≈ {d}',stock:'stock {s}',by:'{w}',ago:'{n} d ago',now:'today',transit:'on the way {n}',
 asked:'{w} wrote {q}',tick:'Ordered',done:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',undo:'Undo',copy:'Copy',copied:'Copied',total:'Total ≈ <b>{t} kr</b>',
 step_at:'{p}% discount reached',step_next:'<b>{d} kr</b> more → {p}%',step_top:'top step {p}% reached',freight_ok:'✓ free freight (over {a} kr)',freight_no:'<b>{d} kr</b> more for free freight ({a})',
@@ -90,7 +92,7 @@ big:'Big order: put long-keeping items (onion, carrot, cabbage…) here and aim 
 none:'{n} items can\'t be calculated yet',nopar:'no PAR',nocount:'never counted',nothing:'Nothing to order for this filter right now.',err:'No connection, try again',notsaved:'Not saved, try again',
 wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']},
 no:{ttl:'Bestillingsliste',test:'test',reload:'Oppdater',all:'Alle',who:'Hvem bestiller:',loading:'Regner…',upd:'Oppdatert {t}',
-rule:'Regnes på nytt hver gang fra <b>siste telling</b>: PAR − lager − bestilt men ikke levert. Bare det som <b>må bestilles</b>, per bestillingsdag og leverandør. Tidligere dager vises ikke. Stort tall = systemet, lite = det ansatte skrev (referanse). Trykk på tallet for å se utregningen.',
+rule:'Regnes på nytt hver gang fra <b>siste telling</b>: PAR − lager − bestilt men ikke levert. Bare det som <b>må bestilles</b>, per bestillingsdag og leverandør. Tidligere dager vises ikke. Stort tall = systemet, lite = det ansatte skrev (referanse). Trykk på tallet for å se utregningen. <b style="color:#1f4f99">Blått nummer</b> = foretrukket (billigere) leverandør, <b style="color:#8a8a8a">grått</b> = reserve hvis den er utsolgt.',
 today:'I dag',tomorrow:'I morgen',order:'bestill',arrive:'kommer ≈ {d}',stock:'lager {s}',by:'{w}',ago:'{n} d siden',now:'i dag',transit:'på vei {n}',
 asked:'{w} skrev {q}',tick:'Bestilt',done:'✓ Bestilt',skip:'Bestiller ikke',skip_on:'✗ Bestiller ikke',undo:'Angre',copy:'Kopier',copied:'Kopiert',total:'Sum ≈ <b>{t} kr</b>',
 step_at:'{p}% rabatt nådd',step_next:'<b>{d} kr</b> til → {p}%',step_top:'høyeste trinn {p}% nådd',freight_ok:'✓ fri frakt (over {a} kr)',freight_no:'<b>{d} kr</b> til fri frakt ({a})',
@@ -116,7 +118,7 @@ const whoOk=w=>!SEL.length||String(w||'').split(/\s*,\s*/).some(x=>SEL.indexOf(x
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)}
 function copy(txt){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(T('copied')+': '+txt.split('\n')[0]+(txt.indexOf('\n')>0?' …':''))).catch(()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(T('copied'))})}
 function head(){
-  $('ttl').innerHTML=esc(T('ttl'))+'<span class="test">'+esc(T('test'))+'</span>';$('reload').textContent=T('reload');$('lang').value=LANG;
+  $('ttl').innerHTML=esc(T('ttl'));$('reload').textContent=T('reload');$('lang').value=LANG;
   const ppl=D?D.people:[];let h='<span class="mut">'+esc(T('who'))+'</span><button class="chip'+(SEL.length?'':' on')+'" data-w="">'+esc(T('all'))+'</button>';
   ppl.forEach(p=>h+='<button class="chip'+(SEL.indexOf(p)>=0?' on':'')+'" data-w="'+esc(p)+'">'+esc(p)+'</button>');$('who').innerHTML=h;
 }
@@ -135,7 +137,7 @@ function lineHTML(l){
   const q=qty(l),u=l.u||'';const ageD=l.stT?Math.floor((Date.now()-l.stT)/864e5):null;
   let sub=[];if(l.st!=null&&l.st!=='')sub.push(T('stock',{s:num(l.st)})+(l.stWho?' · '+esc(l.stWho):'')+(ageD!=null?' · '+(ageD<1?T('now'):'<span class="'+(ageD>7?'warn':'')+'">'+T('ago',{n:ageD})+'</span>'):''));
   if(l.par)sub.push('PAR '+num(l.par));if(l.transit>0)sub.push(T('transit',{n:num(l.transit)}));
-  let nums='';if(l.art)nums+='<button class="epd" data-c="'+esc(l.art)+'">#'+esc(l.art)+'</button>';
+  let nums='';if(l.art)nums+='<button class="epd" data-c="'+esc(l.art)+'">'+esc(supName(supKey(l.sup)).replace(' (Grønthallen)',''))+' '+esc(l.art)+'</button>';
   String(l.oth||'').split(/\s*[;,]\s*/).filter(Boolean).forEach(o=>{const m=o.match(/(\d[\d ]*)$/);nums+='<button class="epd oth" data-c="'+esc(m?m[1].replace(/ /g,''):o)+'">'+esc(o)+'</button>'});
   const ch=(l.sup=='Encon F&G'&&/m[åa]kestad/i.test(l.oth||''))?' <span class="mut">· '+esc(T('cheaper',{o:'Måkestad'}))+'</span>':'';
   const ask=l.ask&&l.ask.q>0?'<span class="ask">'+esc(T('asked',{w:l.ask.who||'?',q:num(l.ask.q)}))+'</span>':'';
@@ -145,7 +147,7 @@ function lineHTML(l){
    '<div><div class="nm">'+esc(l.nm)+'</div>'+(l.zh?'<div class="zh">'+esc(l.zh)+'</div>':'')+'</div>'+
    '<div class="q"><span class="n">'+num(q)+'</span> <span class="u">'+esc(u)+'</span>'+ask+'</div>'+
    '<div class="bt"><button class="tick">'+esc(l.done?(l.done.skip?T('skip_on'):T('done')):T('tick'))+'</button>'+(l.done?'':'<button class="skp">'+esc(T('skip'))+'</button>')+'</div>'+
-   '<div class="sub">'+nums+ch+'<br>'+sub.join(' · ')+'</div>'+
+   '<div class="sub">'+nums+'<br>'+sub.join(' · ')+'</div>'+
    '<div class="why">'+esc(why||'')+'</div></div>';
 }
 function render(){
