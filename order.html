@@ -53,6 +53,7 @@ h2 .t{font-size:17px;color:var(--ink)}h2 .t small{display:block;font-size:13px;f
 .mv{height:26px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
 .ln.done{background:#fafaf8}.ln.done .nm,.ln.done .q{color:var(--mut);text-decoration:line-through}
 .ln.done .tick{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.ln.skip .tick{background:#f1eee9;border-color:var(--line);color:var(--mut)}
 .cat{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px 2px;border-top:1px solid var(--line);background:#faf9f7}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;padding:6px 4px}
 .empty{padding:24px;text-align:center;color:var(--mut)}
@@ -98,7 +99,7 @@ rule_todo:'Everything that still has to be ordered, <b>by the day it must be ord
 rule_sub:'Archive: every list someone sent in, <b>exactly as they filled it in</b> (stock counted, what they wrote to order, what the system suggested). Only for reading – ordering is done on <b>Order list</b>.',
 today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'arrives {d}',
 n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
-ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
+ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',t_skip:'Not ordering this time',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
 stock:'stock',asked:'asked',ob:'{s}: order by {o} → arrives ≈ {d}',ago:'counted {n} d ago',ago_now:'now ≈ {s}',n_person:'Asked',n_sys:'System',sys_auto:'Only stock counted – number is from the system',sys_diff:'Big difference – check before ordering',sys_none:'no PAR/stock',also:'Also asked for {d} – check you don\'t order twice',moved:'Moved here from {d}',lines:'Lines',for_:'for',
 t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the to-order list',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
 which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
@@ -109,7 +110,7 @@ rule_todo:'Alt som fortsatt skal bestilles, <b>etter dagen det må bestilles</b>
 rule_sub:'Arkiv: hver liste noen har sendt inn, <b>nøyaktig slik den ble fylt inn</b> (telt lager, hva de skrev at skal bestilles, hva systemet foreslo). Bare for å lese – bestilling gjøres under <b>Bestillingsliste</b>.',
 today:'I dag',tomorrow:'I morgen',overdue:'Forsinket',weekly:'Ukebestilling',weekly_sub:'levering {d}',
 n_to_order:'{n} å bestille',done:'✓ ferdig',x_of_y:'{a} av {b} å bestille',all:'Alt bestilt',all_undo:'✓ Alt bestilt · Angre',copy:'Kopier',
-ordered:'Bestilt',was:'var',ordered_on:'✓ Bestilt',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
+ordered:'Bestilt',was:'var',ordered_on:'✓ Bestilt',skip:'Bestiller ikke',skip_on:'✗ Bestiller ikke',t_skip:'Bestilles ikke denne gangen',move:'Flytt dag',done_n:'Ferdig ({n})',below:'Under PAR, ingen ba om det ({n}) – kun til info',
 stock:'lager',asked:'bedt om',ob:'{s}: bestill innen {o} → kommer ≈ {d}',ago:'telt for {n} d siden',ago_now:'nå ≈ {s}',n_person:'Ønsket',n_sys:'System',sys_auto:'Bare lager telt – tallet er fra systemet',sys_diff:'Stor forskjell – sjekk før du bestiller',sys_none:'mangler PAR/lager',also:'Også bedt om til {d} – pass på at du ikke bestiller dobbelt',moved:'Flyttet hit fra {d}',lines:'Linjer',for_:'til',
 t_card:'Kortet er merket som bestilt',t_line:'Merket som bestilt',t_back:'Tilbake på listen',t_moved:'Flyttet til {d}',undo:'Angre',copied:'Kopiert: {x}',copied_card:'Kopierte {n} linjer (EPD, antall, navn)',
 which:'Hvilken dag skal dette bestilles?',choose:'Velg en dag',go:'Flytt til valgt dag',back:'Tilbake dit det kom fra',cancel:'Avbryt',
@@ -121,7 +122,7 @@ rule_todo:'所有还没订的东西，<b>先按哪天要订分</b>，再按分�
 rule_sub:'存档：每个人交上来的每一张单，<b>跟他填的一模一样</b>（点的库存、写的要订、系统建议）。只用来看，订货在「<b>订货单</b>」那一页做。',
 today:'今天',tomorrow:'明天',overdue:'已过期',weekly:'每周订货',weekly_sub:'{d} 到货',
 n_to_order:'{n} 项要订',done:'✓ 完成',x_of_y:'{b} 项里还有 {a} 项要订',all:'全部已订',all_undo:'✓ 全部已订 · 撤销',copy:'复制',
-ordered:'已订',was:'原',ordered_on:'✓ 已订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
+ordered:'已订',was:'原',ordered_on:'✓ 已订',skip:'不订',skip_on:'✗ 不订',t_skip:'这次不订',move:'换日期',done_n:'已完成 ({n})',below:'低于 PAR 但没人要 ({n}) – 仅供参考',
 stock:'库存',asked:'谁要的',ob:'{s}：{o} 前下单 → 约 {d} 到货',ago:'{n} 天前点的',ago_now:'现在约 {s}',n_person:'员工填',n_sys:'系统',sys_auto:'只点了库存，数字是系统算的',sys_diff:'两个数差很多，下单前看一下',sys_none:'没有 PAR/库存',also:'{d} 也有人要 – 小心别订两次',moved:'从 {d} 挪过来',lines:'明细',for_:'用于',
 t_card:'整张卡片已标为已订',t_line:'已标为已订',t_back:'已放回待订',t_moved:'已挪到 {d}',undo:'撤销',copied:'已复制：{x}',copied_card:'已复制 {n} 行（EPD、数量、名称）',
 which:'这个要哪天订？',choose:'选一天',go:'挪到选的那天',back:'挪回原来那天',cancel:'取消',
@@ -216,10 +217,10 @@ function lineHTML(g,showWho,also){
   const who=showWho?g.parts.map(x=>esc(subOf(x.sub).who)+(x.auto?'':' '+fmt(x.q))).join(' + '):'';
   const notes=g.parts.filter(x=>x.note).map(x=>esc(x.note)).join(' | ');
   const moved=g.parts.filter(x=>x.day!==x.day0);
-  return `<div class="ln${d?' done':''}${!d&&isDiff(g)?' diff':''}">${g.img?`<img class="pic" src="${esc(g.img)}"${g.ims&&g.ims.length?` data-ims="${esc(g.ims.join(' '))}" data-full="${esc((g.full||[]).join(' '))}" style="cursor:zoom-in"`:''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
+  return `<div class="ln${d?' done':''}${d&&g.parts.every(x=>x.skip)?' skip':''}${!d&&isDiff(g)?' diff':''}">${g.img?`<img class="pic" src="${esc(g.img)}"${g.ims&&g.ims.length?` data-ims="${esc(g.ims.join(' '))}" data-full="${esc((g.full||[]).join(' '))}" style="cursor:zoom-in"`:''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.className='nopic';this.removeAttribute('src')">`:'<span class="nopic"></span>'}
   <div><div class="nm">${esc(g.nm)}</div>${g.alt?`<div class="alt">${esc(g.alt)}</div>`:''}<div class="sub">${g.art?`<button class="epd" data-copy="${esc(g.art)}">#${esc(g.art)}</button> `:''}${othHTML(g.oth)}${age>7?'<b style="color:var(--red)">⚠ </b>':''}${esc(info)}${who?' · '+T('asked')+': '+who:''}</div></div>
   <div class="q">${g.fr?'':numsHTML(g)}</div>
-  <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?T('ordered_on'):T('ordered')}</button>${d?'':`<button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
+  <span class="btns"><button class="tick" data-ids="${esc(ids)}" data-on="${d?0:1}">${d?(g.parts.every(x=>x.skip)?T('skip_on'):T('ordered_on')):T('ordered')}</button>${d?'':`<button class="mv" data-skip="${esc(ids)}">${T('skip')}</button><button class="mv" data-move="${esc(ids)}" data-from="${esc(g.day)}">${T('move')}</button>`}</span>
   ${notes?`<div class="note">${notes}</div>`:''}${moved.length?`<div class="also">${T('moved',{d:esc([...new Set(moved.map(x=>dayTitle(x.day0)))].join(', '))})}</div>`:''}${also?`<div class="also">${T('also',{d:esc(also)})}</div>`:''}${!d&&g.supName&&g.obd&&!/^encon$/i.test(g.supName)?`<div class="autow">🚚 ${esc(g.supName)}</div>`:''}${g.parts.some(x=>x.chk)?`<div class="diffw">⚠ ${({en:'Number looks unusual – check before ordering',no:'Tallet ser rart ut – sjekk før du bestiller',zh:'这个数字看着不对，下单前确认一下'})[LANG]||'Number looks unusual – check before ordering'}: ${esc(g.parts.filter(x=>x.chk).map(x=>x.chk).join(' | '))}</div>`:''}${!d&&isDiff(g)?`<div class="diffw">⚠ ${T('sys_diff')}</div>`:''}${!g.hasP&&g.sg!==''&&!g.fr?`<div class="autow">${T('sys_auto')}</div>`:''}</div>`;
 }
 function supLine(gs){const open=gs.filter(g=>!isDone(g)&&g.supName&&g.obd);if(!open.some(g=>!/^encon$/i.test(g.supName)))return '';const seen={};const rows=[];open.forEach(g=>{if(seen[g.supName])return;seen[g.supName]=1;const cfg=(D.sups||[]).find(x=>x.name.toLowerCase()===g.supName.toLowerCase());const late=g.obd<D.today;rows.push(`<div${late?' style="color:var(--red);font-weight:600"':''}>🚚 ${esc(T('ob',{s:g.supName,o:wdLabel(g.obd),d:wdLabel(g.dlv)}))}${cfg&&cfg.tl?` <span class="mut">(${esc(cfg.tl)})</span>`:''}</div>`)});return `<div class="supl">${rows.join('')}</div>`}
@@ -288,12 +289,12 @@ function load(fresh){
 let last=null,tt=0;
 function save(changes,msg,undoChanges){
   // update screen first, then save; if saving fails, put it back
-  const prev=changes.map(c=>{const l=D.lines.find(x=>x.k===c.k);return {k:c.k,ord:l.ord,day:l.day===l.day0?'':l.day}});
+  const prev=changes.map(c=>{const l=D.lines.find(x=>x.k===c.k);return {k:c.k,ord:l.skip?'skip':l.ord,day:l.day===l.day0?'':l.day}});
   apply(changes);render();if(msg)toast(msg);last=undoChanges===false?null:prev;
   const s=++pseq;changes.forEach(c=>{const o=pend[c.k];pend[c.k]={c:Object.assign({},o&&o.c,c),s,done:0}});
   google.script.run.withSuccessHandler(()=>{const now=Date.now();changes.forEach(c=>{const p=pend[c.k];if(p&&p.s===s)p.done=now})}).withFailureHandler(()=>{changes.forEach(c=>{const p=pend[c.k];if(p&&p.s===s)delete pend[c.k]});apply(prev);render();toast(T('notsaved'))}).orderSet(changes);
 }
-function apply(ch){ch.forEach(c=>{const l=D.lines.find(x=>x.k===c.k);if(!l)return;if(c.ord!==undefined)l.ord=!!c.ord;if(c.day!==undefined)l.day=c.day||l.day0})}
+function apply(ch){ch.forEach(c=>{const l=D.lines.find(x=>x.k===c.k);if(!l)return;if(c.ord!==undefined){l.ord=!!c.ord;l.skip=c.ord==='skip'}if(c.day!==undefined)l.day=c.day||l.day0})}
 function undo(){if(!last)return;const p=last;last=null;hideToast();save(p,null,false)}
 function toast(msg,noUndo){hideToast();const d=document.createElement('div');d.className='toast';d.id='toast';d.innerHTML='<span></span>'+(last&&!noUndo?'<button data-undo="1">'+T('undo')+'</button>':'');d.firstChild.textContent=msg;document.body.appendChild(d);clearTimeout(tt);tt=setTimeout(hideToast,8000)}
 function hideToast(){const d=$('toast');if(d)d.remove()}
@@ -325,6 +326,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.why){showWhy=!showWhy;render();return}
   if(t.dataset.copy){copy(t.dataset.copy,T('copied',{x:t.dataset.copy}));return}
   if(t.dataset.copycard!==undefined){copy(t.dataset.copycard,T('copied_card',{n:t.dataset.copycard.split('\n').filter(Boolean).length}));return}
+  if(t.dataset.skip){save(t.dataset.skip.split('\n').map(k=>({k,ord:'skip'})),T('t_skip'));return}
   if(t.dataset.ids){const keys=t.dataset.ids.split('\n'),on=t.dataset.on==='1';save(keys.map(k=>({k,ord:on})),on?(t.classList.contains('all')?T('t_card'):T('t_line')):T('t_back'))}
 });
 $('lang').value=LANG;
