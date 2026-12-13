@@ -58,6 +58,11 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 .empty{padding:24px;text-align:center;color:var(--mut)}
 .srow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer}
 .srow:first-child{border-top:0}.srow small{display:block;color:var(--mut);font-size:12px}.srow.on{background:#f3efe9;box-shadow:inset 4px 0 0 var(--ink)}
+.sent{width:100%;border-collapse:collapse;font-size:14px}.sent th{font-size:12px;font-weight:600;color:var(--mut);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.sent th:first-child{text-align:left;padding-left:12px}
+.sent td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sent td:first-child{text-align:left;white-space:normal;padding-left:12px}.sent td:last-child,.sent th:last-child{padding-right:12px}
+.sent .v{font-size:17px;font-weight:700}.sent .u{font-size:12px;color:var(--mut)}.sent .na{color:#b5afa8}.sent .sy{color:#33496b}.sent .why{display:none;font-size:12px;color:#33496b;white-space:normal;margin-top:2px}.sent.showwhy .why{display:block}
+.sent tr.blank td{color:var(--mut)}.sent tr.hi td{background:#fff8e6}.sent .nt{margin-top:3px;font-size:13px;background:#f6f3ee;border-radius:6px;padding:2px 6px;display:inline-block}
+.ssum{padding:10px 12px;font-size:13px;color:var(--mut);display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}.ssum b{color:var(--ink)}.ssum button{margin-left:auto;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;cursor:pointer;font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;z-index:9;box-shadow:0 4px 16px #0003;max-width:92vw}
 .toast button{height:36px;border:1px solid #fff;background:none;color:#fff;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer}
 .sheet{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -156,6 +161,31 @@ zh:`<h3>订货系统怎么用</h3><ol>
 <h3>如果这个页面打不开</h3><p>Google 表单和 <b>CP Order List v2</b> 表照常能用。先用 Order List，再告诉 Ran。</p>`};
 const CATORDER=['Groceries','Meat','Vegetables','Mandarinen','Drinks','YY','Service','Hygiene'];
 let LANG='en';try{LANG=localStorage.getItem('cpo-lang')||'en'}catch(e){}
+const S3={
+en:{filled:'What {w} filled in',f_item:'Item',f_stock:'Counted stock',f_ord:'Wrote to order',f_sys:'System said',f_sum:'{n} items filled in · stock counted for {s} · order written for {o}',f_none:'not filled',f_nodata:'not enough data yet',f_nostock:'no stock counted',f_run:'may run out before next delivery',f_est:'estimate',f_how:'Show how the system counted',f_hide:'Hide how the system counted',f_unit:'unit',f_tick:'Still to order from this list (tick when ordered)',f_n:'{n} items',f_notes:'Written outside the list',f_old:'This list was sent before the page could show every number. Only the lines below.',f_par:'more than 1.5 × PAR'},
+no:{filled:'Dette fylte {w} inn',f_item:'Vare',f_stock:'Telt lager',f_ord:'Skrev bestill',f_sys:'Systemet sa',f_sum:'{n} varer fylt inn · lager telt for {s} · bestilling skrevet for {o}',f_none:'ikke fylt inn',f_nodata:'ikke nok data ennå',f_nostock:'lager ikke telt',f_run:'kan gå tom før neste levering',f_est:'anslått',f_how:'Vis hvordan systemet regnet',f_hide:'Skjul utregningen',f_unit:'enhet',f_tick:'Gjenstår å bestille fra denne listen (huk av når bestilt)',f_n:'{n} varer',f_notes:'Skrevet utenfor listen',f_old:'Denne listen ble sendt før siden kunne vise alle tall. Bare linjene under.',f_par:'over 1,5 × PAR'},
+zh:{filled:'{w} 填了什么',f_item:'品名',f_stock:'点的库存',f_ord:'写的要订',f_sys:'系统当时建议',f_sum:'填了 {n} 样 · 点了库存 {s} 样 · 写了要订 {o} 样',f_none:'没填',f_nodata:'数据还不够',f_nostock:'没点库存',f_run:'下次到货前可能不够用',f_est:'估计',f_how:'显示系统怎么算的',f_hide:'隐藏计算方法',f_unit:'单位',f_tick:'这张单上还要订的（订好后打勾）',f_n:'{n} 样',f_notes:'清单外写的',f_old:'这张单交得早，页面还没法显示全部数字，只有下面这些行。',f_par:'超过 PAR 的 1.5 倍'}};
+const T3=(k,v)=>{let s=((S3[LANG]||S3.en)[k]??S3.en[k]);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+let showWhy=false;
+function shortU(u){return String(u||'').replace(/\s*\(.*$/,'').trim()}
+function sentHTML(s){
+  const R=s.raw||[];
+  const cell=(n,u)=>n===''||n==null?`<span class="na">–</span>`:`<span class="v">${fmt(n)}</span> <span class="u">${esc(shortU(u))}</span>`;
+  const sysCell=r=>{const b=r.sgb||'';const run=/may run out/i.test(b);let main;
+    if(r.sg!==''&&r.sg!=null)main=`<span class="v sy">${fmt(r.sg)}</span> <span class="u">${esc(shortU(r.u))}</span>`;
+    else if(/^数据不够|not enough/i.test(b))main=`<span class="na">${T3('f_nodata')}</span>`;
+    else if(/no stock/i.test(b))main=`<span class="na">${T3('f_nostock')}</span>`;
+    else main=`<span class="na">–</span>`;
+    return main+(run?`<div style="font-size:12px;color:#9a5b00;white-space:normal">⚠ ${T3('f_run')}</div>`:'')+(b?`<div class="why">${esc(b.replace(/(\d)\.(\d)/g,'$1,$2'))}</div>`:'')};
+  const nS=R.filter(r=>r.st!=='').length,nO=R.filter(r=>r.q!==''&&Number(r.q)>0).length;
+  let h=`<div class="card"><div class="ssum"><span>${T3('f_sum',{n:'<b>'+R.length+'</b>',s:'<b>'+nS+'</b>',o:'<b>'+nO+'</b>'})}</span>${R.some(r=>r.sgb)?`<button data-why="1">${showWhy?T3('f_hide'):T3('f_how')}</button>`:''}</div>`;
+  h+=`<table class="sent${showWhy?' showwhy':''}"><thead><tr><th>${T3('f_item')}</th><th>${T3('f_stock')}</th><th>${T3('f_ord')}</th><th>${T3('f_sys')}</th></tr></thead><tbody>`;
+  R.forEach(r=>{const big=r.par!==''&&r.q!==''&&Number(r.par)>0&&Number(r.q)>1.5*Number(r.par);
+    h+=`<tr class="${big||r.chk?'hi':''}"><td><div class="nm">${esc(r.nm)}</div>${r.alt?`<div class="alt">${esc(r.alt)}</div>`:''}<div class="sub">${T3('f_unit')}: ${esc(r.u||'–')}${r.par!==''?' · PAR '+fmt(r.par):''}${r.est?' · '+T3('f_est'):''}</div>${r.note?`<div class="nt">${esc(r.note)}</div>`:''}${big?`<div class="diffw" style="font-weight:600">⚠ ${T3('f_par')}</div>`:''}${r.chk?`<div class="diffw">⚠ ${esc(r.chk)}</div>`:''}</td><td>${cell(r.st,r.u)}</td><td>${cell(r.q,r.u)}</td><td>${sysCell(r)}</td></tr>`});
+  h+=`</tbody></table>`;
+  const nts=(s.rawNotes||[]);if(nts.length)h+=`<div class="ssum" style="border-top:1px solid var(--line)"><span>${T3('f_notes')}: <b>${nts.map(esc).join(' | ')}</b></span></div>`;
+  return h+`</div>`;
+}
 const T=(k,v)=>{let s=(I18N[LANG][k]??I18N.en[k]);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const catName=c=>I18N[LANG].cats[c]||c;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -244,11 +274,12 @@ function render(){
     if(!list.length)h+=`<div class="empty">${T('nosubs')}</div>`;
     else{
       if(!pick||!list.find(s=>s.key===pick))pick=list[0].key;
-      h+=`<div class="card">${list.map(s=>{const rs=D.lines.filter(x=>x.sub===s.key),o=rs.filter(x=>!x.ord).length;return `<button class="srow${s.key===pick?' on':''}" data-pick="${esc(s.key)}"><span><b>${esc(s.who)}</b> · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}${s.days.length?' · '+T('for_')+' '+esc(s.days.map(dayTitle).join(', ')):''}</small></span><span class="mut">${rs.length?(o?T('n_to_order',{n:o}):T('done')):''}</span></button>`}).join('')}</div>`;
-      const s=subOf(pick),rs=D.lines.filter(x=>x.sub===pick).map(x=>({...x,parts:[x]}));
-      h+=`<h2><span class="t">${esc(s.who)} · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}</small></span></h2>`;
+      h+=`<div class="card">${list.map(s=>{const rs=D.lines.filter(x=>x.sub===s.key),o=rs.filter(x=>!x.ord).length;return `<button class="srow${s.key===pick?' on':''}" data-pick="${esc(s.key)}"><span><b>${esc(s.who)}</b> · ${esc(catName(s.cat))}<small>${esc(wd(s.when))}${s.days.length?' · '+T('for_')+' '+esc(s.days.map(dayTitle).join(', ')):''}</small></span><span class="mut">${[s.raw&&s.raw.length?T3('f_n',{n:s.raw.length}):'',rs.length?(o?T('n_to_order',{n:o}):T('done')):''].filter(Boolean).join(' · ')}</span></button>`}).join('')}</div>`;
+      const s=subOf(pick),rs=D.lines.filter(x=>x.sub===pick).map(x=>({...x,parts:[x],qp:Number(x.q)||0,hasP:!x.auto&&!x.fr&&x.q!==''&&x.q!=null}));
+      h+=`<h2><span class="t">${s.raw?esc(T3('filled',{w:String(s.who).replace(/\s*\(app\)$/,'')})):esc(s.who)} · ${esc(catName(s.cat))}<small>${esc(wd(s.rawWhen||s.when))}</small></span></h2>`;
       if(s.notes&&s.notes.length)h+=`<div class="card"><div class="ln"><span></span><div><div class="sub">${T('gen')}</div>${s.notes.map(esc).join('<br>')}</div></div></div>`;
-      if(rs.length)h+=cardHTML(T('lines'),rs,{});
+      if(s.raw)h+=sentHTML(s);
+      if(rs.length){if(s.raw)h+=`<h2><span class="t" style="font-size:15px">${T3('f_tick')}</span></h2>`;h+=cardHTML(T('lines'),rs,{});}
     }
   }
   m.innerHTML=h;
@@ -297,6 +328,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.to){moveTo(t.dataset.to);return}
   if(t.dataset.move){openMove(t.dataset.move,t.dataset.from);return}
   if(t.dataset.pick){pick=t.dataset.pick;render();return}
+  if(t.dataset.why){showWhy=!showWhy;render();return}
   if(t.dataset.copy){copy(t.dataset.copy,T('copied',{x:t.dataset.copy}));return}
   if(t.dataset.copycard!==undefined){copy(t.dataset.copycard,T('copied_card',{n:t.dataset.copycard.split('\n').filter(Boolean).length}));return}
   if(t.dataset.ids){const keys=t.dataset.ids.split('\n'),on=t.dataset.on==='1';save(keys.map(k=>({k,ord:on})),on?(t.classList.contains('all')?T('t_card'):T('t_line')):T('t_back'))}
