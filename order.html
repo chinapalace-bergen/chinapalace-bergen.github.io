@@ -193,7 +193,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
 const wdLabel=s=>{const d=pd(s);const w=DN[d.getDay()];return (I18N[LANG].days[w]||w)+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
 const wd=s=>String(s).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/,m=>I18N[LANG].days[m]||m);
-let D=null,view='todo',pick='',busy=false;
+let D=null,view=/[?&]v=sub/.test(location.search)?'sub':'todo',pick='',busy=false;const OLD=/[?&]old/.test(location.search);if(view==='todo'&&!OLD)location.replace('order2.html');
 const isW=d=>d[0]==='W';
 const dayTitle=d=>isW(d)?T('weekly'):d===D.today?T('today'):d===addD(D.today,1)?T('tomorrow'):(d<D.today?T('overdue')+' · ':'')+wdLabel(d);
 const daySub=d=>isW(d)?T('weekly_sub',{d:wdLabel(addD(d.slice(1),6))}):(d===D.today||d===addD(D.today,1)?wdLabel(d):'');
@@ -313,7 +313,7 @@ function moveTo(day){const s=$('sheet');const keys=s.dataset.ids.split('\n');clo
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg,true)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg,true)}catch(x){}ta.remove()}}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.v){view=t.dataset.v;render();window.scrollTo(0,0);return}
+  if(t.dataset.v){if(t.dataset.v==='todo'&&!OLD){location.href='order2.html';return}view=t.dataset.v;render();window.scrollTo(0,0);return}
   if(t.id==='helpbtn'){view=view==='help'?'todo':'help';render();window.scrollTo(0,0);return}
   if(t.id==='reload'){load(true);return}
   if(t.dataset.undo){undo();return}
