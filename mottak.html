@@ -61,7 +61,7 @@ window.__start = function (D) {
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f = x => x == null || x === '' ? '' : String(Math.round(x * 100) / 100).replace('.', ',');
-const Z = {Frys:'Frozen', Kjøl:'Chilled', Frukt:'Fruit & veg', Tørr:'Dry', Drikke:'Drinks', '':'Items', Restordre:'⏳ Backorder – NOT in this delivery (just confirm)'};
+const Z = {Frys:'Frozen', Kjøl:'Chilled', Frukt:'Fruit & veg', Tørr:'Dry', Drikke:'Drinks', VinSprit:'Wine & spirits', '':'Items', Restordre:'⏳ Backorder – NOT in this delivery (just confirm)'};
 const ZO = ['Frys','Kjøl','Frukt','Tørr','Drikke','','Restordre'];
 const U = {kg:'kg',KG:'kg',Krt:'box',KRT:'box',Boks:'tub',Stk:'pcs',STK:'pcs',Brett:'tray',FL:'bottles',Fl:'bottles',KSI:'case',L:'L',LTR:'L',PK:'pack',BUNT:'bunch',BT:'bunch',SEKK:'sack',KURV:'basket'};
 const reasons = ['Missing','Too many','Damaged','Wrong item','Wrong temperature'];
@@ -75,7 +75,8 @@ function render() {
   const items = lines.filter(l => l.varenr);
   const manual = lines.filter(l => !l.varenr);
   lines.forEach(l => { l.s = ''; l.q = ''; l.r = ''; l.n = ''; l.p = ''; });
-  const zones = ZO.filter(z => items.some(l => (l.zone || '') === z));
+  const zones = ZO.filter(z => items.some(l => (l.zone || '') === z))
+    .concat([...new Set(items.map(l => l.zone || ''))].filter(z => !ZO.includes(z)));   // any other zone (e.g. VinSprit) is shown too (14.12.2026)
   let h = `<h1>${esc(D.supplier)} · ${esc(D.date)}</h1>
     <div class="meta">${esc(D.store === 'BY' ? 'Bao Ying' : 'China Palace')} · ${D.notes.length} delivery note${D.notes.length > 1 ? 's' : ''} · ${items.length} items</div>
     <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>
@@ -111,7 +112,7 @@ function render() {
   try { const last = localStorage.getItem('vm_who'); if (last && D.staff.includes(last)) who.value = last; } catch (e) {}
 
   const upd = () => {
-    items.forEach(l => { const e = document.getElementById('it' + lines.indexOf(l));
+    items.forEach(l => { const e = document.getElementById('it' + lines.indexOf(l)); if (!e) return;
       e.classList.toggle('ok', l.s === 'ok'); e.classList.toggle('bad', l.s === 'bad');
       e.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === l.r)); });
     const n = items.filter(l => l.s).length;
