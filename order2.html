@@ -29,7 +29,7 @@ h2.today{color:var(--red)}
 .tot{margin-top:6px;font-size:14px;background:var(--bluebg);color:var(--blue);border-radius:8px;padding:6px 10px}
 .tot b{font-variant-numeric:tabular-nums}.tot .est{color:#8a5a00}
 .bar{height:6px;background:#dde4ef;border-radius:3px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
-.hint{margin-top:6px;font-size:13px;color:#7a5a00;background:#fff7e0;border-radius:8px;padding:6px 10px}
+.hint{margin-top:6px;font-size:13px;color:#7a5a00;background:#fff7e0;border-radius:8px;padding:6px 10px}.hint.warn{color:var(--red);background:#fde8e8;font-weight:600}
 .btn{height:34px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;cursor:pointer;font-size:14px}
 .ln{display:grid;grid-template-columns:44px 1fr auto auto;gap:2px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
 .ch+.ln{border-top:0}
@@ -143,6 +143,17 @@ function head(){
   const ppl=D?D.people:[];let h='<span class="mut">'+esc(T('who'))+'</span><button class="chip'+(SEL.length?'':' on')+'" data-w="">'+esc(T('all'))+'</button>';
   ppl.forEach(p=>h+='<button class="chip'+(SEL.indexOf(p)>=0?' on':'')+'" data-w="'+esc(p)+'">'+esc(p)+'</button>');$('who').innerHTML=h;
 }
+// Order fee / minimum per supplier (Nores avtaler ASKO + Norengros 2026, Ran 15.12: Måkestad min 1 500). [below, fee kr (0 = unknown)]
+const FEE={'Norengros':[3000,250],'Asko':[5301,750],'TL Måkestad':[1500,0]};
+const FT={zh:{fee:'⚠ 这一单 {t} kr，不到 {b} kr 要多付{f}。三个办法：① 再加 {d} kr 下次反正要订、放得住的东西；② 下面能在别家订的，点「在别家订」换掉：{alt}；③ 不急的等下一次一起订。',feeok:'✓ 超过 {b} kr，没有额外运费',fu:'运费',none:'（这一单没有能换的）'},
+en:{fee:'⚠ This order is {t} kr – under {b} kr you pay {f}. Options: ① add {d} kr of long-keeping items you will need anyway; ② move lines that another supplier has (“Order elsewhere”): {alt}; ③ postpone what is not urgent to the next order.',feeok:'✓ over {b} kr, no extra fee',fu:'a freight fee',none:'(none in this order)'},
+no:{fee:'⚠ Ordren er {t} kr – under {b} kr betaler dere {f}. Valg: ① legg til {d} kr holdbare varer dere trenger uansett; ② flytt varer som finnes hos en annen leverandør («Bestill annet sted»): {alt}; ③ utsett det som ikke haster til neste ordre.',feeok:'✓ over {b} kr, ingen ekstra gebyr',fu:'fraktgebyr',none:'(ingen i denne ordren)'}};
+function feeTxt(k,tot,all){const f=FEE[k];if(!f||!(tot>0))return '';const t=FT[LANG]||FT.en;
+  if(tot>=f[0])return '<div class="hint">'+esc(t.feeok.replace('{b}',fmt(f[0])))+'</div>';
+  const alt=all.filter(l=>!l.done&&othList(l).length).map(l=>l.nm);
+  return '<div class="hint warn">'+esc(t.fee.replace('{t}',fmt(tot)).replace('{b}',fmt(f[0])).replace('{f}',f[1]?' '+fmt(f[1])+' kr':t.fu).replace('{d}',fmt(f[0]-tot)).replace('{alt}',alt.length?alt.join(', '):t.none))+'</div>'}
+// Veg rhythm (Ran 15.12): Måkestad big = Wed order → Thu (weekend prep), small = Sun → Mon; Encon F&G big = Sat/Sun → Tue, small = Wed → Fri.
+const vegBig=(k,wd)=>k=='TL Måkestad'?wd==3:wd!=3;
 function stepTxt(s,tot){
   if(!s||!s.steps||!s.steps.length)return '';
   const st=s.steps.slice().sort((a,b)=>a.at-b.at);
@@ -201,8 +212,8 @@ function render(){
       h+='<div class="card"><div class="ch"><div class="t"><span class="sn">'+esc(supName(k))+'</span>'+cntTxt(all)+'<span class="tl">'+(dl.length?esc(T('arrive',{d:dl.map(short).join(' / ')})):'')+'</span>'+
         '<span class="r"><button class="btn cp" data-d="'+d+'" data-s="'+esc(k)+'">'+esc(T('copy'))+'</button></span></div>'+
         (s&&s.tl?'<div class="tl">'+esc(s.tl)+'</div>':'')+
-        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+
-        (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(wd==3?T('small'):T('big'))+'</div>':'')+
+        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+feeTxt(k,tot,all)+
+        (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(vegBig(k,wd)?T('big'):T('small'))+'</div>':'')+
         '</div>'+ls.map(lineHTML).join('')+'</div>';
     });
   });
