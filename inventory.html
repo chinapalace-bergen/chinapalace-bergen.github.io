@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 (function(){
 // 12.12: ?store=by = Bao Ying preview for Ran/Charlotte only (BY items hidden from staff until BY starts); own draft/name keys, never sends
 const BYV=/[?&]store=by\b/i.test(location.search);
-const APP='web 2026-12-15a',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
+const APP='web 2026-12-15b',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA='cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
@@ -512,27 +512,39 @@ function edApply(r){if(!r||!r.item)return;const it=items.find(i=>i.id===r.item.i
 $('edc').addEventListener('click',()=>{$('edlg').close();edIt=null});
 $('eds2').addEventListener('click',()=>{const it=edIt;if(!it)return;const who=[...$('edb').querySelectorAll('.ppl input:checked')].map(i=>i.value);
   if(!who.length){$('edm').textContent='Pick at least one person.';return}
-  const b=$('eds2');b.disabled=true;$('edm').textContent='Saving…';
-  google.script.run.withSuccessHandler(r=>{b.disabled=false;$('edm').textContent=r.changed.length?'Saved ✓ ('+r.changed.map(f=>fieldName[f]).join(', ')+')':'Nothing changed.';edApply(r)})
-   .withFailureHandler(e=>{b.disabled=false;$('edm').textContent='Not saved: '+(e&&e.message||e)}).invItemEdit({...auth(),id:it.id,who,area:$('edA').value,cat:$('edC').value})});
+  // 15.12: show the change at once, save in the background; if Google says no, put the old values back
+  const old={who:it.who.slice(),area0:it.area0,cat:it.cat},nw={who,area0:$('edA').value,cat:$('edC').value};
+  const same=old.who.length===who.length&&old.who.every(w=>who.some(x=>norm(x)===norm(w)))&&old.area0===nw.area0&&(old.cat||'')===nw.cat;
+  if(same){$('edm').textContent='Nothing changed.';return}
+  it.who=nw.who;it.area0=nw.area0;it.cat=nw.cat;sortItems();render();$('edm').textContent='Saved ✓';
+  edSend({...auth(),id:it.id,who,area:nw.area0,cat:nw.cat},r=>{if(edIt===it&&r&&r.hist)$('edH').innerHTML=histHtml(r.hist);if(r&&r.item){it.who=r.item.who;it.area0=r.item.area;it.cat=r.item.cat;sortItems();render()}},
+   e=>{Object.assign(it,old);sortItems();render();const m='Not saved ('+it.name+'): '+(e&&e.message||e)+' – changed back.';
+     if(edIt===it){$('edm').textContent=m;const A=$('edA'),C=$('edC');if(A)A.value=it.area0;if(C)C.value=it.cat||'';$('edb').querySelectorAll('.ppl input').forEach(i=>i.checked=it.who.some(w=>norm(w)===norm(i.value)))}
+     else{const st=$('status');st.hidden=false;st.className='msg';st.textContent=m}})});
 $('edb').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(!b)return;b.disabled=true;$('edm').textContent='Undoing…';
   google.script.run.withSuccessHandler(r=>{$('edm').textContent='Undone ✓';edApply(r);const it=edIt;if(it){const A=$('edA'),C=$('edC');if(A)A.value=it.area0;if(C)C.value=it.cat||'';$('edb').querySelectorAll('.ppl input').forEach(i=>i.checked=it.who.some(w=>norm(w)===norm(i.value)))}})
    .withFailureHandler(er=>{b.disabled=false;$('edm').textContent='Not undone: '+(er&&er.message||er)}).invItemUndo({...auth(),row:+b.dataset.undo})});
 // ---- 12.12 Stop / use again (Ran + Charlotte only; server checks again). Items sheet col I Active = no, row kept, logged, Undo.
-function dropItem(it){items=items.filter(i=>i!==it);if(state[it.name]){delete state[it.name];save()}$('edlg').close();edIt=null;render();const st=$('status');st.hidden=false;st.className='msg ok';st.textContent='Stopped: '+it.name+'. Find it under ⏸ Stopped items.'}
+// 15.12: Google busy (another job holds the lock, e.g. a count being passed on) → wait and try again, max 3 more times, before giving up
+function edSend(args,ok,fail,n){n=n||0;google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{const m=String(e&&e.message||e);
+  if(n<3&&/lock|锁|ล็อก|timed out|too many|try again|Service/i.test(m))setTimeout(()=>edSend(args,ok,fail,n+1),[4000,8000,15000][n]);else fail(e)}).invItemEdit(args)}
+function dropItem(it){const kept=state[it.name];items=items.filter(i=>i!==it);if(kept){delete state[it.name];save()}if(edIt===it){$('edlg').close();edIt=null}render();const st=$('status');st.hidden=false;st.className='msg ok';st.textContent='Stopped: '+it.name+'. Find it under ⏸ Stopped items.';return kept}
+function undrop(it,kept,why){if(!items.includes(it))items.push(it);if(kept&&!state[it.name]){state[it.name]=kept;save()}sortItems();render();const st=$('status');st.hidden=false;st.className='msg';st.textContent='NOT stopped: '+it.name+' – '+String(why).replace(/\.?\s*$/,'.')+' It is back on the list. Try again.'}
 $('edb').addEventListener('click',e=>{if(!e.target.closest('#edOff'))return;const it=edIt;if(!it)return;
   if(!confirm('Stop "'+it.name+'" for everyone?\n\nIt leaves the count list, the order page and the order forms. Nothing is deleted.'))return;
-  const b=$('edOff');b.disabled=true;$('edm').textContent='Stopping…';
-  google.script.run.withSuccessHandler(r=>{b.disabled=false;if(r&&r.item&&r.item.active===false)dropItem(it);else $('edm').textContent='Nothing changed.'})
-   .withFailureHandler(er=>{b.disabled=false;$('edm').textContent='Not stopped: '+(er&&er.message||er)}).invItemEdit({...auth(),id:it.id,active:false})});
+  const kept=dropItem(it);   // 15.12: gone at once; Google saves in the background
+  edSend({...auth(),id:it.id,active:false},r=>{if(!(r&&r.item&&r.item.active===false))undrop(it,kept,'Google did not change it.')},
+   er=>undrop(it,kept,String(er&&er.message||er)))});
 function loadStopped(){$('sdb').innerHTML='<span class="mut">Loading…</span>';
   google.script.run.withSuccessHandler(L=>{$('sdb').innerHTML=L&&L.length?L.map(x=>`<div class="edf" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${esc(x.name)}</b><div class="mut" style="font-size:13px">${esc([x.list,label(x.area),x.who,x.art?'#'+x.art:'',x.when?'stopped '+x.when:''].filter(Boolean).join(' · '))}</div></div><button class="btn sec" type="button" data-on="${esc(x.id)}">▶ Use again</button></div>`).join(''):'<span class="mut">No stopped items.</span>'})
    .withFailureHandler(e=>{$('sdb').innerHTML='<span class="mut">Could not load: '+esc(e&&e.message||e)+'</span>'}).invInactiveList(auth())}
 $('stopped').addEventListener('click',()=>{$('sdm').textContent='';$('sdlg').showModal();loadStopped()});
 $('sdc').addEventListener('click',()=>$('sdlg').close());
-$('sdb').addEventListener('click',e=>{const b=e.target.closest('[data-on]');if(!b)return;b.disabled=true;$('sdm').textContent='Saving…';
-  google.script.run.withSuccessHandler(()=>{$('sdm').textContent='Back in use ✓ – list is reloading';b.closest('.edf').remove();load()})
-   .withFailureHandler(er=>{b.disabled=false;$('sdm').textContent='Not saved: '+(er&&er.message||er)}).invItemEdit({...auth(),id:b.dataset.on,active:true})});
+$('sdb').addEventListener('click',e=>{const b=e.target.closest('[data-on]');if(!b)return;const row=b.closest('.edf'),nm=row.querySelector('b').textContent,box=$('sdb');
+  row.style.display='none';$('sdm').textContent='Back in use ✓ '+nm;   // 15.12: at once; Google saves in the background, then the list refreshes
+  if(![...box.querySelectorAll('.edf')].some(x=>x.style.display!=='none')&&!box.querySelector('.none'))box.insertAdjacentHTML('beforeend','<span class="mut none">No stopped items.</span>');
+  edSend({...auth(),id:b.dataset.on,active:true},()=>{row.remove();load()},
+   er=>{const n=box.querySelector('.none');if(n)n.remove();row.style.display='flex';$('sdm').textContent='NOT saved ('+nm+'): '+(er&&er.message||er)+' – try again.'})});
 // ---- 🔑 My PIN: change own PIN; Ran/Charlotte can also reset a staff PIN to 8888
 $('mypin').addEventListener('click',()=>{const self=pinOk[norm(me)]===1;$('pdm').textContent='';
   $('pdt').textContent=self?'My PIN – '+me:'PINs';
