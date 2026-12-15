@@ -37,6 +37,7 @@ h2.today{color:var(--red)}
 .nm{font-weight:600}.zh{font-size:13px;color:#3d3935}
 .sub{font-size:12px;color:var(--mut);grid-column:2/3}
 .epd{border:0;background:#dce8fb;color:#1f4f99;font-weight:600;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;margin-right:4px}
+.oth-pick.nono{color:#8a8a8a}
 .epd.oth{background:#eeeeee;color:#8a8a8a;font-weight:400}
 .prods{grid-column:2/-1;margin-top:6px;border:1px dashed #c9c3ba;border-radius:8px;padding:5px 8px;font-size:13px;background:#fffdf8}.prods .ph{font-size:12px;color:var(--mut);margin-bottom:2px}.pr{padding:2px 0;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pp{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:5px;border:1px solid var(--line)}.pr b{font-weight:600}.pr.me{color:var(--ink)}.pr.me b{color:#fff;background:var(--blue);border-radius:5px;padding:0 5px}
 .tabs{display:flex;gap:2px;max-width:820px;margin:6px auto 0}.tabs a{flex:1;text-align:center;padding:8px 4px;border-bottom:3px solid transparent;font-weight:600;color:var(--mut);text-decoration:none}.tabs a.on{color:var(--ink);border-color:var(--red)}
@@ -132,6 +133,11 @@ const supName=s=>s=='Encon F&G'?'Encon F&G (Grønthallen)':s=='TL Måkestad'?'M�
 const othParse=l=>String(l.oth||'').split(/\s*[;,]\s*/).filter(Boolean).map(o=>{const m=o.match(/^(.*?)\s*(\d[\d ]*)\s*(?:\((.*)\))?\s*$/);return m?{s:supKey(m[1].trim()),no:m[2].replace(/ /g,''),nm:(m[3]||'').trim(),raw:o}:{s:supKey(o),no:'',nm:'',raw:o}});
 const selfNm=l=>{const e=othParse(l).find(x=>x.nm&&x.no&&x.no==String(l.art||''));return e?e.nm:''};
 const othList=l=>othParse(l).filter(x=>x.s&&!(x.s==supKey(l.sup)&&(!x.no||x.no==String(l.art||''))));
+// 15.12c: 在别家订 for EVERY item. Same EPD works at Encon / Asko / Servicegrossisten → those are offered automatically;
+// every other supplier in the Suppliers tab is offered too (no number saved = name only). Picking one = ordered there this time.
+const EPDS=['Encon','Asko','Servicegrossisten'];
+const othKnown=l=>{const a=othList(l),me=supKey(l.sup),own=String(l.art||'').trim();const e=[me].concat(a.map(x=>x.s)).map((s,i)=>i?(EPDS.indexOf(s)>=0&&!a[i-1].nm?a[i-1].no:''):(EPDS.indexOf(s)>=0?own:'')).find(n=>/^\d{5,8}$/.test(n));if(e)EPDS.forEach(s=>{if(s!=me&&!a.some(x=>x.s==s))a.push({s:s,no:e,nm:'',raw:s+' '+e})});return a};
+const othRest=l=>{const k=othKnown(l).map(x=>x.s).concat([supKey(l.sup)]);return [...new Set((D&&D.sups||[]).map(s=>supKey(s.name)))].filter(s=>s&&s!='—'&&k.indexOf(s)<0)};
 const movedTo=l=>{const b=l.done&&!l.done.skip&&String(l.done.by||'');const i=b?b.indexOf('@'):-1;return i>=0?supKey(b.slice(i+1)):''};
 const effSup=l=>movedTo(l)||supKey(l.sup);
 const qty=l=>l.done?(l.done.skip?0:(+l.done.qty||+l.done.q||0)):(l.sys>0?l.sys:(l.ask&&l.ask.q>0?l.ask.q:0));
@@ -150,7 +156,7 @@ en:{fee:'⚠ This order is {t} kr – under {b} kr you pay {f}. Options: ① add
 no:{fee:'⚠ Ordren er {t} kr – under {b} kr betaler dere {f}. Valg: ① legg til {d} kr holdbare varer dere trenger uansett; ② flytt varer som finnes hos en annen leverandør («Bestill annet sted»): {alt}; ③ utsett det som ikke haster til neste ordre.',feeok:'✓ over {b} kr, ingen ekstra gebyr',fu:'fraktgebyr',none:'(ingen i denne ordren)'}};
 function feeTxt(k,tot,all){const f=FEE[k];if(!f||!(tot>0))return '';const t=FT[LANG]||FT.en;
   if(tot>=f[0])return '<div class="hint">'+esc(t.feeok.replace('{b}',fmt(f[0])))+'</div>';
-  const alt=all.filter(l=>!l.done&&othList(l).length).map(l=>l.nm);
+  const alt=all.filter(l=>!l.done&&othKnown(l).length).map(l=>l.nm);
   return '<div class="hint warn">'+esc(t.fee.replace('{t}',fmt(tot)).replace('{b}',fmt(f[0])).replace('{f}',f[1]?' '+fmt(f[1])+' kr':t.fu).replace('{d}',fmt(f[0]-tot)).replace('{alt}',alt.length?alt.join(', '):t.none))+'</div>'}
 // Veg rhythm (Ran 15.12): Måkestad big = Wed order → Thu (weekend prep), small = Sun → Mon; Encon F&G big = Sat/Sun → Tue, small = Wed → Fri.
 const vegBig=(k,wd)=>k=='TL Måkestad'?wd==3:wd!=3;
@@ -186,7 +192,7 @@ function lineHTML(l){
    '<div class="bt"><button class="tick">'+esc(l.done?(l.done.skip?T('skip_on'):T('done')):T('tick'))+'</button>'+(l.done?'':'<button class="skp">'+esc(T('skip'))+'</button>')+'</div>'+
    '<div class="sub">'+nums+'<br>'+sub.join(' · ')+'</div>'+
    prodBox(l)+(movedTo(l)?'<div class="alt moved">'+esc(T('moved',{s:supName(movedTo(l)),o:supName(supKey(l.sup))}))+'</div>':'')+
-   (!l.done&&othList(l).length?'<div class="alt"><button class="oth-open">'+esc(T('other'))+' ▾</button><span class="othc" style="display:none"> '+esc(T('otherq'))+' '+othList(l).map(o=>'<button class="oth-pick" data-s="'+esc(o.s)+'">'+esc(supName(o.s))+(o.no?' '+esc(o.no):'')+(o.nm?' · '+esc(o.nm):'')+'</button>').join('')+'</span></div>':'')+
+   (!l.done&&(othKnown(l).length||othRest(l).length)?'<div class="alt"><button class="oth-open">'+esc(T('other'))+' ▾</button><span class="othc" style="display:none"> '+esc(T('otherq'))+' '+othKnown(l).map(o=>'<button class="oth-pick" data-s="'+esc(o.s)+'">'+esc(supName(o.s))+(o.no?' '+esc(o.no):'')+(o.nm?' · '+esc(o.nm):'')+'</button>').join('')+othRest(l).map(s=>'<button class="oth-pick nono" data-s="'+esc(s)+'">'+esc(supName(s))+'</button>').join('')+'</span></div>':'')+
    '<div class="why">'+esc(why||'')+'</div></div>';
 }
 function render(){
