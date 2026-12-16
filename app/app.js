@@ -16,6 +16,7 @@
     order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>',
     recv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></svg>',
     arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>'
   };
   var q = BY ? '?store=by' : '';   // absolute paths: the same menu works on /app/ pages and on the pages in the site root
@@ -23,7 +24,8 @@
     {id:'today', label:'Today', href:'/app/index.html'+q, icon:I.today},
     {id:'count', label:'Count', href:'/inventory.html'+q, icon:I.count},
     {id:'order', label:'Order', href:'/order2.html'+q, icon:I.order},
-    {id:'recv',  label:'Receive', href:'/app/deliveries.html'+q, icon:I.recv}
+    {id:'recv',  label:'Receive', href:'/app/deliveries.html'+q, icon:I.recv},
+    {id:'cal',   label:'Calendar', href:'/app/calendar.html'+q, icon:I.cal}   /* 16.12.2026 delivery calendar */
   ];
   var CP = window.CP = {
     esc:esc, norm:norm, BY:BY,
