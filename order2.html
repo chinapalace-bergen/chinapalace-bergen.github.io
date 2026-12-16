@@ -203,7 +203,7 @@ function litPU(l){const u=String(l.u||''),n=String(l.nm||''),toL=(x,un)=>parseFl
 const kr=n=>fmt(Math.round(n))+' kr',lt=n=>(Math.round(n*10)/10).toLocaleString('nb-NO')+' l';
 function feeTxt(k,tot,all,np){const r=ruleOf(k);if(!r||!(tot>0||all.some(l=>qty(l)>0)))return '';
   const tag=r.st=='c'?'':' <span class="est" title="'+esc(r.rs)+'">'+(r.st=='u'?'unknown':'est.')+'</span>';
-  if(!r.min&&!r.lit){return r.st=='u'?'<div class="hint mo" title="'+esc(r.rs)+'">ℹ Minimum order / freight for '+esc(supName(k))+': not known yet'+tag+'</div>':''}
+  if(!r.min&&!r.lit){return r.st=='u'?'<div class="hint mo" title="'+esc(r.rs)+'">ℹ Minimum order / freight for '+esc(supName(k))+': not known yet</div>':''}
   let L=0,unk=0,est=0;if(r.lit)all.forEach(l=>{const q=qty(l);if(!(q>0))return;const x=litPU(l);if(x.l==null)unk++;else{L+=q*x.l;if(x.e)est++}});
   const okK=tot>=r.min,okL=!r.lit||L>=r.lit,need=(r.min?'at least '+kr(r.min):'')+(r.lit?(r.min?' AND ':'')+'at least '+lt(r.lit):''),
     have=kr(tot)+(r.lit?' · '+lt(L):''),
