@@ -68,36 +68,7 @@ h2 .cnt{margin-left:8px;vertical-align:middle}
 h2 .mv{display:block;font-size:13px;font-weight:600;color:var(--ok);margin-top:2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:9}
 @media (min-width:900px){.hrow,.who,.srch,.tabs,main{max-width:1100px}}   /* 16.12.2026: computer = wider list beside the menu */
-/* 17.12.2026 ONE LOOK (Ran: Order must look like the rest of the app). Same colours, type, chips, buttons as /app/app.css. */
-:root{--mut:#6b665f;--line:#e5e1db;--blue:#1f4f99;--bluebg:#e9eff9}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;color-scheme:light}
-header{background:var(--bg);padding:14px 14px 0}
-h1{font-size:21px;font-weight:700;line-height:1.2}
-.hbtn,.lang{height:38px;border-radius:10px;font-weight:700;padding:0 14px;font-size:14px}
-.chip{height:36px;border-radius:10px;font-weight:600}
-.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.srch input{height:40px;border-radius:10px;font-size:16px;padding:0 12px}
-.seg{border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.seg button{height:40px;background:transparent;font-weight:600}
-.seg button+button{border-left:0}
-.seg button.on{background:var(--ink);color:#fff}
-.tabs{margin-top:8px}.tabs a{padding:10px 4px}
-.btn{height:38px;border-radius:10px;font-weight:700;padding:0 14px}
-.tick{border-radius:10px;font-weight:700}
-.rule,.banner,.hol,.hint,.tot{border-radius:12px}
-.banner{background:#fbeaea;padding:12px 14px}.banner.ok{background:#e7f3ea}
-.cnt{border-radius:7px;font-weight:700;font-size:12px;padding:3px 8px}.cnt.open{background:#fbeaea}
-h2{font-size:19px;font-weight:700;margin:26px 2px 6px}
-h2.today{color:var(--red)}
-.ch .sn{font-size:17px}
-.epd{background:var(--bluebg);color:var(--blue);border-radius:6px}
-.ln.done{background:#faf9f7}
-@media (max-width:899px){.srch{flex-wrap:wrap}.srch input{flex:1 1 100%}.seg{flex:1 1 100%}.seg button{flex:1}}
-@media (min-width:900px){
-  header{padding:24px 32px 0}h1{font-size:24px}
-  .hrow,.who,.srch,.tabs,main{max-width:1100px;margin-left:0;margin-right:auto}
-  main{padding:4px 32px}
-}
+.mo-r{font-size:12px;color:#777;margin:2px 0 0}
 </style>
 <meta name="theme-color" content="#c3242b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -213,15 +184,37 @@ function head(){
   const ppl=D?D.people:[];let h='<span class="mut">'+esc(T('who'))+'</span><button class="chip'+(SEL.length?'':' on')+'" data-w="">'+esc(T('all'))+'</button>';
   ppl.forEach(p=>h+='<button class="chip'+(SEL.indexOf(p)>=0?' on':'')+'" data-w="'+esc(p)+'">'+esc(p)+'</button>');$('who').innerHTML=h;
 }
-// Order fee / minimum per supplier (Nores avtaler ASKO + Norengros 2026, Ran 15.12: Måkestad min 1 500). [below, fee kr (0 = unknown)]
+// 17.12.2026 Minimum order / freight per supplier. ONE source: test sheet Suppliers J (kr), P (litres), Q (fee kr), R (status + source), S (text),
+// delivered by calGetData (sups[].mo). FEE = fallback only while the calendar data is not loaded. Both kr AND litres must be reached where P is set (Vectura, Vinhuset).
 const FEE={'Norengros':[3000,250],'Asko':[5301,750],'TL Måkestad':[1500,0]};
-const FT={zh:{fee:'⚠ 这一单 {t} kr，不到 {b} kr 要多付{f}。三个办法：① 再加 {d} kr 下次反正要订、放得住的东西；② 下面能在别家订的，点「在别家订」换掉：{alt}；③ 不急的等下一次一起订。',feeok:'✓ 超过 {b} kr，没有额外运费',fu:'运费',none:'（这一单没有能换的）'},
-en:{fee:'⚠ This order is {t} kr – under {b} kr you pay {f}. Options: ① add {d} kr of long-keeping items you will need anyway; ② move lines that another supplier has (“Order elsewhere”): {alt}; ③ postpone what is not urgent to the next order.',feeok:'✓ over {b} kr, no extra fee',fu:'a freight fee',none:'(none in this order)'},
-no:{fee:'⚠ Ordren er {t} kr – under {b} kr betaler dere {f}. Valg: ① legg til {d} kr holdbare varer dere trenger uansett; ② flytt varer som finnes hos en annen leverandør («Bestill annet sted»): {alt}; ③ utsett det som ikke haster til neste ordre.',feeok:'✓ over {b} kr, ingen ekstra gebyr',fu:'fraktgebyr',none:'(ingen i denne ordren)'}};
-function feeTxt(k,tot,all){const f=FEE[k];if(!f||!(tot>0))return '';const t=FT[LANG]||FT.en;
-  if(tot>=f[0])return '<div class="hint">'+esc(t.feeok.replace('{b}',fmt(f[0])))+'</div>';
+function ruleOf(k){const s=CAL&&(CAL.sups||[]).find(x=>supKey(x.name)==k&&x.mo);
+  if(s){const m=s.mo,st=/^confirmed/i.test(m.rs)?'c':/^unknown/i.test(m.rs)?'u':'e';return {min:+m.min||0,lit:+m.lit||0,fee:m.fee==null?null:+m.fee,st:st,t:m.t||'',rs:m.rs||''}}
+  const f=FEE[k];return f?{min:f[0],lit:0,fee:f[1]||null,st:'c',t:'',rs:''}:null}
+// litres per order unit, from the unit ("kasse (12×75 cl)", "fat (30 L)") or the name ("Tsingtao 24*33cl", "Aperol 70 cl"). null = unknown, e = guessed (btl without size = 0.75 l)
+function litPU(l){const u=String(l.u||''),n=String(l.nm||''),toL=(x,un)=>parseFloat(String(x).replace(',','.'))/(/^c/i.test(un)?100:1);
+  const multi=/(\d+)\s*[×x*]\s*(\d+(?:[.,]\d+)?)\s*(cl|l)\b/i,one=/(\d+(?:[.,]\d+)?)\s*(cl|l|ltr|liter)\b/i,cs=/^(kasse|krt|case|box|brett|kartong)/i.test(u);
+  let m=u.match(multi);if(m)return {l:+m[1]*toL(m[2],m[3])};
+  m=u.match(/\(\s*(\d+(?:[.,]\d+)?)\s*(cl|l)\s*\)/i);if(m)return {l:toL(m[1],m[2])};
+  m=n.match(multi);if(m)return {l:cs?+m[1]*toL(m[2],m[3]):toL(m[2],m[3])};
+  m=n.match(one);if(m){if(!cs)return {l:toL(m[1],m[2])};const k=u.match(/\((\d+)\s*(?:fl|btl|stk)?\s*\)/i);return k?{l:+k[1]*toL(m[1],m[2])}:{l:null}}
+  if(/^(btl|fl|flaske|bottle)/i.test(u))return {l:0.75,e:1};
+  if(/^(pk|pose|stk|pcs|kg|g|glass)\b/i.test(u))return {l:0};
+  return {l:null}}
+const kr=n=>fmt(Math.round(n))+' kr',lt=n=>(Math.round(n*10)/10).toLocaleString('nb-NO')+' l';
+function feeTxt(k,tot,all,np){const r=ruleOf(k);if(!r||!(tot>0||all.some(l=>qty(l)>0)))return '';
+  const tag=r.st=='c'?'':' <span class="est" title="'+esc(r.rs)+'">'+(r.st=='u'?'unknown':'est.')+'</span>';
+  if(!r.min&&!r.lit){return r.st=='u'?'<div class="hint mo" title="'+esc(r.rs)+'">ℹ Minimum order / freight for '+esc(supName(k))+': not known yet'+tag+'</div>':''}
+  let L=0,unk=0,est=0;if(r.lit)all.forEach(l=>{const q=qty(l);if(!(q>0))return;const x=litPU(l);if(x.l==null)unk++;else{L+=q*x.l;if(x.e)est++}});
+  const okK=tot>=r.min,okL=!r.lit||L>=r.lit,need=(r.min?'at least '+kr(r.min):'')+(r.lit?(r.min?' AND ':'')+'at least '+lt(r.lit):''),
+    have=kr(tot)+(r.lit?' · '+lt(L):''),
+    notes=(np?' · '+np+' line'+(np>1?'s':'')+' without price (real total is higher)':'')+(unk?' · litres unknown for '+unk+' line'+(unk>1?'s':''):'')+(est?' · '+est+' bottle'+(est>1?'s':'')+' counted as 0.75 l':''),
+    rt=r.t?'<div class="mo-r">'+esc(r.t)+tag+'</div>':'';
+  if(okK&&okL)return '<div class="hint mo">✓ This order '+esc(have)+' – over the minimum ('+esc(need)+'), no extra fee'+esc(notes)+'</div>'+rt;
+  const miss=[];if(!okK)miss.push(kr(r.min-tot));if(!okL)miss.push(lt(r.lit-L));
+  const fee=r.fee>0?'you pay '+kr(r.fee):r.fee===0?'the supplier may refuse it':'you pay a freight fee (amount unknown)';
   const alt=all.filter(l=>!l.done&&othKnown(l).length).map(l=>l.nm);
-  return '<div class="hint warn">'+esc(t.fee.replace('{t}',fmt(tot)).replace('{b}',fmt(f[0])).replace('{f}',f[1]?' '+fmt(f[1])+' kr':t.fu).replace('{d}',fmt(f[0]-tot)).replace('{alt}',alt.length?alt.join(', '):t.none))+'</div>'}
+  return '<div class="hint warn mo">⚠ This order '+esc(have)+' – needed '+esc(need)+'. Missing <b>'+esc(miss.join(' + '))+'</b>, else '+esc(fee)+'.'+esc(notes)+
+    '<br>Options: ① add long-keeping items you will need anyway; ② move lines another supplier has (“Order elsewhere”): '+esc(alt.length?alt.join(', '):'(none in this order)')+'; ③ wait and order together next time.</div>'+rt}
 // Veg rhythm (Ran 15.12): Måkestad big = Wed order → Thu (weekend prep), small = Sun → Mon; Encon F&G big = Sat/Sun → Tue, small = Wed → Fri.
 const vegBig=(k,wd)=>k=='TL Måkestad'?wd==3:wd!=3;
 function stepTxt(s,tot){
@@ -293,7 +286,7 @@ function render(){
       h+='<div class="card"><div class="ch"><div class="t"><span class="sn">'+esc(supName(k))+'</span>'+cntTxt(all)+'<span class="tl">'+(dl.length?esc(T('arrive',{d:dl.map(short).join(' / ')})):'')+'</span>'+
         '<span class="r"><button class="btn cp" data-d="'+d+'" data-s="'+esc(k)+'">'+esc(T('copy'))+'</button></span></div>'+
         (s&&s.tl?'<div class="tl">'+esc(s.tl)+'</div>':'')+
-        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+feeTxt(k,tot,all)+calLast(k,dl)+
+        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+feeTxt(k,tot,all,np)+calLast(k,dl)+
         (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(vegBig(k,wd)?T('big'):T('small'))+'</div>':'')+(isVeg&&/F&G|Måkestad/.test(k)&&D.vegOpt&&D.vegOpt[d]&&D.vegOpt[d].save>0?'<div class="hint">'+esc(T('vsave',{s:fmt(D.vegOpt[d].save)}))+'</div>':'')+
         '</div>'+ls.map(lineHTML).join('')+'</div>';
     });
@@ -310,7 +303,7 @@ function got(d){if(D&&d&&d.lines){const o={};D.lines.forEach(l=>{if(l._lt)o[l.id
 function load(fresh){if(busy)return;busy=true;if(!D)render();
   google.script.run.withSuccessHandler(d=>{busy=false;got(d);if(d&&d.stale&&!fresh){busy=true;$('upd').textContent=T('upding');
     google.script.run.withSuccessHandler(d2=>{busy=false;got(d2)}).withFailureHandler(e=>{busy=false;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)})}).planGetData(ARG({fresh:1,wait:1}))}})
-   .withFailureHandler(e=>{busy=false;render();const em=String((e&&e.message)||e||'');if(!D){$('main').innerHTML='<div class="empty">'+esc(em&&!/fetch|network|abort/i.test(em)?em:T('err'))+'</div>'}else toast(T('err'))}).planGetData(ARG(fresh?{fresh:1,wait:1}:{}));}
+   .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).planGetData(ARG(fresh?{fresh:1,wait:1}:{}));}
 document.addEventListener('click',e=>{
   const w=e.target.closest('.chip');if(w){const p=w.dataset.w;if(!p)SEL=[];else{const i=SEL.indexOf(p);if(i>=0)SEL.splice(i,1);else SEL.push(p)}try{localStorage.setItem(WK,JSON.stringify(SEL))}catch(x){}render();return}
   const c=e.target.closest('.epd');if(c){copy(c.dataset.c);return}
