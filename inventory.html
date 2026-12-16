@@ -258,6 +258,8 @@ function askPin(w,wrong){const k=norm(w),adm=ADM.includes(k);
   f.onsubmit=ev=>{ev.preventDefault();const v=$('mpi').value.replace(/\D/g,'');if(!v)return;const b=f.querySelector('button');b.disabled=true;b.textContent='Checking…';
     rpc('invPinCheck',w,v).then(ok=>{if(ok){localStorage.setItem(MPK(w),v);pinOk[k]=1;setMe(w)}else askPin(w,true)}).catch(e=>{b.disabled=false;b.textContent='OK – '+(e&&e.message||e)})}}
 async function gate(w){const k=norm(w);
+  // 17.12 speed: logged in to the app (cp-me-v1) as this person, or as Ran/Charlotte → no extra PIN check round trip (every server call still checks who+PIN)
+  try{const L=JSON.parse(localStorage.getItem('cp-me-v1')||'null'),lk=L&&L.pin?norm(L.name):'';if(lk===k){localStorage.setItem(MPK(w),L.pin);pinOk[k]=1;return setMe(w)}if(lk&&ADM.includes(lk)){localStorage.setItem(MPK(L.name),L.pin);pinOk[lk]=1;viaAdm=lk;pinOk[k]=2;return setMe(w)}}catch(e){}
   $('top').hidden=$('main').hidden=$('foot').hidden=true;$('pick').hidden=false;$('pick').innerHTML='<p class="mut">Checking PIN…</p>';
   try{const v=localStorage.getItem(MPK(w));if(v){if(await rpc('invPinCheck',w,v)){pinOk[k]=1;return setMe(w)}localStorage.removeItem(MPK(w))}
     if(!ADM.includes(k))for(const a of ADM){const av=localStorage.getItem(MPK(a));if(!av)continue;if(pinOk[a]||await rpc('invPinCheck',a,av)){pinOk[a]=1;viaAdm=a;pinOk[k]=2;return setMe(w)}localStorage.removeItem(MPK(a))}
