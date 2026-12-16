@@ -9,8 +9,12 @@
   var norm = function(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase(); };
   var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
   var me = null; try { me = JSON.parse(localStorage.getItem(ME_KEY)||'null'); } catch(e){}
+  /* 17.12 roles: only Ran, Charlotte, Wandee, Iacob, Mladen, Magda order (server checks it too). Others: no Order tab, History instead. */
+  var ACC_KEY = 'cp-acc-v1', acc = null; try { acc = JSON.parse(localStorage.getItem(ACC_KEY)||'null'); if (acc && me && acc.name && norm(acc.name)!==norm(me.name)) acc = null; } catch(e){}
+  var canOrder = function(){ return !acc || acc.canOrder !== false; };
   var BY = /[?&]store=by\b/i.test(location.search);
   var I = {
+    hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
     today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
     count:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11h6M9 15h4"/></svg>',
     order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>',
@@ -58,11 +62,16 @@
       return go();
     },
     toast:function(m){ var t=document.getElementById('cp-toast'); if(!t)return; t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';},2500); },
-    logout:function(silent){ localStorage.removeItem(ME_KEY); me=null; if(!silent) location.reload(); else login(); },
+    logout:function(silent){ localStorage.removeItem(ME_KEY); localStorage.removeItem(ACC_KEY); acc=null; me=null; if(!silent) location.reload(); else login(); },
     page:function(p){ CP._p = p; if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start(); }
   };
+  function navList(){
+    var co = canOrder(), L = NAV.filter(function(n){ return co || n.id!=='order'; });
+    if (!co) L.splice(2, 0, {id:'hist', label:'History', href:'/app/history.html'+q, icon:I.hist});
+    return L;
+  }
   function navHtml(cls, badge){
-    return NAV.map(function(n){
+    return navList().map(function(n){
       return '<a href="'+n.href+'" class="'+(n.id===CP._p.id?'on':'')+'"'+(n.id===CP._p.id?' aria-current="page"':'')+' data-nav="'+n.id+'">'+n.icon+'<span>'+n.label+'</span>'+(badge&&badge[n.id]?'<b class="dot">'+badge[n.id]+'</b>':'')+'</a>';
     }).join('');
   }
@@ -89,6 +98,7 @@
     menu.style.cssText='position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0002;padding:6px;min-width:220px';
     menu.innerHTML = '<div class="mut small" style="padding:8px 10px">Logged in as <b>'+esc(me.name)+'</b></div>'
       + (mgr ? '<a class="btn block" style="margin-top:4px" href="'+(BY?location.pathname:location.pathname+'?store=by')+'">Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</a><a class="btn block" style="margin-top:6px" href="/check.html">Data check</a>' : '')
+      + (canOrder() ? '<a class="btn block" style="margin-top:6px" href="/app/history.html'+q+'">🕘 My counts (history)</a>' : '')
       + '<a class="btn block" style="margin-top:6px" href="/app/settings.html'+q+'">⚙ Settings · PIN'+(mgr?'s':'')+'</a>'
       + '<button class="btn block" style="margin-top:6px" type="button" id="cp-out2">Log out</button>';
     document.body.appendChild(menu);
@@ -163,13 +173,26 @@
         if (!ok) throw new Error('Name or PIN is wrong. Forgot it? Tap "Forgot PIN?" below.');
         localStorage.setItem(ME_KEY, JSON.stringify(me));
         try { localStorage.setItem('cp-inv-who', name); localStorage.setItem('cp-inv-who-by', name); localStorage.setItem('cp-mpin-'+norm(name), pin); } catch(x){}
-        location.reload();
+        acc = null; refreshAcc(function(){ location.reload(); });
       }).catch(function(x){ me=null; b.disabled=false; b.textContent='Log in'; e.textContent = /log in again/i.test(x.message) ? 'Name or PIN is wrong.' : x.message; pn.value=''; pn.focus(); });
     };
   }
+  /* 17.12: ask the server what this person may do; reload once if the menu must change */
+  function refreshAcc(cb){
+    if (!me) return;
+    CP.api('accMe').then(function(a){
+      if (!a || !a.name) return;
+      var before = canOrder(); acc = {name:me.name, canOrder:!!a.canOrder, role:a.role, orders:a.orders, t:Date.now()};
+      try { localStorage.setItem(ACC_KEY, JSON.stringify(acc)); } catch(e){}
+      if (cb) cb(); else if (before !== canOrder()) location.reload();
+    }).catch(function(){ if (cb) cb(); });
+  }
+  CP.canOrder = canOrder; CP.acc = function(){ return acc; };
+  function guard(){ if (me && CP._p && CP._p.id==='order' && !canOrder()) { location.replace('/app/history.html'+q); return true; } return false; }
   function start(){
     if (!me) { login(); return; }
-    shell();
+    if (guard()) return;
+    shell(); refreshAcc();
     try { CP._p.run(me); } catch(e){ console.error(e); }
   }
   /* CP.wrap – puts the same menu around an older page that has its own header and logic
@@ -181,6 +204,8 @@
     CP._p = o;
     function go(){
       if (!me) { if (o.login !== false) login(); return; }
+      if (guard()) return;
+      setTimeout(function(){ refreshAcc(); }, 1500);
       var mgr = CP.isAdm();
       var side = document.createElement('nav'); side.className='cp-side'; side.setAttribute('aria-label','Menu');
       side.innerHTML = '<div class="brand"><span class="cp-logo">CP</span><span>China Palace<small>Ordering'+(BY?' · Bao Ying':'')+'</small></span></div>'
