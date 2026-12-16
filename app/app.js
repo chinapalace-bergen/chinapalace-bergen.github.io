@@ -62,7 +62,8 @@
       return go();
     },
     toast:function(m){ var t=document.getElementById('cp-toast'); if(!t)return; t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';},2500); },
-    logout:function(silent){ localStorage.removeItem(ME_KEY); localStorage.removeItem(ACC_KEY); acc=null; me=null; if(!silent) location.reload(); else login(); },
+    logout:function(silent){ try { if (me && /^t\./.test(String(me.pin||''))) fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:'accLogout', args:[], who:me.name, ppin:me.pin}), keepalive:true}); if (me) localStorage.removeItem('cp-mpin-'+norm(me.name)); } catch(e){}
+      localStorage.removeItem(ME_KEY); localStorage.removeItem(ACC_KEY); acc=null; me=null; if(!silent) location.reload(); else login(); },
     page:function(p){ CP._p = p; if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start(); }
   };
   function navList(){
@@ -178,21 +179,49 @@
     };
   }
   /* 17.12: ask the server what this person may do; reload once if the menu must change */
+  /* 17.12 security: the device keeps a login token (t.…) from the server, not the PIN. A device that still has the PIN swaps it once. */
   function refreshAcc(cb){
     if (!me) return;
-    CP.api('accMe').then(function(a){
-      if (!a || !a.name) return;
-      var before = canOrder(); acc = {name:me.name, canOrder:!!a.canOrder, role:a.role, orders:a.orders, t:Date.now()};
+    var plain = /^\d{4}$/.test(String(me.pin||''));
+    CP.api(plain ? 'accLogin' : 'accMe').then(function(a){
+      if (!a || !a.name) { if (cb) cb(); return; }
+      if (a.token) { me.pin = a.token; try { localStorage.setItem(ME_KEY, JSON.stringify(me)); localStorage.setItem('cp-mpin-'+norm(me.name), a.token); localStorage.removeItem('cp-pin'); } catch(e){} }
+      var before = canOrder(); acc = {name:me.name, canOrder:!!a.canOrder, role:a.role, orders:a.orders, mustChange:!!a.mustChange, t:Date.now()};
       try { localStorage.setItem(ACC_KEY, JSON.stringify(acc)); } catch(e){}
-      if (cb) cb(); else if (before !== canOrder()) location.reload();
+      if (cb) cb(); else if (before !== canOrder()) location.reload(); else if (acc.mustChange) pinModal();
     }).catch(function(){ if (cb) cb(); });
+  }
+  /* 17.12: still on the start PIN 8888 → must choose an own PIN before going on */
+  function pinModal(){
+    if (!me || document.getElementById('cp-pinchg')) return;
+    var w = document.createElement('div'); w.className='login'; w.id='cp-pinchg'; w.style.zIndex='200';
+    w.innerHTML = '<form autocomplete="off"><span class="cp-logo" style="width:44px;height:44px;font-size:16px">CP</span><h2>Choose your own PIN</h2>'
+      + '<div class="mut small">Hi '+esc(me.name)+'! You still have the start PIN 8888. Choose your own 4 numbers. Not easy ones like 1234, 0000 or 1212.</div>'
+      + '<label for="pc-1">New PIN</label><input id="pc-1" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">'
+      + '<label for="pc-2">New PIN again</label><input id="pc-2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">'
+      + '<div class="err" id="pc-e"></div><button class="btn brand block" id="pc-b">Save my PIN</button></form>';
+    document.body.appendChild(w);
+    var f = w.querySelector('form'), e = w.querySelector('#pc-e'), b = w.querySelector('#pc-b');
+    w.querySelector('#pc-1').focus();
+    f.onsubmit = function(ev){
+      ev.preventDefault(); e.textContent='';
+      var p1 = w.querySelector('#pc-1').value.replace(/\D/g,''), p2 = w.querySelector('#pc-2').value.replace(/\D/g,'');
+      if (p1.length!==4) { e.textContent='The PIN has 4 numbers.'; return; }
+      if (p1!==p2) { e.textContent='The two PINs are not the same.'; return; }
+      b.disabled=true; b.textContent='Saving…';
+      CP.api('invPinChange', {who:me.name, old:'8888', nw:p1}).then(function(){
+        me.pin = p1; try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch(x){}
+        acc && (acc.mustChange = false);
+        refreshAcc(function(){ w.remove(); CP.toast && CP.toast('Your new PIN is saved ✓'); });
+      }).catch(function(x){ b.disabled=false; b.textContent='Save my PIN'; e.textContent=x.message; });
+    };
   }
   CP.canOrder = canOrder; CP.acc = function(){ return acc; };
   function guard(){ if (me && CP._p && CP._p.id==='order' && !canOrder()) { location.replace('/app/history.html'+q); return true; } return false; }
   function start(){
     if (!me) { login(); return; }
     if (guard()) return;
-    shell(); refreshAcc();
+    shell(); refreshAcc(); if (acc && acc.mustChange) pinModal();
     try { CP._p.run(me); } catch(e){ console.error(e); }
   }
   /* CP.wrap – puts the same menu around an older page that has its own header and logic
@@ -205,6 +234,7 @@
     function go(){
       if (!me) { if (o.login !== false) login(); return; }
       if (guard()) return;
+      if (acc && acc.mustChange) pinModal();
       setTimeout(function(){ refreshAcc(); }, 1500);
       var mgr = CP.isAdm();
       var side = document.createElement('nav'); side.className='cp-side'; side.setAttribute('aria-label','Menu');
