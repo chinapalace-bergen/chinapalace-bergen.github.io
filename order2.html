@@ -115,7 +115,10 @@ srch:'Søk: navn / varenr',openonly:'Ikke bestilt ennå',showall:'Alle',banner:'
 wd:['søn','man','tir','ons','tor','fre','lør']}};
 const $=id=>document.getElementById(id);
 let LANG='zh';try{LANG=localStorage.getItem('cpo-lang')||'zh'}catch(e){}
-let SEL=[];try{SEL=JSON.parse(localStorage.getItem('cpo2-who')||'[]')}catch(e){}
+// 16.12: ?store=by = Bao Ying order list (own items, Magda orders on Tuesday). Own 'who' filter key.
+const BYO=/[?&]store=by\b/i.test(location.search),WK=BYO?'cpo2-who-by':'cpo2-who',ARG=o=>BYO?Object.assign({store:'BY'},o):o;
+let SEL=[];try{SEL=JSON.parse(localStorage.getItem(WK)||'[]')}catch(e){}
+if(BYO){document.title='BY Order list';const ar=document.querySelector('.tabs a[href^="order.html"]');if(ar)ar.remove()}
 let D=null,busy=false,Q='',OPEN=false;
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae');
 const hit=l=>!Q||Q.split(/\s+/).filter(Boolean).every(w=>norm([l.nm,l.zh,l.art,l.oth,l.sup,l.cat].join(' ')).indexOf(norm(w))>=0);
@@ -145,7 +148,7 @@ const whoOk=w=>!SEL.length||String(w||'').split(/\s*,\s*/).some(x=>SEL.indexOf(x
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)}
 function copy(txt){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(T('copied')+': '+txt.split('\n')[0]+(txt.indexOf('\n')>0?' …':''))).catch(()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(T('copied'))})}
 function head(){
-  $('ttl').innerHTML=esc(T('ttl'));$('reload').textContent=T('reload');$('lang').value=LANG;$('q').placeholder=T('srch');const L0h=D?D.lines.filter(l=>whoOk(l.who)&&l.day>=D.today):[],nOpen=L0h.filter(l=>!l.done).length;$('seg').innerHTML='<button data-o="0" class="'+(OPEN?'':'on')+'">'+esc(T('showall'))+' ('+L0h.length+')</button><button data-o="1" class="'+(OPEN?'on':'')+'">'+esc(T('openonly'))+' ('+nOpen+')</button>';
+  $('ttl').innerHTML=(BYO?'Bao Ying · ':'')+esc(T('ttl'));$('reload').textContent=T('reload');$('lang').value=LANG;$('q').placeholder=T('srch');const L0h=D?D.lines.filter(l=>whoOk(l.who)&&l.day>=D.today):[],nOpen=L0h.filter(l=>!l.done).length;$('seg').innerHTML='<button data-o="0" class="'+(OPEN?'':'on')+'">'+esc(T('showall'))+' ('+L0h.length+')</button><button data-o="1" class="'+(OPEN?'on':'')+'">'+esc(T('openonly'))+' ('+nOpen+')</button>';
   const ppl=D?D.people:[];let h='<span class="mut">'+esc(T('who'))+'</span><button class="chip'+(SEL.length?'':' on')+'" data-w="">'+esc(T('all'))+'</button>';
   ppl.forEach(p=>h+='<button class="chip'+(SEL.indexOf(p)>=0?' on':'')+'" data-w="'+esc(p)+'">'+esc(p)+'</button>');$('who').innerHTML=h;
 }
@@ -234,10 +237,10 @@ function got(d){if(D&&d&&d.lines){const o={};D.lines.forEach(l=>{if(l._lt)o[l.id
   D=d;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)});render()}
 function load(fresh){if(busy)return;busy=true;if(!D)render();
   google.script.run.withSuccessHandler(d=>{busy=false;got(d);if(d&&d.stale&&!fresh){busy=true;$('upd').textContent=T('upding');
-    google.script.run.withSuccessHandler(d2=>{busy=false;got(d2)}).withFailureHandler(e=>{busy=false;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)})}).planGetData({fresh:1,wait:1})}})
-   .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).planGetData(fresh?{fresh:1,wait:1}:{});}
+    google.script.run.withSuccessHandler(d2=>{busy=false;got(d2)}).withFailureHandler(e=>{busy=false;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)})}).planGetData(ARG({fresh:1,wait:1}))}})
+   .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).planGetData(ARG(fresh?{fresh:1,wait:1}:{}));}
 document.addEventListener('click',e=>{
-  const w=e.target.closest('.chip');if(w){const p=w.dataset.w;if(!p)SEL=[];else{const i=SEL.indexOf(p);if(i>=0)SEL.splice(i,1);else SEL.push(p)}try{localStorage.setItem('cpo2-who',JSON.stringify(SEL))}catch(x){}render();return}
+  const w=e.target.closest('.chip');if(w){const p=w.dataset.w;if(!p)SEL=[];else{const i=SEL.indexOf(p);if(i>=0)SEL.splice(i,1);else SEL.push(p)}try{localStorage.setItem(WK,JSON.stringify(SEL))}catch(x){}render();return}
   const c=e.target.closest('.epd');if(c){copy(c.dataset.c);return}
   const cp=e.target.closest('.cp');if(cp){const ls=D.lines.filter(l=>l.day==cp.dataset.d&&effSup(l)==cp.dataset.s&&whoOk(l.who)&&!l.done);copy(ls.map(l=>(l.art||'')+'\t'+num(qty(l))+'\t'+l.nm).join('\n'));return}
   const sk=e.target.closest('.skp');if(sk){const el=sk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;const prev=l.done;l.done={skip:true,by:SEL.join('+')||'page',t:Date.now()};l._lt=Date.now();render();
