@@ -67,7 +67,7 @@ const U = {kg:'kg',KG:'kg',Krt:'box',KRT:'box',Boks:'tub',Stk:'pcs',STK:'pcs',Br
 const reasons = ['Missing','Too many','Damaged','Wrong item','Wrong temperature'];
 
 if (!D) { app.innerHTML = '<h1>Delivery not found</h1><p class="meta">Check the link in the WhatsApp group.</p>'; }
-else if (D.status === 'received') { showDone(D.receivedBy, D.receivedAt, D.lines.filter(l => l.status === 'Problem')); }
+else if (D.status === 'received') { showDone(D.receivedBy, D.receivedAt, D.lines.map(l => Object.assign({}, l, { ok: l.status !== 'Problem' }))); }   // 16.12.2026: full read-only list
 else { render(); }
 
 function render() {
@@ -148,7 +148,8 @@ function render() {
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Saving…';
     const answers = items.map(l => ({ row: l.row, status: l.s, received: l.q, reason: l.r, comment: l.n, photo: l.s === 'bad' ? (l.p || '') : '' }));
     google.script.run
-      .withSuccessHandler(() => (rememberMe(), showDone(name(), new Date().toLocaleString('nb-NO'), items.filter(l => l.s === 'bad').map(l => ({ no: l.no, note: l.note, lev: l.lev, unit: l.unit, received: l.q, reason: l.r, comment: l.n })))))
+      .withSuccessHandler(() => (rememberMe(), showDone(name(), new Date().toLocaleString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        lines.map(l => Object.assign({}, l, { ok: l.s !== 'bad', received: l.s === 'bad' ? l.q : l.lev, reason: l.r, comment: l.n, photo: l.p ? 'new' : '' })), true)))
       .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Submit'; app.insertAdjacentHTML('afterbegin', `<div class="box">❌ Not saved: ${esc(err.message || err)}. Try again.</div>`); window.scrollTo(0, 0); })
       .submitReceipt(D.id, name(), answers);
     upd();
@@ -156,11 +157,33 @@ function render() {
   upd();
 }
 
-function showDone(who, at, bad) {
+/* Received view (16.12.2026, Ran): which delivery, who checked, and EVERY item with what was received – problems first. */
+function showDone(who, at, all, fresh) {
   document.getElementById('foot').style.display = 'none';
-  app.innerHTML = `<h1>✅ Received</h1><div class="meta">${esc(D.supplier)} · ${esc(D.date)} · received by ${esc(who)} · ${esc(at)}</div>
-    <div class="box">${bad.length ? '<b>Problems reported</b>' + bad.map(l => `<div style="margin-top:8px">${esc(l.no)}<div class="fs">Note ${esc(l.note)} · note ${f(l.lev)} ${esc(l.unit)} · received ${esc(l.received === '' ? '?' : l.received)}${l.reason ? ' · ' + esc(l.reason) : ''}${l.comment ? ' · ' + esc(l.comment) : ''}</div></div>`).join('') : '<b>All items received OK.</b>'}</div>
-    <p class="meta">Saved. The manager gets the problems automatically.</p>`;
+  const items = all.filter(l => l.varenr), manual = all.filter(l => !l.varenr);
+  const bad = items.filter(l => !l.ok), nOk = items.length - bad.length;
+  const zones = ZO.filter(z => items.some(l => (l.zone || '') === z))
+    .concat([...new Set(items.map(l => l.zone || ''))].filter(z => !ZO.includes(z)));
+  const row = l => {
+    const u = U[l.unit] || esc(l.unit), rec = l.received === '' || l.received == null ? '?' : f(l.received);
+    return `<div class="item ${l.ok ? 'ok' : 'bad'}"><div class="no">${l.ok ? '✓' : '✗'} ${esc(l.no)}</div>${l.en ? `<div class="en">${esc(l.en)}</div>` : ''}
+      <div class="qty">${l.ok ? `<b>${f(l.lev)} ${u}</b><span class="fs">OK</span>` : `<b>${rec} ${u}</b><span class="diff">note: ${f(l.lev)} ${u}</span>`}<span class="fs">Note ${esc(l.note)}</span></div>
+      ${!l.ok && (l.reason || l.comment) ? `<div class="pk">${esc([l.reason, l.comment].filter(Boolean).join(' · '))}</div>` : ''}
+      ${l.photo ? (l.photo === 'new' ? '<div class="fs">📷 photo sent</div>' : `<div class="fs"><a href="${esc(l.photo)}">📷 photo</a></div>`) : ''}</div>`;
+  };
+  let h = (fresh ? '<div class="box">✓ Saved. Problems go to the manager automatically.</div>' : '') +
+    `<h1>${bad.length ? '⚠️' : '✅'} ${esc(D.supplier)} · ${esc(D.date)}</h1>
+    <div class="meta">${esc(D.store === 'BY' ? 'Bao Ying' : 'China Palace')} · note ${esc(D.notes.join(', '))}</div>
+    <div class="meta">Checked by <b>${esc(who)}</b> · ${esc(at)}</div>
+    <div class="box"><b>${items.length} item${items.length === 1 ? '' : 's'} · ${nOk} OK${bad.length ? ` · <span style="color:var(--bad)">${bad.length} problem${bad.length > 1 ? 's' : ''}</span>` : ''}</b></div>`;
+  manual.forEach(l => { h += `<div class="item manual"><div class="no">⚠️ Note ${esc(l.note)} could not be read – checked by hand</div><div class="en"><a href="${esc(l.en)}">open PDF</a></div></div>`; });
+  if (bad.length) h += `<h2>Problems<small>${bad.length}</small></h2>` + bad.map(row).join('');
+  zones.forEach(z => {
+    const zl = items.filter(l => (l.zone || '') === z && l.ok);
+    if (zl.length) h += `<h2>${Z[z] || esc(z)}<small>${zl.length} OK</small></h2>` + zl.map(row).join('');
+  });
+  h += `<p class="meta">Delivery notes: ${D.pdfs.map((u, k) => `<a href="${esc(u)}">PDF ${k + 1}</a>`).join(' · ')}${D.receipt ? ` · <a href="${esc(D.receipt)}">Receipt PDF</a>` : ''}</p>`;
+  app.innerHTML = h;
   window.scrollTo(0, 0);
 }
 };
