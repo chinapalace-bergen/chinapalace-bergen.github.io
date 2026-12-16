@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="favicon-32.png?v=2" sizes="32x32">
+<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="shell.css?v=2">
+<script src="../config.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<title>History · CP Ordering</title>
+<style>
+.sub2{margin:0;padding:0;list-style:none}
+.sub2>li{border-top:1px solid var(--line);padding:12px 0}
+.sub2 summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;list-style:none}
+.sub2 summary::-webkit-details-marker{display:none}
+.sub2 summary b{font-size:16px}.sub2 summary .mut{font-size:13px}
+.tb{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.tb th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--line)}
+.tb td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.tb td.r{text-align:right;white-space:nowrap}
+.tb tr.area td{background:var(--bg,#f6f4f0);font-weight:700;font-size:12px;color:var(--mut)}
+.tb .n{color:var(--mut);font-size:12px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.pick select{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--card)}
+</style>
+</head>
+<body>
+<main id="page"><div class="wrap">
+  <div class="page-h"><div><h2>History</h2><div class="sub" id="sub"></div></div></div>
+  <section class="card">
+    <div class="pick" id="pk" hidden><label for="pw" class="mut small">Person</label><select id="pw"></select></div>
+    <div class="mut small" id="hint">What you counted and sent, newest first (last 60 days). Tap a line to see the items.</div>
+    <ul class="sub2" id="hl"><li class="mut">Loading…</li></ul>
+  </section>
+</div></main>
+<script>
+CP.page({id:'hist', title:'History', run:function(me){
+  var $=function(i){return document.getElementById(i)}, esc=CP.esc, adm=CP.isAdm();
+  var num=function(v){ if(v===''||v==null) return ''; var n=Number(v); return isNaN(n)?esc(v):String(Math.round(n*100)/100).replace('.',','); };
+  function load(who){
+    $('hl').innerHTML='<li class="mut">Loading…</li>';
+    $('sub').textContent = who && CP.norm(who)!==CP.norm(me.name) ? 'Counts sent by '+who : 'Your counts';
+    CP.api('myHistory', who?{who:who}:{}).then(function(r){
+      if(adm && r.people && r.people.length && !$('pw').options.length){
+        $('pk').hidden=false;
+        var ppl=r.people.slice(); if(ppl.map(CP.norm).indexOf(CP.norm(me.name))<0) ppl.unshift(me.name);
+        $('pw').innerHTML=ppl.map(function(p){return '<option'+(CP.norm(p)===CP.norm(r.who)?' selected':'')+'>'+esc(p)+'</option>';}).join('');
+        $('pw').onchange=function(){ load(this.value); };
+      }
+      if(!r.subs.length){ $('hl').innerHTML='<li class="mut">Nothing sent in the last '+r.days+' days.</li>'; return; }
+      $('hl').innerHTML=r.subs.map(function(s){
+        var items=s.lines.filter(function(l){return l.nm!=='(not on list)';}), ord=items.filter(function(l){return l.or!=='';}).length, extra=s.lines.filter(function(l){return l.nm==='(not on list)';});
+        var lastA='', rows=items.map(function(l){
+          var a=l.area!==lastA?'<tr class="area"><td colspan="3">'+esc(l.area||'–')+'</td></tr>':''; lastA=l.area;
+          return a+'<tr><td>'+esc(l.nm)+(l.n?'<div class="n">📝 '+esc(l.n)+'</div>':'')+(/void|suspicious/i.test(l.q)?'<div class="n" style="color:var(--red)">'+esc(l.q)+'</div>':'')+'</td><td class="r">'+num(l.st)+' <span class="n">'+esc(l.u)+'</span></td><td class="r">'+(l.or!==''?num(l.or):'')+'</td></tr>';
+        }).join('');
+        return '<li><details><summary><b>'+esc(s.when)+'</b><span class="mut">'+esc(s.lists.join(' + ')||'')+' · '+items.length+' item'+(items.length===1?'':'s')+(ord?' · '+ord+' with order':'')+(s.by?' · order by '+esc(s.by):'')+(extra.length?' · + note':'')+'</span></summary>'
+          +(extra.length?'<div class="small" style="margin-top:6px">Not on the list: '+extra.map(function(l){return esc(l.n);}).join(' · ')+'</div>':'')
+          +'<table class="tb"><thead><tr><th>Item</th><th class="r">Stock</th><th class="r">Order</th></tr></thead><tbody>'+rows+'</tbody></table></details></li>';
+      }).join('');
+    }).catch(function(e){ $('hl').innerHTML='<li class="mut">Could not load: '+esc(e.message)+'</li>'; });
+  }
+  load('');
+}});
+</script>
+</body>
+</html>
