@@ -82,7 +82,7 @@ CP.page({id:'recv', title:'Receive', run:function(me){
       h+='</div>';
     }
     $('list').innerHTML=h;
-    $('more').hidden=DAYS>=180;
+    $('more').hidden=DAYS>=180;$('more').textContent=DAYS<90?'Show older deliveries (90 days)':'Show older deliveries (180 days)';
     $('upd').textContent='Updated '+R.t.slice(11)+' · last '+R.days+' days';
   }
   $('list').addEventListener('click',function(e){var tr=e.target.closest('tr[data-href]');if(tr)location.href=tr.dataset.href});
