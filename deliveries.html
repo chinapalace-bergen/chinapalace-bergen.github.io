@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deliveries</title>
+<script src="config.js?v=4"></script>
+<script>window.CP_READ_TIMEOUT=20000;</script>
+<script src="gas.js?v=10"></script>
+<script src="nav.js?v=1"></script>
+<style>
+:root{--bg:#f4f2ef;--card:#fff;--ink:#1a1817;--mut:#6d6862;--line:#e3dfd9;--red:#c3242b;--redbg:#fbe9e9;--ok:#1f6b3a;--okbg:#e6f3ea;--warn:#8a5a00;--warnbg:#fff4d6;--blue:#1f4f99;--bluebg:#e8eef9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 60px}
+h1{font-size:24px;margin:6px 0 2px}
+.mut{color:var(--mut);font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 15px system-ui,sans-serif;padding:0 14px;min-height:40px}
+.seg button.on{background:var(--ink);color:#fff}
+input.q{flex:1 1 180px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}
+.banner{margin:10px 0;padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer}
+.banner.red{background:var(--redbg);color:var(--red)}.banner.ok{background:var(--okbg);color:var(--ok);cursor:default}
+h2{font-size:15px;margin:18px 2px 6px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:400;color:var(--mut)}
+a.d{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:inherit;text-decoration:none}
+a.d.todo{box-shadow:inset 4px 0 0 var(--red)}a.d.bad{box-shadow:inset 4px 0 0 #e08a00}a.d.done{box-shadow:inset 4px 0 0 var(--ok)}a.d.soon{box-shadow:inset 4px 0 0 var(--blue)}
+a.d:active{background:#f0ede8}
+.l{flex:1}
+.sup{font-weight:700;font-size:17px}
+.st{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px;background:#eee;color:#444}
+.st.BY{background:#ffe600;color:#1a1817}
+.sub{color:var(--mut);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.pill{flex:0 0 auto;text-align:right;font-size:13px;font-weight:700;border-radius:8px;padding:6px 8px;max-width:46%}
+.pill small{display:block;font-weight:400;font-size:12px}
+.pill.todo{background:var(--redbg);color:var(--red)}.pill.bad{background:var(--warnbg);color:var(--warn)}.pill.done{background:var(--okbg);color:var(--ok)}.pill.soon{background:var(--bluebg);color:var(--blue)}
+.chev{color:var(--mut);font-size:20px}
+.more{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 15px system-ui,sans-serif;color:var(--ink);margin-top:10px}
+.msg{margin:14px 0;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📦 Deliveries</h1>
+  <div class="mut" id="sub">Every delivery note, newest first. Tap one to open its checklist.</div>
+  <div class="bar">
+    <span class="seg" id="store"><button data-s="">All</button><button data-s="CP">CP</button><button data-s="BY">BY</button></span>
+    <span class="seg" id="show"><button data-v="all">All</button><button data-v="todo">Not checked</button><button data-v="bad">Problems</button></span>
+    <input class="q" id="q" type="search" placeholder="Search supplier, note no., name…" autocomplete="off" aria-label="Search">
+  </div>
+  <div id="banner"></div>
+  <div id="list"><div class="msg">Loading deliveries…</div></div>
+  <button class="more" id="more" hidden>Show older deliveries</button>
+  <div class="mut" id="upd" style="text-align:center;margin-top:14px"></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BYQ=/[?&]store=by\b/i.test(location.search);
+let STORE=BYQ?'BY':(localStorage.getItem('cp-dlv-store')||''), VIEW=localStorage.getItem('cp-dlv-view')||'all', Q='', DAYS=30, R=null;
+const C='cp-dlv-cache-v1';
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dKey(t){const d=new Date(t+'T12:00:00');return d}
+function dayLabel(k,today){
+  const d=dKey(k),t=dKey(today),diff=Math.round((d-t)/864e5),dm=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+  const w=WD[d.getDay()]+' '+dm;
+  return diff===0?'Today · '+w:diff===1?'Tomorrow · '+w:diff===-1?'Yesterday · '+w:w;
+}
+function kind(x,today){
+  if(x.status==='received')return x.pb>0?'bad':'done';
+  if(x.date>today)return 'soon';
+  return 'todo';
+}
+function pill(x,k){
+  if(k==='done')return '✅ Checked<small>'+esc(x.by)+(x.at?' · '+esc(x.at):'')+'</small>';
+  if(k==='bad')return '⚠️ '+x.pb+' problem'+(x.pb>1?'s':'')+'<small>'+esc(x.by)+(x.val!==''&&x.val?' · '+Math.abs(x.val)+' kr':'')+'</small>';
+  if(k==='soon')return '🕒 Coming<small>note received</small>';
+  return '⏳ Not checked<small>tap to check</small>';
+}
+function render(){
+  if(!R)return;
+  const today=R.today;
+  document.querySelectorAll('#store button').forEach(b=>b.classList.toggle('on',b.dataset.s===STORE));
+  document.querySelectorAll('#show button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));
+  const q=Q.trim().toLowerCase();
+  let L=R.list.filter(x=>!STORE||x.store===STORE);
+  const todo=L.filter(x=>kind(x,today)==='todo');
+  const recent=todo.filter(x=>(dKey(today)-dKey(x.date))/864e5<=3);
+  const ban=$('banner');
+  if(todo.length){ban.innerHTML='<div class="banner red" id="bt">'+todo.length+' deliver'+(todo.length>1?'ies':'y')+' not checked'+(recent.length?' ('+recent.length+' in the last 3 days)':'')+' → show only these</div>';$('bt').onclick=()=>{VIEW='todo';save();render()}}
+  else ban.innerHTML='<div class="banner ok">✓ All deliveries checked</div>';
+  if(VIEW!=='all')L=L.filter(x=>kind(x,today)===VIEW);
+  if(q)L=L.filter(x=>(x.sup+' '+x.store+' '+x.notes+' '+x.by+' '+x.date).toLowerCase().includes(q));
+  if(!L.length){$('list').innerHTML='<div class="empty">Nothing here.</div>';return}
+  let h='',cur='';
+  const byDay={};L.forEach(x=>(byDay[x.date]=byDay[x.date]||[]).push(x));
+  Object.keys(byDay).sort().reverse().forEach(k=>{
+    const a=byDay[k],nt=a.filter(x=>kind(x,today)==='todo').length;
+    h+='<h2>'+dayLabel(k,today)+'<small>'+a.length+' deliver'+(a.length>1?'ies':'y')+(nt?' · '+nt+' not checked':'')+'</small></h2>';
+    a.forEach(x=>{
+      const kk=kind(x,today),nn=x.notes?x.notes.split(', ').length:0;
+      h+='<a class="d '+kk+'" href="mottak.html?d='+encodeURIComponent(x.id)+'"><div class="l"><div class="sup">'+esc(x.sup)+'<span class="st '+esc(x.store)+'">'+esc(x.store)+'</span></div>'
+        +'<div class="sub">'+(x.n?x.n+' items · ':'')+nn+' note'+(nn!==1?'s':'')+(x.notes?': '+esc(x.notes):'')+'</div></div>'
+        +'<div class="pill '+kk+'">'+pill(x,kk)+'</div><span class="chev" aria-hidden="true">›</span></a>';
+    });
+  });
+  $('list').innerHTML=h;
+  $('more').hidden=DAYS>=180;
+  $('upd').textContent='Updated '+R.t.slice(11)+' · last '+R.days+' days';
+}
+function save(){try{if(!BYQ)localStorage.setItem('cp-dlv-store',STORE);localStorage.setItem('cp-dlv-view',VIEW)}catch(e){}}
+function load(fresh){
+  google.script.run.withSuccessHandler(r=>{R=r;try{if(DAYS===30)localStorage.setItem(C,JSON.stringify(r))}catch(e){}render()})
+    .withFailureHandler(e=>{if(!R)$('list').innerHTML='<div class="msg">Could not load: '+esc(e.message)+'</div>';else $('upd').textContent='Could not refresh: '+e.message})
+    .dlvList({days:DAYS,fresh:!!fresh});
+}
+$('store').onclick=e=>{const b=e.target.closest('button');if(!b)return;STORE=b.dataset.s;save();render()};
+$('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;save();render()};
+$('q').oninput=e=>{Q=e.target.value;render()};
+$('more').onclick=()=>{DAYS=DAYS<90?90:180;$('more').textContent='Loading…';load(true);setTimeout(()=>$('more').textContent='Show older deliveries',4000)};
+try{const c=JSON.parse(localStorage.getItem(C)||'null');if(c&&c.list){R=c;render()}}catch(e){}
+load(false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)});
+})();
+</script>
+</body>
+</html>
