@@ -18,12 +18,12 @@
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
     arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>'
   };
-  var q = BY ? '?store=by' : '';
+  var q = BY ? '?store=by' : '';   // absolute paths: the same menu works on /app/ pages and on the pages in the site root
   var NAV = [
-    {id:'today', label:'Today', href:'index.html'+q, icon:I.today},
-    {id:'count', label:'Count', href:'../inventory.html'+q, icon:I.count},
-    {id:'order', label:'Order', href:'../order2.html'+q, icon:I.order},
-    {id:'recv',  label:'Receive', href:'deliveries.html'+q, icon:I.recv}
+    {id:'today', label:'Today', href:'/app/index.html'+q, icon:I.today},
+    {id:'count', label:'Count', href:'/inventory.html'+q, icon:I.count},
+    {id:'order', label:'Order', href:'/order2.html'+q, icon:I.order},
+    {id:'recv',  label:'Receive', href:'/app/deliveries.html'+q, icon:I.recv}
   ];
   var CP = window.CP = {
     esc:esc, norm:norm, BY:BY,
@@ -69,7 +69,7 @@
     var mgr = CP.isAdm();
     side.innerHTML = '<div class="brand"><span class="cp-logo">CP</span><span>China Palace<small>Ordering'+(BY?' · Bao Ying':'')+'</small></span></div>'
       + navHtml()
-      + (mgr ? '<div class="sec">Manager</div><a href="../check.html">'+I.check+'<span>Data check</span></a><a href="../order.html?v=sub">'+I.arch+'<span>Lists as sent</span></a>'
+      + (mgr ? '<div class="sec">Manager</div><a href="/check.html">'+I.check+'<span>Data check</span></a><a href="/order.html?v=sub">'+I.arch+'<span>Lists as sent</span></a>'
              + '<a href="'+(BY?location.pathname:location.pathname+'?store=by')+'"><span class="cp-store" style="margin-left:-2px">'+(BY?'CP':'BY')+'</span><span>Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</span></a>' : '')
       + '<div class="foot"><div>'+esc(me.name)+'</div><button type="button" id="cp-out">Log out</button></div>';
     var top = document.createElement('header'); top.className='cp-top';
@@ -84,7 +84,7 @@
     var menu = document.createElement('div'); menu.id='cp-menu'; menu.hidden=true;
     menu.style.cssText='position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0002;padding:6px;min-width:220px';
     menu.innerHTML = '<div class="mut small" style="padding:8px 10px">Logged in as <b>'+esc(me.name)+'</b></div>'
-      + (mgr ? '<a class="btn block" style="margin-top:4px" href="'+(BY?location.pathname:location.pathname+'?store=by')+'">Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</a><a class="btn block" style="margin-top:6px" href="../check.html">Data check</a>' : '')
+      + (mgr ? '<a class="btn block" style="margin-top:4px" href="'+(BY?location.pathname:location.pathname+'?store=by')+'">Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</a><a class="btn block" style="margin-top:6px" href="/check.html">Data check</a>' : '')
       + '<button class="btn block" style="margin-top:6px" type="button" id="cp-out2">Log out</button>';
     document.body.appendChild(menu);
     document.getElementById('cp-out2').onclick = function(){ CP.logout(); };
@@ -115,7 +115,7 @@
       CP.api('invPinCheck', name, pin).then(function(ok){
         if (!ok) throw new Error('Name or PIN is wrong.');
         localStorage.setItem(ME_KEY, JSON.stringify(me));
-        try { localStorage.setItem('cp-inv-who', name); localStorage.setItem('cp-mpin-'+norm(name), pin); } catch(x){}
+        try { localStorage.setItem('cp-inv-who', name); localStorage.setItem('cp-inv-who-by', name); localStorage.setItem('cp-mpin-'+norm(name), pin); } catch(x){}
         location.reload();
       }).catch(function(x){ me=null; b.disabled=false; b.textContent='Log in'; e.textContent = /log in again/i.test(x.message) ? 'Name or PIN is wrong.' : x.message; pn.value=''; pn.focus(); });
     };
@@ -125,5 +125,37 @@
     shell();
     try { CP._p.run(me); } catch(e){ console.error(e); }
   }
-  if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  /* CP.wrap – puts the same menu around an older page that has its own header and logic
+     (Count, Order, Lists as sent, Data check, goods-receiving checklist).
+     o = {id, title, login:true|false, fixed:{'.foot':0,'#up':84}}  fixed = the page's own bars fixed to the
+     bottom (selector: its normal distance from the bottom in px) – lifted above the phone tabs, moved right of the PC menu.
+     login:false (checklist opened from WhatsApp): no login asked; the menu only shows when someone is logged in. */
+  CP.wrap = function(o){
+    CP._p = o;
+    function go(){
+      if (!me) { if (o.login !== false) login(); return; }
+      var mgr = CP.isAdm();
+      var side = document.createElement('nav'); side.className='cp-side'; side.setAttribute('aria-label','Menu');
+      side.innerHTML = '<div class="brand"><span class="cp-logo">CP</span><span>China Palace<small>Ordering'+(BY?' · Bao Ying':'')+'</small></span></div>'
+        + navHtml()
+        + (mgr ? '<div class="sec">Manager</div><a href="/check.html"'+(o.id==='check'?' class="on"':'')+'>'+I.check+'<span>Data check</span></a><a href="/order.html?v=sub"'+(o.id==='arch'?' class="on"':'')+'>'+I.arch+'<span>Lists as sent</span></a>'
+               + '<a href="'+(BY?location.pathname:location.pathname+'?store=by')+'"><span class="cp-store" style="margin-left:-2px">'+(BY?'CP':'BY')+'</span><span>Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</span></a>' : '')
+        + '<div class="foot"><div>'+esc(me.name)+'</div><button type="button" id="cp-out">Log out</button></div>';
+      var tabs = document.createElement('nav'); tabs.className='cp-tabs'; tabs.setAttribute('aria-label','Menu'); tabs.innerHTML = navHtml();
+      document.body.insertBefore(side, document.body.firstChild);
+      document.body.appendChild(tabs);
+      document.body.classList.add('cp-wrapped'); if (o.dark) document.body.classList.add('cp-dark');
+      document.getElementById('cp-out').onclick = function(){ CP.logout(); };
+      var pb = parseFloat(getComputedStyle(document.body).paddingBottom) || 0, css = '@media (max-width:899px){body.cp-wrapped{padding-bottom:calc('+(pb+64)+'px + env(safe-area-inset-bottom))}';
+      var fx = o.fixed || {};
+      Object.keys(fx).forEach(function(sel){ css += 'body.cp-wrapped '+sel+'{bottom:calc('+(fx[sel]+64)+'px + env(safe-area-inset-bottom))}body.cp-kb '+sel+'{bottom:'+fx[sel]+'px}'; });
+      css += '}@media (min-width:900px){' + Object.keys(fx).map(function(sel){ return 'body.cp-wrapped '+sel; }).join(',') + (Object.keys(fx).length ? '{left:var(--cp-side)}' : '') + '}';
+      var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+      /* phone: hide the tabs while the keyboard is open (typing a number), like the page hides its own bar */
+      document.addEventListener('focusin', function(e){ if (e.target.matches && e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select')) document.body.classList.add('cp-kb'); });
+      document.addEventListener('focusout', function(){ setTimeout(function(){ var a=document.activeElement; if (!(a && a.matches && a.matches('input,textarea,select'))) document.body.classList.remove('cp-kb'); }, 50); });
+    }
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go();
+  };
+  if ('serviceWorker' in navigator && /^\/app\//.test(location.pathname)) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();

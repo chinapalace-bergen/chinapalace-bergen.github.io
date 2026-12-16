@@ -1,0 +1,49 @@
+/* shell.css – the menu that is the same on every China Palace ordering page (16.12.2026).
+   Phone (<900px): bottom tabs.  Computer (>=900px): dark left menu.  Also: login box, toast.
+   Only cp-* names, so it can be added to the older pages without changing their own look. */
+:root{--cp-brand:#c3242b;--cp-side:232px;--cp-tab:64px;
+  --cp-card:#fff;--cp-ink:#1a1817;--cp-mut:#6b665f;--cp-line:#e5e1db;--cp-by:#ffe600;
+  --cp-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.cp-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top));background:var(--cp-card);border-bottom:1px solid var(--cp-line);font-family:var(--cp-font)}
+.cp-top h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-logo{width:32px;height:32px;border-radius:8px;background:var(--cp-brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;flex:0 0 auto;font-family:var(--cp-font)}
+.cp-me{border:1px solid var(--cp-line);background:var(--cp-card);color:var(--cp-ink);border-radius:20px;height:36px;padding:0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+.cp-store{background:var(--cp-by);color:#1a1817;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800}
+.cp-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--cp-card);border-top:1px solid var(--cp-line);padding-bottom:env(safe-area-inset-bottom);font-family:var(--cp-font)}
+.cp-tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--cp-tab);text-decoration:none;color:var(--cp-mut);font-size:12px;font-weight:600;position:relative}
+.cp-tabs a svg{width:24px;height:24px}
+.cp-tabs a.on{color:var(--cp-brand)}
+.cp-tabs a .dot,.cp-side a .dot{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--cp-brand);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;font-style:normal}
+body.cp-kb .cp-tabs{display:none}
+.cp-side{display:none}
+@media (min-width:900px){
+  .cp-top,.cp-tabs{display:none}
+  body.cp-wrapped{padding-left:var(--cp-side)}
+  .cp-side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:var(--cp-side);background:#1a1817;color:#e9e4dd;padding:18px 12px;z-index:20;font:16px/1.45 var(--cp-font);overflow-y:auto}
+  .cp-side .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:700;font-size:15px;line-height:1.2}
+  .cp-side .brand small{display:block;font-weight:400;color:#a39d96;font-size:12px}
+  .cp-side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;text-decoration:none;color:#d8d2ca;font-weight:600;font-size:15px;position:relative;margin-bottom:2px}
+  .cp-side a svg{width:20px;height:20px;flex:0 0 auto}
+  .cp-side a:hover{background:#2a2725}
+  .cp-side a.on{background:var(--cp-brand);color:#fff}
+  .cp-side a .dot{position:static;margin-left:auto}
+  .cp-side .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8d867e;padding:16px 12px 6px}
+  .cp-side .foot{position:static;margin-top:auto;border-top:1px solid #33302d;padding:12px 8px 0;font-size:14px;background:none;display:block}
+  .cp-side .foot button{background:none;border:0;color:#a39d96;padding:4px 0;cursor:pointer;font-size:13px}
+}
+/* dark phones: the older pages follow dark mode, so the tabs do too there */
+@media (prefers-color-scheme:dark){body.cp-wrapped.cp-dark .cp-tabs{--cp-card:#1e1c1b;--cp-line:#33302d;--cp-mut:#a39d96}}
+/* login */
+#cp-login{position:fixed;inset:0;z-index:100;background:#f5f4f2;display:flex;align-items:center;justify-content:center;padding:20px;font:16px/1.45 var(--cp-font);color:var(--cp-ink);color-scheme:light}
+#cp-login form{background:#fff;border:1px solid var(--cp-line);border-radius:16px;padding:24px;width:min(380px,100%)}
+#cp-login h2{margin:12px 0 4px;font-size:22px}
+#cp-login .mut{color:var(--cp-mut)}#cp-login .small{font-size:13px}
+#cp-login label{display:block;font-size:13px;font-weight:700;color:var(--cp-mut);margin:14px 0 6px}
+#cp-login input{width:100%;height:48px;border:1px solid #cfcac3;border-radius:10px;padding:0 12px;font-size:18px;background:#fff;color:#1a1817;box-sizing:border-box}
+#cp-login input.pin{letter-spacing:8px;text-align:center;font-size:24px}
+#cp-login .err{color:var(--cp-brand);font-size:14px;min-height:20px;margin-top:8px}
+#cp-login .btn,#cp-menu .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--cp-line);background:#fff;color:var(--cp-ink);font:700 15px var(--cp-font);text-decoration:none;cursor:pointer;margin-top:12px;box-sizing:border-box}
+#cp-login .btn.brand{background:var(--cp-brand);color:#fff;border-color:var(--cp-brand)}
+#cp-menu{font-family:var(--cp-font);color:var(--cp-ink)}#cp-menu .mut{color:var(--cp-mut)}#cp-menu .small{font-size:13px}
+.toast#cp-toast{position:fixed;left:50%;bottom:calc(var(--cp-tab) + 20px);transform:translateX(-50%);background:#1a1817;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none}
+@media (min-width:900px){.toast#cp-toast{bottom:24px}}
