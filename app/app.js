@@ -17,6 +17,7 @@
     recv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></svg>',
+    gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>'
   };
   var q = BY ? '?store=by' : '';   // absolute paths: the same menu works on /app/ pages and on the pages in the site root
@@ -25,7 +26,8 @@
     {id:'count', label:'Count', href:'/inventory.html'+q, icon:I.count},
     {id:'order', label:'Order', href:'/order2.html'+q, icon:I.order},
     {id:'recv',  label:'Receive', href:'/app/deliveries.html'+q, icon:I.recv},
-    {id:'cal',   label:'Calendar', href:'/app/calendar.html'+q, icon:I.cal}   /* 16.12.2026 delivery calendar */
+    {id:'cal',   label:'Calendar', href:'/app/calendar.html'+q, icon:I.cal},   /* 16.12.2026 delivery calendar */
+    {id:'settings', label:'Settings', href:'/app/settings.html'+q, icon:I.gear}   // 16.12: My PIN / account for everyone, People & PINs for Ran/Charlotte
   ];
   var CP = window.CP = {
     esc:esc, norm:norm, BY:BY,
@@ -87,6 +89,7 @@
     menu.style.cssText='position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0002;padding:6px;min-width:220px';
     menu.innerHTML = '<div class="mut small" style="padding:8px 10px">Logged in as <b>'+esc(me.name)+'</b></div>'
       + (mgr ? '<a class="btn block" style="margin-top:4px" href="'+(BY?location.pathname:location.pathname+'?store=by')+'">Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</a><a class="btn block" style="margin-top:6px" href="/check.html">Data check</a>' : '')
+      + '<a class="btn block" style="margin-top:6px" href="/app/settings.html'+q+'">⚙ Settings · PIN'+(mgr?'s':'')+'</a>'
       + '<button class="btn block" style="margin-top:6px" type="button" id="cp-out2">Log out</button>';
     document.body.appendChild(menu);
     document.getElementById('cp-out2').onclick = function(){ CP.logout(); };
@@ -94,6 +97,46 @@
     document.addEventListener('click', function(ev){ if (!menu.hidden && !menu.contains(ev.target)) menu.hidden = true; });
   }
   CP.badge = function(b){ document.querySelectorAll('.cp-tabs, .cp-side').forEach(function(n){ n.querySelectorAll('a[data-nav]').forEach(function(a){ var d=a.querySelector('.dot'); var v=b[a.dataset.nav]; if(v){ if(!d){d=document.createElement('b');d.className='dot';a.appendChild(d);} d.textContent=v; } else if(d) d.remove(); }); }); };
+  /* 16.12: Forgot PIN – a 6-digit code is e-mailed to the address Ran/Charlotte saved for this person (Settings → People) */
+  function forgot(name0){
+    var w = document.getElementById('cp-login'); if (!w) return;
+    var f = w.querySelector('form'), st = 1, nm = name0 || '';
+    function raw(fn, a){ return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:fn, args:[a]})}).then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.error||'Server error'); return j.result; }); }
+    function draw(info){
+      f.innerHTML = '<span class="cp-logo" style="width:44px;height:44px;font-size:16px">CP</span><h2>Forgot PIN</h2>'
+        + (st===1 ? '<div class="mut small">We send a code to your e-mail.</div><label for="fg-n">Your name</label><input id="fg-n" autocomplete="username" value="'+esc(nm)+'">'
+                  : '<div class="mut small">'+esc(info||'')+'</div><label for="fg-c">Code from the e-mail</label><input id="fg-c" class="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">'
+                    + '<label for="fg-p">New PIN (4 digits)</label><input id="fg-p" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">'
+                    + '<label for="fg-p2">New PIN again</label><input id="fg-p2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">')
+        + '<div class="err" id="fg-e"></div><button class="btn brand block" id="fg-b">'+(st===1?'Send code':'Save new PIN')+'</button>'
+        + '<button type="button" id="fg-x" style="margin-top:12px;background:none;border:0;color:var(--mut,#6b665f);font-weight:600;font-size:15px;padding:6px 0;cursor:pointer">← Back to log in</button>';
+      f.querySelector('#fg-x').onclick = function(){ w.remove(); login(); };
+      var e = f.querySelector('#fg-e'), b = f.querySelector('#fg-b');
+      f.onsubmit = function(ev){
+        ev.preventDefault(); e.textContent='';
+        if (st===1) {
+          nm = f.querySelector('#fg-n').value.trim().replace(/\s+/g,' '); if (!nm) { e.textContent='Write your name.'; return; }
+          b.disabled=true; b.textContent='Sending…';
+          raw('accForgot', {name:nm}).then(function(r){
+            if (!r.sent) { e.textContent='We have no e-mail for '+nm+'. Ask Ran or Charlotte for a new PIN.'; b.disabled=false; b.textContent='Send code'; return; }
+            st=2; draw('Code sent to '+r.to+'. Check your e-mail (also spam). Valid 15 min.');
+          }).catch(function(x){ e.textContent=x.message; b.disabled=false; b.textContent='Send code'; });
+        } else {
+          var c=f.querySelector('#fg-c').value.replace(/\D/g,''), p1=f.querySelector('#fg-p').value.replace(/\D/g,''), p2=f.querySelector('#fg-p2').value.replace(/\D/g,'');
+          if (c.length!==6) { e.textContent='The code has 6 digits.'; return; }
+          if (p1.length!==4) { e.textContent='The new PIN has 4 digits.'; return; }
+          if (p1!==p2) { e.textContent='The two PINs are not the same.'; return; }
+          b.disabled=true; b.textContent='Saving…';
+          raw('accReset', {name:nm, code:c, nw:p1}).then(function(){
+            me = {name:nm.charAt(0).toUpperCase()+nm.slice(1), pin:p1};
+            return CP.api('invPinCheck', me.name, p1).then(function(ok){ if(!ok) throw new Error('Saved, but log in failed. Try to log in.'); localStorage.setItem(ME_KEY, JSON.stringify(me)); try{localStorage.setItem('cp-inv-who', me.name);localStorage.setItem('cp-mpin-'+norm(me.name), p1);}catch(x){} location.reload(); });
+          }).catch(function(x){ me=null; e.textContent=x.message; b.disabled=false; b.textContent='Save new PIN'; });
+        }
+      };
+      var first = f.querySelector('input'); if (first) first.focus();
+    }
+    draw();
+  }
   function login(){
     if (document.getElementById('cp-login')) return;
     var w = document.createElement('div'); w.className='login'; w.id='cp-login';
@@ -102,8 +145,10 @@
       + '<label for="lg-n">Your name</label><input id="lg-n" autocomplete="username" value="'+esc(last && last!=='*' ? last : '')+'" placeholder="e.g. Kateryna">'
       + '<label for="lg-p">Your PIN</label><input id="lg-p" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••">'
       + '<div class="err" id="lg-e"></div><button class="btn brand block" id="lg-b">Log in</button>'
-      + '<div class="mut small" style="margin-top:12px">New staff: your first PIN is 8888. Forgot it? Ask Ran or Charlotte.</div></form>';
+      + '<button type="button" class="lnk" id="lg-f" style="margin-top:12px;background:none;border:0;color:var(--brand,#c3242b);font-weight:700;font-size:15px;padding:6px 0;cursor:pointer">Forgot PIN?</button>'
+      + '<div class="mut small" style="margin-top:6px">New staff: your first PIN is 8888 (or the PIN in your welcome e-mail).</div></form>';
     document.body.appendChild(w);
+    w.querySelector('#lg-f').onclick = function(){ forgot(w.querySelector('#lg-n').value.trim()); };
     var n = w.querySelector('#lg-n'), pn = w.querySelector('#lg-p'), e = w.querySelector('#lg-e'), b = w.querySelector('#lg-b');
     (n.value ? pn : n).focus();
     w.querySelector('form').onsubmit = function(ev){
@@ -115,7 +160,7 @@
       b.disabled = true; b.textContent = 'Checking…'; e.textContent='';
       me = {name:name, pin:pin};
       CP.api('invPinCheck', name, pin).then(function(ok){
-        if (!ok) throw new Error('Name or PIN is wrong.');
+        if (!ok) throw new Error('Name or PIN is wrong. Forgot it? Tap "Forgot PIN?" below.');
         localStorage.setItem(ME_KEY, JSON.stringify(me));
         try { localStorage.setItem('cp-inv-who', name); localStorage.setItem('cp-inv-who-by', name); localStorage.setItem('cp-mpin-'+norm(name), pin); } catch(x){}
         location.reload();
