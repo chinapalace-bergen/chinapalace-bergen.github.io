@@ -43,6 +43,8 @@ h2.today{color:var(--red)}
 .tabs{display:flex;gap:2px;max-width:820px;margin:6px auto 0}.tabs a{flex:1;text-align:center;padding:8px 4px;border-bottom:3px solid transparent;font-weight:600;color:var(--mut);text-decoration:none}.tabs a.on{color:var(--ink);border-color:var(--red)}
 .q{text-align:right;white-space:nowrap;cursor:pointer}.q .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.q .u{font-size:12px;color:var(--mut)}
 .q .ask{display:block;font-size:12px;color:var(--mut)}
+.note{margin-top:4px;padding:3px 8px;border-radius:6px;background:#fff4d6;color:#6b4800;font-size:13px;line-height:1.35}
+.note.bad{background:#fde2e1;color:#9b0000;border:1px solid #f3a3a0}
 .why{grid-column:2/-1;font-size:12px;color:var(--blue);display:none}.ln.open .why{display:block}
 .bt{display:flex;flex-direction:column;gap:2px;grid-row:span 2}.tick{height:38px;min-width:76px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px}.skp{height:26px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
 .ln.skip .tick{background:#f1eee9;border-color:var(--line);color:var(--mut)}
@@ -190,6 +192,14 @@ function prodBox(l){const al=othList(l).filter(x=>x.nm);if(!al.length)return '';
   const row=(s,no,nm,me,img)=>'<div class="pr'+(me?' me':'')+'">'+pic(s,no,img)+'<b>'+esc(me?T('orderthis'):T('alsothis'))+'</b> '+esc(supName(s).replace(' (Grønthallen)',''))+' '+esc(no)+' · '+esc(nm)+'</div>';
   const own=row(supKey(l.sup),l.art||'',selfNm(l)||l.nm,ms==supKey(l.sup),l.img);
   return '<div class="prods"><div class="ph">'+esc(T('prods',{n:al.length+1}))+'</div>'+own+al.map(o=>row(o.s,o.no,o.nm,ms==o.s&&ms!=supKey(l.sup))).join('')+'</div>'}
+const UNITW={kg:'kg',kilo:'kg',g:'g',gram:'g',stk:'stk',pcs:'stk',pc:'stk',piece:'stk',pieces:'stk',stykk:'stk',pk:'pk',pack:'pk',package:'pk',pakke:'pk',btl:'btl',bottle:'btl',flaske:'btl',can:'can',kanne:'can',bag:'bag',sekk:'sekk',sack:'sekk',box:'krt',boxes:'krt',krt:'krt',kartong:'krt',kasse:'krt',roll:'roll',rolls:'roll',l:'l',liter:'l',litre:'l'};
+function unitOf(t){const m=String(t||'').toLowerCase().match(/[a-zæøå]+/g)||[];for(const w of m)if(UNITW[w])return UNITW[w];return ''}
+function noteHTML(l){const seen={},out=[];
+  [l.ask,l.sa,l.cn].forEach(o=>{if(!o||!o.n)return;const n=String(o.n).trim();if(!n||seen[n])return;seen[n]=1;
+    const nu=unitOf(n),bu=unitOf(String(l.u||'').split('(')[0]);
+    const bad=nu&&bu&&nu!==bu&&!/counted|converted/i.test(n);
+    out.push('<div class="note'+(bad?' bad':'')+'">📝 '+esc(o.who||'?')+': '+esc(n)+(bad?' <b>⚠ unit is '+esc(nu)+', list unit is '+esc(l.u)+' – check before ordering</b>':'')+'</div>')});
+  return out.join('')}
 function lineHTML(l){
   const q=qty(l),u=l.u||'';const ageD=l.stT?Math.floor((Date.now()-l.stT)/864e5):null;
   let sub=[];if(l.st!=null&&l.st!=='')sub.push(T('stock',{s:num(l.st)})+(l.stWho?' · '+esc(l.stWho):'')+(ageD!=null?' · '+(ageD<1?T('now'):'<span class="'+(ageD>7?'warn':'')+'">'+T('ago',{n:ageD})+'</span>'):''));
@@ -197,11 +207,13 @@ function lineHTML(l){
   let nums='';if(l.art)nums+='<button class="epd" data-c="'+esc(l.art)+'">'+esc(supName(supKey(l.sup)).replace(' (Grønthallen)',''))+' '+esc(l.art)+'</button>';
   othList(l).forEach(o=>{nums+='<button class="epd oth" data-c="'+esc(o.no||o.raw)+'">'+esc(o.no?supName(o.s).replace(' (Grønthallen)','')+' '+o.no:o.raw)+'</button>'});
   const ch=(l.sup=='Encon F&G'&&/m[åa]kestad/i.test(l.oth||''))?' <span class="mut">· '+esc(T('cheaper',{o:'Måkestad'}))+'</span>':'';
-  const ask=l.ask&&l.ask.q>0?'<span class="ask">'+esc(T('asked',{w:l.ask.who||'?',q:num(l.ask.q)}))+'</span>':'';
+  const A=(l.ask&&l.ask.q>0)?l.ask:((l.sa&&l.sa.q>0)?l.sa:null);
+  const ask=A?'<span class="ask">'+esc(T('asked',{w:A.who||'?',q:num(A.q)+(u?' '+u:'')}))+'</span>':'';
+  const nt=noteHTML(l);
   const why=l.why=='veg'?'veg model (use until next delivery × buffer − stock)':l.why;
   return '<div class="ln'+(l.done?' done':' todo')+(l.done&&l.done.skip?' skip':'')+'" data-id="'+esc(l.id)+'" data-day="'+l.day+'">'+
    (l.img?'<img class="pic" loading="lazy" src="'+esc(String(l.img).replace(/([?&])m=6&?/,'$1'))+'" onerror="this.style.visibility=\'hidden\'">':'<span class="pic"></span>')+
-   '<div><div class="nm">'+esc(selfNm(l)||l.nm)+'</div>'+(selfNm(l)?'<div class="zh">'+esc(T('inlist',{n:l.nm}))+'</div>':(l.zh?'<div class="zh">'+esc(l.zh)+'</div>':''))+'</div>'+
+   '<div><div class="nm">'+esc(selfNm(l)||l.nm)+'</div>'+(selfNm(l)?'<div class="zh">'+esc(T('inlist',{n:l.nm}))+'</div>':(l.zh?'<div class="zh">'+esc(l.zh)+'</div>':''))+nt+'</div>'+
    '<div class="q"><span class="n">'+num(q)+'</span> <span class="u">'+esc(u)+'</span>'+ask+'</div>'+
    '<div class="bt"><button class="tick">'+esc(l.done?(l.done.skip?T('skip_on'):T('done')):T('tick'))+'</button>'+(l.done?'':'<button class="skp">'+esc(T('skip'))+'</button>')+'</div>'+
    '<div class="sub">'+nums+'<br>'+sub.join(' · ')+'</div>'+
