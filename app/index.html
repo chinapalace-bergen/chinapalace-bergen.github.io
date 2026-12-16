@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+<script src="../config.js?v=4"></script>
+<script src="app.js?v=1"></script>
+<title>Today · CP Ordering</title>
+</head>
+<body>
+<main id="page"><div class="wrap">
+  <div class="page-h"><div><h2 id="hi">Today</h2><div class="sub" id="date"></div></div><button class="btn" id="rf" type="button">↻ Refresh</button></div>
+  <div class="grid c3" id="cards">
+    <section class="card" id="c-order"><h3>Order</h3><div class="skel"></div><div class="skel" style="width:60%"></div></section>
+    <section class="card" id="c-recv"><h3>Receive</h3><div class="skel"></div><div class="skel" style="width:60%"></div></section>
+    <section class="card" id="c-count"><h3>Count</h3><div class="skel"></div></section>
+  </div>
+  <p class="mut small" id="inst" style="margin-top:18px"></p>
+</div></main>
+<script>
+CP.page({id:'today', title:'Today', run:function(me){
+  var $=function(i){return document.getElementById(i)}, esc=CP.esc, WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var now=new Date(), h=now.getHours();
+  $('hi').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+me.name.split(' ')[0];
+  $('date').textContent=WD[now.getDay()]+' '+now.getDate()+'.'+(now.getMonth()+1)+'.'+now.getFullYear()+(CP.BY?' · Bao Ying':' · China Palace');
+  function d(k){return new Date(k+'T12:00:00')}
+  function dl(k,today){var x=d(k),diff=Math.round((x-d(today))/864e5);return diff===0?'today':diff===1?'tomorrow':diff===-1?'yesterday':WS[x.getDay()]+' '+x.getDate()+'.'+(x.getMonth()+1)}
+  function kr(n){return Math.round(n).toLocaleString('nb-NO').replace(/ /g,' ')+' kr'}
+  var name=CP.norm(me.name), mgr=CP.isAdm();
+
+  /* ---- Order card: lines the system says I should order ---- */
+  function order(r){
+    var mine=r.lines.filter(function(l){return CP.norm(l.who)===name && !l.done});
+    var el=$('c-order');
+    if(!mine.length){el.className='card green';el.innerHTML='<h3>Order</h3><div class="big">0<small>nothing for you to order</small></div><a class="btn block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open order list</a>';return 0}
+    var days={};mine.forEach(function(l){(days[l.day]=days[l.day]||[]).push(l)});
+    var ks=Object.keys(days).sort(),k0=ks[0],first=days[k0],due=k0<=r.today;
+    var sup={};first.forEach(function(l){var s=sup[l.sup]||(sup[l.sup]={n:0,v:0});s.n++;s.v+=(+l.price||0)*(+l.sys||0)});
+    el.className='card '+(due?'red':'blue');
+    el.innerHTML='<h3>Order '+dl(k0,r.today)+'</h3><div class="big">'+first.length+'<small>items</small></div>'
+      +'<ul class="rows">'+Object.keys(sup).sort(function(a,b){return sup[b].n-sup[a].n}).map(function(s){return '<li><span>'+esc(s)+'</span><span class="mut">'+sup[s].n+' · ≈ '+kr(sup[s].v)+'</span></li>'}).join('')+'</ul>'
+      +(ks[1]?'<div class="mut small" style="margin-top:8px">Next: '+dl(ks[1],r.today)+' · '+days[ks[1]].length+' items</div>':'')
+      +'<a class="btn '+(due?'brand':'primary')+' block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open order list</a>';
+    return due?first.length:0;
+  }
+  /* ---- Receive card ---- */
+  function recv(r){
+    var L=r.list.filter(function(x){return CP.BY?x.store==='BY':true});
+    var todo=L.filter(function(x){return x.status!=='received'&&x.status!=='autoclosed'&&x.date<=r.today}), soon=L.filter(function(x){return x.date>r.today});
+    var el=$('c-recv');el.className='card '+(todo.length?'red':'green');
+    el.innerHTML='<h3>Receive</h3><div class="big">'+todo.length+'<small>'+(todo.length===1?'delivery':'deliveries')+' not checked</small></div>'
+      +'<ul class="rows">'+todo.slice(0,4).map(function(x){return '<li><a href="../mottak.html?d='+encodeURIComponent(x.id)+'"><span>'+esc(x.sup)+' <span class="pill '+(x.store==='BY'?'by':'grey')+'">'+esc(x.store)+'</span></span><span class="mut">'+dl(x.date,r.today)+' ›</span></a></li>'}).join('')
+      +(todo.length>4?'<li><span class="mut">+ '+(todo.length-4)+' more</span><span></span></li>':'')+'</ul>'
+      +(soon.length?'<div class="mut small" style="margin-top:8px">Coming: '+soon.map(function(x){return esc(x.sup)+' ('+x.store+') '+dl(x.date,r.today)}).join(', ')+'</div>':'')
+      +'<a class="btn '+(todo.length?'brand':'primary')+' block" href="deliveries.html'+(CP.BY?'?store=by':'')+'">All deliveries</a>';
+    return todo.length;
+  }
+  /* ---- Count card: team count day ---- */
+  function count(){
+    var cday=CP.BY?1:5, dd=(cday-now.getDay()+7)%7, next=new Date(now.getTime()+dd*864e5);
+    var el=$('c-count');el.className='card '+(dd===0?'red':'');
+    el.innerHTML='<h3>Count</h3><div class="big">'+(dd===0?'Today':dd===1?'Tomorrow':WS[cday])+'<small>'+(CP.BY?'weekly count (Monday)':'team count (Friday)')+'</small></div>'
+      +'<div class="mut small" style="margin-top:8px">'+(dd===0?'Count your list today.':'Next count '+WS[cday]+' '+next.getDate()+'.'+(next.getMonth()+1)+' · in '+dd+' days.')+' Vegetables are counted before each veg order.</div>'
+      +'<a class="btn '+(dd===0?'brand':'primary')+' block" href="../inventory.html'+(CP.BY?'?store=by':'')+'">Open my count list</a>';
+    return dd===0?'!':0;
+  }
+  var B={};
+  function load(fresh){
+    B.count=count();CP.badge(B);
+    CP.api('planGetData', CP.BY?{store:'BY'}:{}).then(function(r){B.order=order(r);CP.badge(B)}).catch(function(e){$('c-order').innerHTML='<h3>Order</h3><div class="mut">Could not load: '+esc(e.message)+'</div>'});
+    CP.api('dlvList',{days:30,fresh:!!fresh}).then(function(r){B.recv=recv(r);CP.badge(B)}).catch(function(e){$('c-recv').innerHTML='<h3>Receive</h3><div class="mut">Could not load: '+esc(e.message)+'</div>'});
+  }
+  load(false);
+  $('rf').onclick=function(){load(true);CP.toast('Refreshing…')};
+  var ios=/iphone|ipad/i.test(navigator.userAgent), standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!standalone)$('inst').innerHTML='📲 <b>Install as an app:</b> '+(ios?'tap Share <b>⎋</b> → <b>Add to Home Screen</b>.':'in Chrome / Edge open the menu <b>⋮</b> → <b>Install app</b> (Android: <b>Add to home screen</b>). On a Mac in Safari: <b>File → Add to Dock</b>.');
+}});
+</script>
+</body>
+</html>

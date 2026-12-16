@@ -1,0 +1,129 @@
+/* app.js – the shared shell for every China Palace ordering page (16.12.2026).
+   Menu (phone: bottom tabs, computer: left menu), personal login (name + own PIN, once per device),
+   store CP / BY for managers, and one way to talk to the Google back end.
+   A page includes:  <link rel="stylesheet" href="app.css"> <script src="../config.js"></script> <script src="app.js"></script>
+   and defines  CP.page({id:'today', title:'Today', run: function(me){ ... }})  */
+(function(){
+  var API = window.CP_API_URL, ME_KEY = 'cp-me-v1';
+  var ADM = ['ran','charlotte'], BAR = ['iacob','mladen'];
+  var norm = function(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase(); };
+  var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  var me = null; try { me = JSON.parse(localStorage.getItem(ME_KEY)||'null'); } catch(e){}
+  var BY = /[?&]store=by\b/i.test(location.search);
+  var I = {
+    today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+    count:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11h6M9 15h4"/></svg>',
+    order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>',
+    recv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+    arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>'
+  };
+  var q = BY ? '?store=by' : '';
+  var NAV = [
+    {id:'today', label:'Today', href:'index.html'+q, icon:I.today},
+    {id:'count', label:'Count', href:'../inventory.html'+q, icon:I.count},
+    {id:'order', label:'Order', href:'../order2.html'+q, icon:I.order},
+    {id:'recv',  label:'Receive', href:'deliveries.html'+q, icon:I.recv}
+  ];
+  var CP = window.CP = {
+    esc:esc, norm:norm, BY:BY,
+    me:function(){ return me; },
+    isAdm:function(){ return !!me && ADM.indexOf(norm(me.name))>=0; },
+    isBar:function(){ return !!me && BAR.indexOf(norm(me.name))>=0; },
+    /* call the Google back end: CP.api('dlvList', {days:30}).then(...) */
+    api:function(fn){
+      var args = Array.prototype.slice.call(arguments,1);
+      var body = JSON.stringify({fn:fn, args:args, who:me&&me.name, ppin:me&&me.pin, pin:localStorage.getItem('cp-pin')||''});
+      var tries = 0;
+      function go(){
+        var ac = window.AbortController ? new AbortController() : null, t = ac && setTimeout(function(){ ac.abort(); }, 45000);
+        return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow', signal:ac&&ac.signal})
+          .then(function(r){ return r.text(); })
+          .then(function(x){
+            if (t) clearTimeout(t);
+            var j; try { j = JSON.parse(x); } catch(e){ throw new Error('The server did not answer. Try again.'); }
+            if (j.pinWrong) { CP.logout(true); throw new Error('Please log in again.'); }
+            if (!j.ok) throw new Error(j.error||'Server error');
+            return j.result;
+          }, function(e){
+            if (t) clearTimeout(t);
+            if (tries++ < 1) return new Promise(function(r){ setTimeout(r,1500); }).then(go);
+            throw new Error('No connection. Check the internet and try again.');
+          });
+      }
+      return go();
+    },
+    toast:function(m){ var t=document.getElementById('cp-toast'); if(!t)return; t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';},2500); },
+    logout:function(silent){ localStorage.removeItem(ME_KEY); me=null; if(!silent) location.reload(); else login(); },
+    page:function(p){ CP._p = p; if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start(); }
+  };
+  function navHtml(cls, badge){
+    return NAV.map(function(n){
+      return '<a href="'+n.href+'" class="'+(n.id===CP._p.id?'on':'')+'"'+(n.id===CP._p.id?' aria-current="page"':'')+' data-nav="'+n.id+'">'+n.icon+'<span>'+n.label+'</span>'+(badge&&badge[n.id]?'<b class="dot">'+badge[n.id]+'</b>':'')+'</a>';
+    }).join('');
+  }
+  function shell(){
+    var p = CP._p, main = document.getElementById('page');
+    document.title = p.title + ' · CP Ordering';
+    var side = document.createElement('nav'); side.className='cp-side'; side.setAttribute('aria-label','Menu');
+    var mgr = CP.isAdm();
+    side.innerHTML = '<div class="brand"><span class="cp-logo">CP</span><span>China Palace<small>Ordering'+(BY?' · Bao Ying':'')+'</small></span></div>'
+      + navHtml()
+      + (mgr ? '<div class="sec">Manager</div><a href="../check.html">'+I.check+'<span>Data check</span></a><a href="../order.html?v=sub">'+I.arch+'<span>Lists as sent</span></a>'
+             + '<a href="'+(BY?location.pathname:location.pathname+'?store=by')+'"><span class="cp-store" style="margin-left:-2px">'+(BY?'CP':'BY')+'</span><span>Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</span></a>' : '')
+      + '<div class="foot"><div>'+esc(me.name)+'</div><button type="button" id="cp-out">Log out</button></div>';
+    var top = document.createElement('header'); top.className='cp-top';
+    top.innerHTML = '<span class="cp-logo">CP</span><h1>'+esc(p.title)+'</h1>'+(BY?'<span class="cp-store">BY</span>':'')+'<button class="cp-me" id="cp-me" type="button">'+esc(me.name)+' ▾</button>';
+    var tabs = document.createElement('nav'); tabs.className='cp-tabs'; tabs.setAttribute('aria-label','Menu'); tabs.innerHTML = navHtml();
+    var toast = document.createElement('div'); toast.className='toast'; toast.id='cp-toast';
+    document.body.insertBefore(side, document.body.firstChild);
+    document.body.insertBefore(top, side.nextSibling);
+    document.body.appendChild(tabs); document.body.appendChild(toast);
+    main.classList.add('cp-main');
+    document.getElementById('cp-out').onclick = function(){ CP.logout(); };
+    var menu = document.createElement('div'); menu.id='cp-menu'; menu.hidden=true;
+    menu.style.cssText='position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0002;padding:6px;min-width:220px';
+    menu.innerHTML = '<div class="mut small" style="padding:8px 10px">Logged in as <b>'+esc(me.name)+'</b></div>'
+      + (mgr ? '<a class="btn block" style="margin-top:4px" href="'+(BY?location.pathname:location.pathname+'?store=by')+'">Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</a><a class="btn block" style="margin-top:6px" href="../check.html">Data check</a>' : '')
+      + '<button class="btn block" style="margin-top:6px" type="button" id="cp-out2">Log out</button>';
+    document.body.appendChild(menu);
+    document.getElementById('cp-out2').onclick = function(){ CP.logout(); };
+    document.getElementById('cp-me').onclick = function(ev){ ev.stopPropagation(); menu.hidden = !menu.hidden; };
+    document.addEventListener('click', function(ev){ if (!menu.hidden && !menu.contains(ev.target)) menu.hidden = true; });
+  }
+  CP.badge = function(b){ document.querySelectorAll('.cp-tabs, .cp-side').forEach(function(n){ n.querySelectorAll('a[data-nav]').forEach(function(a){ var d=a.querySelector('.dot'); var v=b[a.dataset.nav]; if(v){ if(!d){d=document.createElement('b');d.className='dot';a.appendChild(d);} d.textContent=v; } else if(d) d.remove(); }); }); };
+  function login(){
+    if (document.getElementById('cp-login')) return;
+    var w = document.createElement('div'); w.className='login'; w.id='cp-login';
+    var last = localStorage.getItem('cp-inv-who')||'';
+    w.innerHTML = '<form autocomplete="off"><span class="cp-logo" style="width:44px;height:44px;font-size:16px">CP</span><h2>China Palace · Ordering</h2><div class="mut small">Log in once on this phone or computer.</div>'
+      + '<label for="lg-n">Your name</label><input id="lg-n" autocomplete="username" value="'+esc(last && last!=='*' ? last : '')+'" placeholder="e.g. Kateryna">'
+      + '<label for="lg-p">Your PIN</label><input id="lg-p" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••">'
+      + '<div class="err" id="lg-e"></div><button class="btn brand block" id="lg-b">Log in</button>'
+      + '<div class="mut small" style="margin-top:12px">New staff: your first PIN is 8888. Forgot it? Ask Ran or Charlotte.</div></form>';
+    document.body.appendChild(w);
+    var n = w.querySelector('#lg-n'), pn = w.querySelector('#lg-p'), e = w.querySelector('#lg-e'), b = w.querySelector('#lg-b');
+    (n.value ? pn : n).focus();
+    w.querySelector('form').onsubmit = function(ev){
+      ev.preventDefault();
+      var name = n.value.trim().replace(/\s+/g,' '), pin = pn.value.replace(/\D/g,'');
+      if (!name) { e.textContent='Write your name.'; return; }
+      if (pin.length!==4) { e.textContent='The PIN has 4 digits.'; return; }
+      name = name.charAt(0).toUpperCase() + name.slice(1);
+      b.disabled = true; b.textContent = 'Checking…'; e.textContent='';
+      me = {name:name, pin:pin};
+      CP.api('invPinCheck', name, pin).then(function(ok){
+        if (!ok) throw new Error('Name or PIN is wrong.');
+        localStorage.setItem(ME_KEY, JSON.stringify(me));
+        try { localStorage.setItem('cp-inv-who', name); localStorage.setItem('cp-mpin-'+norm(name), pin); } catch(x){}
+        location.reload();
+      }).catch(function(x){ me=null; b.disabled=false; b.textContent='Log in'; e.textContent = /log in again/i.test(x.message) ? 'Name or PIN is wrong.' : x.message; pn.value=''; pn.focus(); });
+    };
+  }
+  function start(){
+    if (!me) { login(); return; }
+    shell();
+    try { CP._p.run(me); } catch(e){ console.error(e); }
+  }
+  if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+})();

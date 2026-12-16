@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+<script src="../config.js?v=4"></script>
+<script src="app.js?v=1"></script>
+<title>Receive · CP Ordering</title>
+</head>
+<body>
+<main id="page"><div class="wrap">
+  <div class="page-h"><div><h2>Deliveries</h2><div class="sub">Every delivery note, newest first. Open one to check what arrived.</div></div><button class="btn" id="rf" type="button">↻ Refresh</button></div>
+  <div class="toolbar">
+    <span class="seg" id="store" role="group" aria-label="Store"><button data-s="">All</button><button data-s="CP">CP</button><button data-s="BY">BY</button></span>
+    <span class="seg" id="show" role="group" aria-label="Show"><button data-v="all">All</button><button data-v="todo">Not checked</button><button data-v="bad">Problems</button><button data-v="auto">Auto-closed</button></span>
+    <input class="search" id="q" type="search" placeholder="Search supplier, note no., name…" autocomplete="off" aria-label="Search">
+  </div>
+  <div id="banner"></div>
+  <div id="list"><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+  <button class="btn block" id="more" type="button" hidden>Show older deliveries</button>
+  <div class="mut small" id="upd" style="text-align:center;margin-top:14px"></div>
+</div></main>
+<script>
+CP.page({id:'recv', title:'Receive', run:function(me){
+  var $=function(i){return document.getElementById(i)}, esc=CP.esc, WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var STORE=CP.BY?'BY':(localStorage.getItem('cp-dlv-store')||''), VIEW='all', Q='', DAYS=30, R=null, C='cp-dlv-cache-v1';
+  var pc=window.matchMedia('(min-width:900px)');
+  function d(k){return new Date(k+'T12:00:00')}
+  function dayLabel(k,t){var x=d(k),diff=Math.round((x-d(t))/864e5),w=WS[x.getDay()]+' '+String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0');return diff===0?'Today · '+w:diff===1?'Tomorrow · '+w:diff===-1?'Yesterday · '+w:w}
+  function kind(x,t){if(x.status==='autoclosed')return 'auto';if(x.status==='received')return x.pb>0?'bad':'done';if(x.date>t)return 'soon';return 'todo'}
+  var COL={done:'green',bad:'amber',soon:'blue',todo:'red',auto:'grey'};
+  function status(x,k){
+    if(k==='done')return '<span class="pill green">✓ Checked</span>';
+    if(k==='bad')return '<span class="pill amber">⚠ '+x.pb+' problem'+(x.pb>1?'s':'')+(x.val?' · '+Math.abs(x.val)+' kr':'')+'</span>';
+    if(k==='soon')return '<span class="pill blue">Coming</span>';
+    if(k==='auto')return '<span class="pill grey" title="Nobody checked it within 7 days. Closed as received in full; not added to stock.">Not checked · closed</span>';
+    return '<span class="pill red">Not checked</span>';
+  }
+  function who(x){return x.by?esc(x.by)+(x.at?' · '+esc(x.at):''):''}
+  function notes(x){var n=x.notes?x.notes.split(', ').length:0;return (x.n?x.n+' item'+(x.n>1?'s':'')+' · ':'')+n+' note'+(n!==1?'s':'')}
+  function link(x){return '../mottak.html?d='+encodeURIComponent(x.id)}
+  function render(){
+    document.querySelectorAll('#store button').forEach(function(b){b.classList.toggle('on',b.dataset.s===STORE)});
+    document.querySelectorAll('#show button').forEach(function(b){b.classList.toggle('on',b.dataset.v===VIEW)});
+    if(!R)return;
+    var t=R.today,q=Q.trim().toLowerCase();
+    var L=R.list.filter(function(x){return !STORE||x.store===STORE});
+    var todo=L.filter(function(x){return kind(x,t)==='todo'});
+    CP.badge({recv:todo.length});
+    $('banner').innerHTML=todo.length?'<div class="banner red" role="button" tabindex="0" id="bt" style="cursor:pointer">'+todo.length+' deliver'+(todo.length>1?'ies':'y')+' not checked → show only these</div>':'<div class="banner green">✓ All deliveries checked</div>';
+    if($('bt'))$('bt').onclick=function(){VIEW='todo';render()};
+    if(VIEW!=='all')L=L.filter(function(x){return kind(x,t)===VIEW});
+    if(q)L=L.filter(function(x){return (x.sup+' '+x.store+' '+x.notes+' '+x.by+' '+x.date).toLowerCase().indexOf(q)>=0});
+    if(!L.length){$('list').innerHTML='<div class="empty">Nothing here.</div>';return}
+    var byDay={};L.forEach(function(x){(byDay[x.date]=byDay[x.date]||[]).push(x)});
+    var ks=Object.keys(byDay).sort().reverse(),h='';
+    if(pc.matches){
+      h='<table class="tbl"><thead><tr><th>Supplier</th><th>Store</th><th>Delivery notes</th><th class="num">Items</th><th>Status</th><th>Checked by</th></tr></thead><tbody>';
+      ks.forEach(function(k){
+        h+='<tr class="day"><td colspan="6">'+dayLabel(k,t)+'</td></tr>';
+        byDay[k].forEach(function(x){var kk=kind(x,t);
+          h+='<tr class="link" data-href="'+link(x)+'"><td><b>'+esc(x.sup)+'</b></td><td><span class="pill '+(x.store==='BY'?'by':'grey')+'">'+esc(x.store)+'</span></td><td class="mut">'+esc(x.notes)+'</td><td class="num">'+(x.n||'')+'</td><td>'+status(x,kk)+'</td><td class="mut">'+who(x)+'</td></tr>'});
+      });
+      h+='</tbody></table>';
+    } else {
+      h='<div class="list">';
+      ks.forEach(function(k){var a=byDay[k],nt=a.filter(function(x){return kind(x,t)==='todo'}).length;
+        h+='<div class="day"><span>'+dayLabel(k,t)+'</span><span>'+(nt?nt+' not checked':'')+'</span></div>';
+        a.forEach(function(x){var kk=kind(x,t);
+          h+='<a class="item '+COL[kk]+'" href="'+link(x)+'"><div class="t"><div class="n">'+esc(x.sup)+' <span class="pill '+(x.store==='BY'?'by':'grey')+'">'+esc(x.store)+'</span></div><div class="s">'+notes(x)+(x.notes?': '+esc(x.notes):'')+'</div>'+(x.by?'<div class="s">'+who(x)+'</div>':'')+'</div>'+status(x,kk)+'</a>'});
+      });
+      h+='</div>';
+    }
+    $('list').innerHTML=h;
+    $('more').hidden=DAYS>=180;
+    $('upd').textContent='Updated '+R.t.slice(11)+' · last '+R.days+' days';
+  }
+  $('list').addEventListener('click',function(e){var tr=e.target.closest('tr[data-href]');if(tr)location.href=tr.dataset.href});
+  pc.addEventListener&&pc.addEventListener('change',render);
+  function load(fresh){
+    CP.api('dlvList',{days:DAYS,fresh:!!fresh}).then(function(r){R=r;try{if(DAYS===30)localStorage.setItem(C,JSON.stringify(r))}catch(e){}render()})
+      .catch(function(e){if(!R)$('list').innerHTML='<div class="empty">Could not load: '+esc(e.message)+'</div>';else $('upd').textContent='Could not refresh: '+e.message});
+  }
+  $('store').onclick=function(e){var b=e.target.closest('button');if(!b)return;STORE=b.dataset.s;if(!CP.BY)try{localStorage.setItem('cp-dlv-store',STORE)}catch(x){}render()};
+  $('show').onclick=function(e){var b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;render()};
+  $('q').oninput=function(e){Q=e.target.value;render()};
+  $('rf').onclick=function(){load(true);CP.toast('Refreshing…')};
+  $('more').onclick=function(){DAYS=DAYS<90?90:180;$('more').textContent='Loading…';load(true)};
+  try{var c=JSON.parse(localStorage.getItem(C)||'null');if(c&&c.list)R=c}catch(e){}
+  render();load(false);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load(false)});
+}});
+</script>
+</body>
+</html>
