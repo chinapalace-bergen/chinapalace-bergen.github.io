@@ -98,15 +98,19 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
   function stp(s,sh){return s.est?' <span class="pill est" title="Rule estimated from past orders / delivery notes – not confirmed by the supplier">'+(sh?'est.':'estimate')+'</span>':/^confirmed/i.test(s.src||'')?' <span class="pill cf" title="Confirmed by agreement / supplier / order history">'+(sh?'✓':'confirmed')+'</span>':''}
   function mainSet(s){var m={},mv={};if(s.est)return m;s.cells.forEach(function(c){if(c.mv&&c.usual)mv[c.d]=c.mv});
     s.cells.forEach(function(c){if(c.usual&&!mv[c.d])m[c.arr]=1});Object.keys(mv).forEach(function(k){var c=s.cells.find(function(x){return x.d===mv[k]});if(c)m[c.arr]=1});return m}
+  /* 17.12.2026 minimum order / freight rule (Suppliers J, P–S) */
+  function moTag(m){return /^confirmed/i.test(m.rs||'')?' <span class="pill cf" title="Confirmed">✓</span>':/^unknown/i.test(m.rs||'')?' <span class="pill est" title="Not known yet">unknown</span>':' <span class="pill est" title="Estimated">est.</span>'}
   function rule(s){
     var u=s.usual.length?wdl(s.usual):'';
     return '<b>'+esc(s.name)+'</b>'+stp(s,0)+'<br>'
       +'🚚 Delivers: <b>'+wdl(s.dw)+'</b><br>'
       +'⏰ Order: '+(s.pw.length?'by <b>'+esc(s.cut||'their cut-off')+'</b> on '+wdl(s.pw)+' (handled the same day, delivered the next delivery day'+(s.lead>2?' + '+(s.lead-2)+' d':'')+')':'by the evening <b>'+s.lead+' day'+(s.lead>1?'s':'')+'</b> before delivery'+(s.cut?' ('+esc(s.cut)+')':''))+'<br>'
       +(u?'★ Usual order day: '+u+(s.tl?' · '+esc(s.tl):'')+'<br>':'')
+      +(s.mo&&s.mo.t?'💰 Minimum order: '+esc(s.mo.t)+moTag(s.mo)+'<br>':'')
       +(s.note?'<span class="mut">'+esc(s.note)+'</span><br>':'')
       +(s.hol?'🎄 Holidays: '+esc(s.hol)+'<br>':'')
-      +(s.src?'<span class="mut small">Source: '+esc(s.src)+'</span>':'');
+      +(s.src?'<span class="mut small">Source: '+esc(s.src)+'</span>':'')
+      +(s.mo&&s.mo.rs?'<br><span class="mut small">Minimum order source: '+esc(s.mo.rs)+'</span>':'');
   }
   function holBox(){
     var B=(R.breaks||[]).slice().sort(function(a,b){return a.shut[0]<b.shut[0]?-1:a.shut[0]>b.shut[0]?1:a.sup.localeCompare(b.sup)});
