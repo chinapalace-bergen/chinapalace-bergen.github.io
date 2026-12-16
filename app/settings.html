@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="app.css?v=2">
 <link rel="stylesheet" href="shell.css?v=2">
 <script src="../config.js?v=4"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <title>Settings · CP Ordering</title>
 <style>
 .f label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 4px}
@@ -59,7 +59,7 @@
     </section>
     <section class="card" id="adm" hidden style="grid-column:1/-1">
       <h3>👥 People &amp; PINs <span class="pill grey" style="text-transform:none;letter-spacing:0">managers only</span></h3>
-      <div class="mut small">Add new staff, save their e-mail (for Forgot PIN), stop people who left, give a new PIN.</div>
+      <div class="mut small">Add new staff, save their e-mail (for Forgot PIN), stop people who left, give a new PIN.<br><b>Counter</b> = counts only (sees own history, no Order page). <b>Orderer / Bar manager</b> = also sees the Order page, only for what they order (Edit). Ran and Charlotte see everything.</div>
       <div class="msg" id="am"></div>
       <ul class="ppl" id="pl"><li class="mut">Loading…</li></ul>
       <h3 style="margin-top:18px">+ Add a person</h3>
@@ -94,16 +94,17 @@ CP.page({id:'settings', title:'Settings', run:function(me){
     }).catch(function(e){msg(m,'Not saved: '+e.message);}).then(function(){$('pb').disabled=false;});
   };
   $('lo').onclick=function(){CP.logout();};
-  $('acc-i').innerHTML='Name: <b>'+esc(me.name)+'</b> · '+(CP.isAdm()?'Manager (Ran/Charlotte rights)':CP.isBar()?'Bar manager':'Staff');
+  var A=CP.acc&&CP.acc(); $('acc-i').innerHTML='Name: <b>'+esc(me.name)+'</b> · '+(CP.isAdm()?'Manager (sees everything)':A&&A.role?esc(A.role)+(A.canOrder?' · orders: '+esc((A.orders||[]).join(', ')):' · counts only'):CP.isBar()?'Bar manager':'Staff');
   if(!CP.isAdm()) return;
   $('adm').hidden=false;
+  var OPTS=[['Vegetables','Vegetables'],['Fish & seafood','Fish & seafood'],['Groceries','Groceries'],['Meat','Meat (incl. seafood list)'],['Service','Service supplies'],['Hygiene','Hygiene & cleaning'],['Drinks','Drinks'],['BY','Bao Ying – everything']];
   var auth=function(o){o=o||{};o.adm=me.name;o.apin=me.pin;return o;}, am=$('am'), list=[];
   function sure(b,label,fn){ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sure? Tap again';setTimeout(function(){if(b.isConnected){b.dataset.sure='';b.textContent=label;}},4000);return;} fn(); }
   function load(){
     CP.api('pplList',auth()).then(function(l){ list=l;
       $('pl').innerHTML=list.map(function(p,i){
         var self=CP.norm(p.name)===CP.norm(me.name);
-        var info=[p.role, p.adm?'own PIN':(p.own?'own PIN':'still 8888'), p.email?esc(p.email):'no e-mail', p.items?p.items+' items':'', p.last?'last login '+esc(p.last):''].filter(Boolean).join(' · ');
+        var info=[p.role, p.adm?'own PIN':(p.own?'own PIN':'still 8888'), p.email?esc(p.email):'no e-mail', p.adm?'sees everything':(p.orders?'orders: '+esc(p.orders):'count only'), p.items?p.items+' items':'', p.last?'last login '+esc(p.last):''].filter(Boolean).join(' · ');
         return '<li data-i="'+i+'" class="'+(p.active?'':'off')+'"><div class="n">'+esc(p.name)+(p.active?'':' <span class="pill red">stopped</span>')+'<small>'+info+'</small></div>'
           +(self?'<span class="mut small">You – use My PIN</span>'
             :(p.active?'<button class="btn" type="button" data-a="tmp">New PIN</button>':'')+'<button class="btn" type="button" data-a="edit">Edit</button>')
@@ -129,14 +130,18 @@ CP.page({id:'settings', title:'Settings', run:function(me){
       var d=document.createElement('form'); d.className='ed';
       d.innerHTML='<input name="e" type="email" placeholder="E-mail (for Forgot PIN)" value="'+esc(p.email)+'">'
         +(p.adm?'':'<select name="r">'+['Counter','Orderer','Bar manager'].map(function(r){return '<option'+(r===p.role?' selected':'')+'>'+r+'</option>';}).join('')+'</select>'
+        +'<div class="oo" style="'+(p.role==='Counter'?'display:none':'')+'"><div class="mut small" style="margin:4px 0">What they order (they see only this on the Order page; items where they are "who orders" always show):</div>'
+        +OPTS.map(function(o){var on=(p.orders||'').toLowerCase().split(/\s*,\s*/).indexOf(o[0].toLowerCase())>=0;return '<label><input type="checkbox" name="o" value="'+esc(o[0])+'"'+(on?' checked':'')+'> '+esc(o[1])+'</label>';}).join('')+'</div>'
         +'<label><input type="checkbox" name="a"'+(p.active?' checked':'')+'> Active (can log in). Untick when someone leaves.</label>')
         +(!p.adm&&p.own?'<button class="btn" type="button" name="r8">PIN back to 8888</button>':'')
         +'<div style="display:flex;gap:8px"><button class="btn primary">Save</button><button class="btn" type="button" name="c">Cancel</button></div>';
       li.appendChild(d);
       d.querySelector('[name=c]').onclick=function(){d.remove();};
+      if(d.r) d.r.onchange=function(){ d.querySelector('.oo').style.display=d.r.value==='Counter'?'none':''; };
       var r8=d.querySelector('[name=r8]'); if(r8) r8.onclick=function(){ sure(r8,'PIN back to 8888',function(){ r8.disabled=true; CP.api('pplPin8888',auth({who:p.name})).then(function(){msg(am,p.name+"'s PIN is 8888 again ✓",true);load();}).catch(function(e){msg(am,'Not done: '+e.message);r8.disabled=false;}); }); };
       d.onsubmit=function(ev){ ev.preventDefault();
         var o={name:p.name,email:d.e.value.trim(),role:p.adm?'Manager':d.r.value,active:p.adm?true:d.a.checked};
+        if(!p.adm){ var ck=[].slice.call(d.querySelectorAll('[name=o]:checked')).map(function(x){return x.value;}); o.orders=o.role==='Counter'?'':(ck.join(', ')||'own'); }
         msg(am,'Saving…',true);
         CP.api('pplSave',auth(o)).then(function(){msg(am,p.name+' saved ✓',true);load();}).catch(function(e){msg(am,'Not saved: '+e.message);});
       };
