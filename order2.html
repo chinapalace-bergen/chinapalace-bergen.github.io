@@ -234,8 +234,9 @@ function render(){
   const sups={};(D.sups||[]).forEach(s=>sups[supKey(s.name)]=s);
   days.forEach(d=>{
     h+='<h2 class="'+(d==D.today?'today':'')+'">'+esc(dayLbl(d))+'<small>'+esc(T('order'))+'</small>'+cntTxt(L0.filter(l=>l.day==d))+'</h2>';
+    const BASE={};L0.filter(l=>l.day==d).forEach(l=>{const k=supKey(l.sup);BASE[k]=(BASE[k]||0)+1});   /* 16.12 (Ran): fixed card order – does not jump while ticking */
     const byS={};L.filter(l=>l.day==d).forEach(l=>{const k=effSup(l);(byS[k]=byS[k]||[]).push(l)});
-    Object.keys(byS).sort((a,b)=>byS[b].length-byS[a].length).forEach(k=>{
+    Object.keys(byS).sort((a,b)=>(BASE[b]||0)-(BASE[a]||0)||a.localeCompare(b)).forEach(k=>{
       const ls=byS[k].sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.nm.localeCompare(b.nm,'nb'));
       const all=L0.filter(l=>l.day==d&&effSup(l)==k);
       const s=sups[k];let tot=0,np=0,pl=0;all.forEach(l=>{if(l.price>0){tot+=qty(l)*l.price;if(l.done&&!l.done.skip)pl+=qty(l)*l.price}else np++});
