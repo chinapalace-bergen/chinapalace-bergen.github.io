@@ -68,6 +68,36 @@ h2 .cnt{margin-left:8px;vertical-align:middle}
 h2 .mv{display:block;font-size:13px;font-weight:600;color:var(--ok);margin-top:2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:9}
 @media (min-width:900px){.hrow,.who,.srch,.tabs,main{max-width:1100px}}   /* 16.12.2026: computer = wider list beside the menu */
+/* 17.12.2026 ONE LOOK (Ran: Order must look like the rest of the app). Same colours, type, chips, buttons as /app/app.css. */
+:root{--mut:#6b665f;--line:#e5e1db;--blue:#1f4f99;--bluebg:#e9eff9}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;color-scheme:light}
+header{background:var(--bg);padding:14px 14px 0}
+h1{font-size:21px;font-weight:700;line-height:1.2}
+.hbtn,.lang{height:38px;border-radius:10px;font-weight:700;padding:0 14px;font-size:14px}
+.chip{height:36px;border-radius:10px;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.srch input{height:40px;border-radius:10px;font-size:16px;padding:0 12px}
+.seg{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.seg button{height:40px;background:transparent;font-weight:600}
+.seg button+button{border-left:0}
+.seg button.on{background:var(--ink);color:#fff}
+.tabs{margin-top:8px}.tabs a{padding:10px 4px}
+.btn{height:38px;border-radius:10px;font-weight:700;padding:0 14px}
+.tick{border-radius:10px;font-weight:700}
+.rule,.banner,.hol,.hint,.tot{border-radius:12px}
+.banner{background:#fbeaea;padding:12px 14px}.banner.ok{background:#e7f3ea}
+.cnt{border-radius:7px;font-weight:700;font-size:12px;padding:3px 8px}.cnt.open{background:#fbeaea}
+h2{font-size:19px;font-weight:700;margin:26px 2px 6px}
+h2.today{color:var(--red)}
+.ch .sn{font-size:17px}
+.epd{background:var(--bluebg);color:var(--blue);border-radius:6px}
+.ln.done{background:#faf9f7}
+@media (max-width:899px){.srch{flex-wrap:wrap}.srch input{flex:1 1 100%}.seg{flex:1 1 100%}.seg button{flex:1}}
+@media (min-width:900px){
+  header{padding:24px 32px 0}h1{font-size:24px}
+  .hrow,.who,.srch,.tabs,main{max-width:1100px;margin-left:0;margin-right:auto}
+  main{padding:4px 32px}
+}
 </style>
 <meta name="theme-color" content="#c3242b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -280,7 +310,7 @@ function got(d){if(D&&d&&d.lines){const o={};D.lines.forEach(l=>{if(l._lt)o[l.id
 function load(fresh){if(busy)return;busy=true;if(!D)render();
   google.script.run.withSuccessHandler(d=>{busy=false;got(d);if(d&&d.stale&&!fresh){busy=true;$('upd').textContent=T('upding');
     google.script.run.withSuccessHandler(d2=>{busy=false;got(d2)}).withFailureHandler(e=>{busy=false;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)})}).planGetData(ARG({fresh:1,wait:1}))}})
-   .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).planGetData(ARG(fresh?{fresh:1,wait:1}:{}));}
+   .withFailureHandler(e=>{busy=false;render();const em=String((e&&e.message)||e||'');if(!D){$('main').innerHTML='<div class="empty">'+esc(em&&!/fetch|network|abort/i.test(em)?em:T('err'))+'</div>'}else toast(T('err'))}).planGetData(ARG(fresh?{fresh:1,wait:1}:{}));}
 document.addEventListener('click',e=>{
   const w=e.target.closest('.chip');if(w){const p=w.dataset.w;if(!p)SEL=[];else{const i=SEL.indexOf(p);if(i>=0)SEL.splice(i,1);else SEL.push(p)}try{localStorage.setItem(WK,JSON.stringify(SEL))}catch(x){}render();return}
   const c=e.target.closest('.epd');if(c){copy(c.dataset.c);return}
