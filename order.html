@@ -76,12 +76,20 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(max-width:520px){.tick{min-width:80px}.ln{grid-template-columns:auto 1fr auto}.btns{grid-column:2/-1;flex-direction:row;justify-content:flex-end;gap:10px}.q{grid-column:3;grid-row:1}}
 </style>
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/app/shell.css?v=1">
 </head>
 <body>
 <header>
   <div class="hrow"><h1>CP Order</h1><span class="mut" id="upd"></span><span class="sp"></span>
     <button class="hbtn" id="reload" type="button"></button><button class="hbtn" id="helpbtn" type="button"></button>
-    <select id="lang" class="lang" aria-label="Language"><option value="en">English</option><option value="no">Norsk</option><option value="zh">中文</option></select></div>
+    <select id="lang" class="lang" aria-label="Language" hidden><option value="en">English</option><option value="no">Norsk</option><option value="zh">中文</option></select></div>
   <nav role="tablist">
     <button role="tab" data-v="todo"><span id="n-todo"></span><span class="cnt" id="c-todo"></span></button>
     <button role="tab" data-v="sub"><span id="n-sub"></span><span class="cnt" id="c-sub"></span></button>
@@ -161,7 +169,7 @@ zh:`<h3>订货系统怎么用</h3><ol>
 <li><i>存档</i>可以看某个人交的那一张单。</li></ol>
 <h3>如果这个页面打不开</h3><p>Google 表单和 <b>CP Order List v2</b> 表照常能用。先用 Order List，再告诉 Ran。</p>`};
 const CATORDER=['Groceries','Meat','Vegetables','Mandarinen','Drinks','YY','Service','Hygiene'];
-let LANG='en';try{LANG=localStorage.getItem('cpo-lang')||'en'}catch(e){}
+let LANG='en';   // 16.12.2026 (Ran): English only for now
 const S3={
 en:{filled:'What {w} filled in',f_item:'Item',f_stock:'Counted stock',f_ord:'Wrote to order',f_sys:'System said',f_sum:'{n} items filled in · stock counted for {s} · order written for {o}',f_none:'not filled',f_nodata:'not enough data yet',f_nostock:'no stock counted',f_run:'may run out before next delivery',f_est:'estimate',f_how:'Show how the system counted',f_hide:'Hide how the system counted',f_unit:'unit',f_tick:'Still to order from this list (tick when ordered)',f_n:'{n} items',f_notes:'Written outside the list',f_old:'This list was sent before the page could show every number. Only the lines below.',f_par:'more than 1.5 × PAR'},
 no:{filled:'Dette fylte {w} inn',f_item:'Vare',f_stock:'Telt lager',f_ord:'Skrev bestill',f_sys:'Systemet sa',f_sum:'{n} varer fylt inn · lager telt for {s} · bestilling skrevet for {o}',f_none:'ikke fylt inn',f_nodata:'ikke nok data ennå',f_nostock:'lager ikke telt',f_run:'kan gå tom før neste levering',f_est:'anslått',f_how:'Vis hvordan systemet regnet',f_hide:'Skjul utregningen',f_unit:'enhet',f_tick:'Gjenstår å bestille fra denne listen (huk av når bestilt)',f_n:'{n} varer',f_notes:'Skrevet utenfor listen',f_old:'Denne listen ble sendt før siden kunne vise alle tall. Bare linjene under.',f_par:'over 1,5 × PAR'},
@@ -338,5 +346,7 @@ setInterval(()=>{if(!document.hidden&&!busy&&!$('sheet'))load()},180000);
 load();
 }
 </script>
+<script src="/app/app.js?v=2"></script>
+<script>CP.wrap({id:/[?&]v=sub/.test(location.search)?'arch':'order',title:'Lists as sent',fixed:{'.toast':20}});</script>
 </body>
 </html>

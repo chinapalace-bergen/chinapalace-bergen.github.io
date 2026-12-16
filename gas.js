@@ -18,8 +18,11 @@
       .then(function(r){ return r.text().then(function(x){ clearTimeout(t); return {text:function(){ return x; }}; }); })
       .catch(function(e){ clearTimeout(t); if (n < 2) return wait(n ? 3000 : 1000).then(function(){ return post(body, base, n + 1); }); throw e; });
   }
+  // 16.12.2026: logged in to the CP Ordering app (own name + own PIN, key cp-me-v1) → no shop PIN needed; the server checks the personal PIN.
+  function me(){ if (window.CP_NO_PIN) return null; try { var m = JSON.parse(localStorage.getItem('cp-me-v1') || 'null'); return m && m.name && m.pin ? m : null; } catch(e) { return null; } }
   function getPin(again){
-    if (window.CP_NO_PIN) return Promise.resolve('-'); // pages that need no PIN (delivery checklist: the random delivery id is the key)
+    if (window.CP_NO_PIN) return Promise.resolve('-');
+    if (me() && !again) return Promise.resolve(localStorage.getItem(KEY) || '-'); // pages that need no PIN (delivery checklist: the random delivery id is the key)
     var p = again ? '' : (localStorage.getItem(KEY) || '');
     if (p) return Promise.resolve(p);
     if (!asking) asking = new Promise(function(res){
@@ -49,12 +52,13 @@
     var safe = SAFE_WRITES[name] && args && args[0] && args[0].cid;
     getPin(tries > 0).then(function(pin){
       if (!pin) throw new Error('PIN needed. Reload the page and write the shop PIN.');
-      return post(JSON.stringify({fn:name, args:args, pin:pin}), READS[name] ? (window.CP_READ_TIMEOUT || 10000) : (safe ? 40000 : 0));
+      var m = me(); return post(JSON.stringify(m ? {fn:name, args:args, pin:pin, who:m.name, ppin:m.pin} : {fn:name, args:args, pin:pin}), READS[name] ? (window.CP_READ_TIMEOUT || 10000) : (safe ? 40000 : 0));
     })
       .then(function(r){ return r.text(); })
       .then(function(t){
         var j; try { j = JSON.parse(t); } catch(e) { throw new Error('Server did not answer with data. Ask the manager to check the web app access is set to "Anyone" (Alle).'); }
         if (j.pinWrong) {
+          if (me()) { localStorage.removeItem('cp-me-v1'); location.reload(); return; }   // personal PIN changed elsewhere → log in again
           localStorage.removeItem(KEY);
           if (tries < 2) { call(name, args, ok, fail, tries + 1); return; }
           throw new Error('Wrong PIN. Reload the page to try again.');

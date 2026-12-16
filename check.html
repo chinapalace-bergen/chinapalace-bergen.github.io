@@ -25,6 +25,14 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}td{paddi
 tr.void td{text-decoration:line-through;color:var(--mut)}tr.oddr td:first-child{color:var(--red);font-weight:700}
 details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
 </style>
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/app/shell.css?v=1">
 </head>
 <body>
 <h1>Data check</h1>
@@ -72,5 +80,7 @@ for(const a of ['Ran','Charlotte']){const p=localStorage.getItem(K(a));if(p){A={
 if(A)load();else $('login').hidden=false;
 })();
 </script>
+<script src="/app/app.js?v=2"></script>
+<script>CP.wrap({id:'check',title:'Data check',dark:true});</script>
 </body>
 </html>

@@ -52,6 +52,14 @@ a{color:var(--ink)}
 .late{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .late .chips button.on{background:var(--ink);color:#fff}
 </style>
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/app/shell.css?v=1">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -247,5 +255,7 @@ function showDone(who, at, all, fresh) {
     .checklistData(id);
 })();
 </script>
+<script src="/app/app.js?v=2"></script>
+<script>CP.wrap({id:'recv',title:'Receive',login:false,fixed:{'.foot':0}});</script>
 </body>
 </html>

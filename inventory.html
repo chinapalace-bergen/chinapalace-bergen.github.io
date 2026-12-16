@@ -120,6 +120,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .ppl{display:flex;flex-wrap:wrap;gap:6px}.ppl label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:15px;cursor:pointer}.ppl input{width:18px;height:18px}
 .hist{font-size:13px;margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.hist div{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.hist span{flex:1}.hist s{color:var(--mut)}.vers button{margin:4px 0}
 </style>
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/app/shell.css?v=1">
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -571,5 +579,7 @@ $('ver').textContent='Version '+APP;
 load();
 })();
 </script>
+<script src="/app/app.js?v=2"></script>
+<script>CP.wrap({id:'count',title:'Count',dark:true,fixed:{'.foot':0,'.afoot':0,'#up':84}});</script>
 </body>
 </html>

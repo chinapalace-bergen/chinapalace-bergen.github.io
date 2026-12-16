@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,7 +61,16 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 .alt{grid-column:2/-1;font-size:13px}.alt button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;cursor:pointer;font-size:13px}.moved{font-size:12px;color:#7a5a00}
 h2 .cnt{margin-left:8px;vertical-align:middle}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:9}
+@media (min-width:900px){.hrow,.who,.srch,.tabs,main{max-width:1100px}}   /* 16.12.2026: computer = wider list beside the menu */
 </style>
+<meta name="theme-color" content="#c3242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CP Ordering">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/app/shell.css?v=1">
 </head>
 <body>
 <header>
@@ -69,11 +78,11 @@ h2 .cnt{margin-left:8px;vertical-align:middle}
     <h1 id="ttl"></h1><span class="sp"></span>
     <span class="mut" id="upd"></span>
     <button class="hbtn" id="reload"></button>
-    <select class="lang" id="lang"><option value="zh">中文</option><option value="en">EN</option><option value="no">NO</option></select>
+    <select class="lang" id="lang" hidden><option value="zh">中文</option><option value="en">EN</option><option value="no">NO</option></select>
   </div>
   <div class="who" id="who"></div>
   <div class="srch"><input id="q" type="search" autocomplete="off"><div class="seg" id="seg"></div></div>
-  <nav class="tabs"><a class="on">订货单 · Order list</a><a href="order.html?v=sub">存档 · Archive</a></nav>
+  <nav class="tabs"><a class="on">Order list</a><a href="order.html?v=sub">Lists as sent</a></nav>
 </header>
 <main id="main"><div class="empty">…</div></main>
 <div class="toast" id="toast"></div>
@@ -114,10 +123,12 @@ none:'{n} varer kan ikke regnes ut ennå',nopar:'mangler PAR',nocount:'aldri tel
 srch:'Søk: navn / varenr',openonly:'Ikke bestilt ennå',showall:'Alle',banner:'⚠ {n} varer ikke ferdig (verken «Bestilt» eller «Bestiller ikke») → trykk for å se bare disse',bannerok:'✓ alt er ferdig',cnt:'ferdig {d} / {n}',left:'{n} ikke avkrysset',allok:'✓ alt ferdig',nomatch:'Fant ikke «{q}»',other:'Bestill annet sted',prods:'Denne linjen gjelder {n} ulike varer (lager telles sammen)',orderthis:'Bestill denne →',alsothis:'Telles også her:',inlist:'I vareoversikten: {n}',otherq:'Hvilken leverandør denne gangen?',moved:'bestilt hos {s} (var {o})',placed:'bestilt ≈ <b>{t} kr</b>',
 wd:['søn','man','tir','ons','tor','fre','lør']}};
 const $=id=>document.getElementById(id);
-let LANG='zh';try{LANG=localStorage.getItem('cpo-lang')||'zh'}catch(e){}
+let LANG='en';   // 16.12.2026 (Ran): English only for now
 // 16.12: ?store=by = Bao Ying order list (own items, Magda orders on Tuesday). Own 'who' filter key.
 const BYO=/[?&]store=by\b/i.test(location.search),WK=BYO?'cpo2-who-by':'cpo2-who',ARG=o=>BYO?Object.assign({store:'BY'},o):o;
 let SEL=[];try{SEL=JSON.parse(localStorage.getItem(WK)||'[]')}catch(e){}
+// 16.12.2026: first time on this device → show the logged-in person's own lines (Ran / Iacob / Mladen); 'All' is one tap away
+try{if(localStorage.getItem(WK)===null){const m=JSON.parse(localStorage.getItem('cp-me-v1')||'null'),n=m&&String(m.name||'').trim();if(n&&/^(ran|iacob|mladen)$/i.test(n))SEL=[n.charAt(0).toUpperCase()+n.slice(1).toLowerCase()]}}catch(e){}
 if(BYO){document.title='BY Order list';const ar=document.querySelector('.tabs a[href^="order.html"]');if(ar)ar.remove()}
 let D=null,busy=false,Q='',OPEN=false;
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae');
@@ -261,5 +272,7 @@ $('lang').addEventListener('change',e=>{LANG=e.target.value;try{localStorage.set
 render();load(false);
 }
 </script>
+<script src="/app/app.js?v=2"></script>
+<script>CP.wrap({id:'order',title:'Order',fixed:{'.toast':20}});</script>
 </body>
 </html>
