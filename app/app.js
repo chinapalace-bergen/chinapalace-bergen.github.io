@@ -193,8 +193,8 @@
   }
   /* 17.12: still on the start PIN 8888 → must choose an own PIN before going on */
   function pinModal(){
-    if (!me || document.getElementById('cp-pinchg')) return;
-    var w = document.createElement('div'); w.className='login'; w.id='cp-pinchg'; w.style.zIndex='200';
+    if (!me || document.getElementById('cp-login')) return;
+    var w = document.createElement('div'); w.className='login'; w.id='cp-login'; w.style.zIndex='200';
     w.innerHTML = '<form autocomplete="off"><span class="cp-logo" style="width:44px;height:44px;font-size:16px">CP</span><h2>Choose your own PIN</h2>'
       + '<div class="mut small">Hi '+esc(me.name)+'! You still have the start PIN 8888. Choose your own 4 numbers. Not easy ones like 1234, 0000 or 1212.</div>'
       + '<label for="pc-1">New PIN</label><input id="pc-1" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">'
