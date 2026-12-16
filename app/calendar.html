@@ -45,7 +45,7 @@ table.cal{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;f
 .cal td .ob{display:block;font-size:11.5px;font-weight:600;white-space:nowrap}
 .cal td .hn{display:block;font-size:10.5px;font-weight:600}
 .cal tr.info td{background:#fffdf8;text-align:left;padding:10px 12px;font-size:13.5px;line-height:1.5}
-.pill.est{background:#eee;color:#666;font-weight:600;margin-left:4px}
+.pill.est{background:#eee;color:#666;font-weight:600;margin-left:4px}.pill.cf{background:#e3f4e8;color:#1b6b3a;font-weight:600;margin-left:4px}
 .hol{background:var(--card);border:1px solid #f0c7c7;border-left:5px solid var(--red);border-radius:var(--r);padding:14px 16px;margin:0 0 14px}
 .hol h3{margin:0 0 4px;font-size:17px}
 .hol .why{color:var(--mut);font-size:13.5px;margin-bottom:8px}
@@ -75,6 +75,7 @@ table.cal{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;f
     <span><i class="sw-m"></i>★ Usual big delivery</span>
     <span><i class="sw-x"></i>Closed (holiday)</span>
     <span><i class="sw-n"></i>No delivery</span>
+    <span><b class="pill cf" style="margin:0">✓</b> rule confirmed · <b class="pill est" style="margin:0">est.</b> estimated</span>
     <span>Tap a day or a supplier for details</span>
   </div>
   <div class="calwrap" id="wrap"><div class="skel" style="margin:16px"></div><div class="skel" style="margin:16px;width:60%"></div></div>
@@ -94,11 +95,12 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
   function wdl(a){var o=[1,2,3,4,5,6,0].filter(function(x){return a.indexOf(x)>=0});if(!o.length)return '–';
     var s=[],i=0;while(i<o.length){var j=i;while(j+1<o.length&&((o[j+1]-o[j]+7)%7)===1)j++;s.push(j-i>=2?WS[o[i]]+'–'+WS[o[j]]:o.slice(i,j+1).map(function(x){return WS[x]}).join(', '));i=j+1}return s.join(', ')}
   function obTxt(s,k){return (s.pw.length?day(k)+' '+(s.cut||''):day(k)+(s.cut?' '+s.cut:''))}
+  function stp(s,sh){return s.est?' <span class="pill est" title="Rule estimated from past orders / delivery notes – not confirmed by the supplier">'+(sh?'est.':'estimate')+'</span>':/^confirmed/i.test(s.src||'')?' <span class="pill cf" title="Confirmed by agreement / supplier / order history">'+(sh?'✓':'confirmed')+'</span>':''}
   function mainSet(s){var m={},mv={};if(s.est)return m;s.cells.forEach(function(c){if(c.mv&&c.usual)mv[c.d]=c.mv});
     s.cells.forEach(function(c){if(c.usual&&!mv[c.d])m[c.arr]=1});Object.keys(mv).forEach(function(k){var c=s.cells.find(function(x){return x.d===mv[k]});if(c)m[c.arr]=1});return m}
   function rule(s){
     var u=s.usual.length?wdl(s.usual):'';
-    return '<b>'+esc(s.name)+'</b>'+(s.est?' <span class="pill est">estimate</span>':'')+'<br>'
+    return '<b>'+esc(s.name)+'</b>'+stp(s,0)+'<br>'
       +'🚚 Delivers: <b>'+wdl(s.dw)+'</b><br>'
       +'⏰ Order: '+(s.pw.length?'by <b>'+esc(s.cut||'their cut-off')+'</b> on '+wdl(s.pw)+' (handled the same day, delivered the next delivery day'+(s.lead>2?' + '+(s.lead-2)+' d':'')+')':'by the evening <b>'+s.lead+' day'+(s.lead>1?'s':'')+'</b> before delivery'+(s.cut?' ('+esc(s.cut)+')':''))+'<br>'
       +(u?'★ Usual order day: '+u+(s.tl?' · '+esc(s.tl):'')+'<br>':'')
@@ -120,7 +122,7 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
     }).join('');
     function tbl(x){return '<table><thead><tr><th>Supplier</th><th>Best: arrives / order by</th><th>Last chance</th><th class="c3">Closed → back</th></tr></thead><tbody>'
         +x.b.map(function(b){var s=S[b.sup]||{pw:[],cut:''};
-          return '<tr><td><b>'+esc(b.sup)+'</b>'+(s.est?' <span class="pill est">estimate</span>':'')+'</td>'
+          return '<tr><td><b>'+esc(b.sup)+'</b>'+stp(s,0)+'</td>'
             +'<td class="best">'+(b.aim.length?b.aim.map(function(a){return '<span class="tag g">'+esc(day(a.d))+'</span> by '+esc(obTxt(s,a.ob))}).join('<br>'):'–')+'</td>'
             +'<td class="last"><span class="tag a">'+esc(day(b.last))+'</span> by '+esc(obTxt(s,b.lastOb))+'</td>'
             +'<td class="c3 back"><span class="tag r">'+esc(b.shut.map(dm).join(', '))+'</span> → '+esc(day(b.res))+(b.resOb?' (by '+esc(obTxt(s,b.resOb))+')':'')+'</td></tr>'}).join('')
@@ -133,7 +135,7 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
     h+='</tr></thead><tbody>';
     R.sups.forEach(function(s,si){
       var M=mainSet(s), t=s.cells.find(function(c){return c.d===R.today});
-      h+='<tr><td class="sup" data-s="'+si+'"><b>'+esc(s.name)+(s.est?' <span class="pill est">est.</span>':'')+'</b><small>'+wdl(s.dw)+'</small></td>';
+      h+='<tr><td class="sup" data-s="'+si+'"><b>'+esc(s.name)+stp(s,1)+'</b><small>'+wdl(s.dw)+'</small></td>';
       s.cells.forEach(function(c,i){
         var w=dt(c.d).getDay(), cls='c '+(i&&w===1?'wk ':'')+(c.d<R.today?'past ':'')+(c.d===R.today?'today ':''), inner='';
         if(c.dl){cls+='d'+(M[c.d]?' m':'');inner='<span class="tr">'+(M[c.d]?'★':'🚚')+'</span><span class="ob">⏰ '+esc(WS[dt(c.ob).getDay()]+' '+dm(c.ob))+'</span>'+(s.pw.length&&s.cut?'<span class="ob">'+esc(s.cut)+'</span>':'')}
