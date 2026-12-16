@@ -62,6 +62,10 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 .ln.todo{box-shadow:inset 4px 0 0 var(--red)}
 .alt{grid-column:2/-1;font-size:13px}.alt button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;cursor:pointer;font-size:13px}.moved{font-size:12px;color:#7a5a00}
 h2 .cnt{margin-left:8px;vertical-align:middle}
+.hbtn.cal{display:inline-flex;align-items:center;text-decoration:none;color:inherit;font-weight:600}
+.hol{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #f0c7c7;border-left:5px solid var(--red);font-size:14px}.hol b.h{display:block;margin-bottom:4px}.hol div{padding:3px 0}.hol a{color:var(--red);font-weight:600}
+.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px}.tg.g{background:var(--okbg);color:var(--ok)}.tg.a{background:#fff4d6;color:#8a5a00}.tg.r{background:#fde8e8;color:var(--red)}
+h2 .mv{display:block;font-size:13px;font-weight:600;color:var(--ok);margin-top:2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:9}
 @media (min-width:900px){.hrow,.who,.srch,.tabs,main{max-width:1100px}}   /* 16.12.2026: computer = wider list beside the menu */
 </style>
@@ -79,6 +83,7 @@ h2 .cnt{margin-left:8px;vertical-align:middle}
   <div class="hrow">
     <h1 id="ttl"></h1><span class="sp"></span>
     <span class="mut" id="upd"></span>
+    <a class="hbtn cal" href="/app/calendar.html" title="When each supplier delivers and when to order">📅 Delivery calendar</a>
     <button class="hbtn" id="reload"></button>
     <select class="lang" id="lang" hidden><option value="zh">中文</option><option value="en">EN</option><option value="no">NO</option></select>
   </div>
@@ -144,6 +149,19 @@ const dt=s=>{const d=new Date(s+'T12:00:00');return d};
 const dayLbl=s=>{const d=dt(s),t=D.today;const td=dt(t);const diff=Math.round((d-td)/864e5);const w=T('wd')[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');return diff==0?T('today')+' · '+w:diff==1?T('tomorrow')+' · '+w:w};
 const short=s=>{const d=dt(s);return T('wd')[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
 const supKey=s=>/m[åa]kestad/i.test(s||'')?'TL Måkestad':(s||'—');
+let CAL=null;   /* 16.12.2026 delivery calendar data (calGetData): holiday breaks + moved order days */
+const calDm=k=>{const d=dt(k);return T('wd')[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
+const calOb=(b,k)=>calDm(k)+(b.timed&&b.cut?' '+b.cut:'');
+const calBox=L0=>{if(!CAL||!CAL.breaks||!CAL.breaks.length)return '';const ks=[...new Set(L0.map(l=>effSup(l)))],seen={};
+  const bs=CAL.breaks.filter(b=>{const k=supKey(b.sup);if(ks.indexOf(k)<0||seen[k])return false;seen[k]=1;return true});if(!bs.length)return '';
+  return '<div class="hol"><b class="h">🎄 Holidays – get the goods in early. The last day before the break is for small top-ups only.</b>'+bs.map(b=>'<div><b>'+esc(supName(supKey(b.sup)))+'</b>: '+
+    (b.aim.length?'best '+b.aim.map(a=>'<span class="tg g">'+esc(calDm(a.d))+'</span> (order by '+esc(calOb(b,a.ob))+')').join(' or ')+' · ':'')+
+    'last chance <span class="tg a">'+esc(calDm(b.last))+'</span> (by '+esc(calOb(b,b.lastOb))+') · closed <span class="tg r">'+esc(b.shut.map(x=>x.slice(8,10)+'.'+x.slice(5,7)).join(', '))+'</span> → back '+esc(calDm(b.res))+'</div>').join('')+
+    '<div><a href="/app/calendar.html">📅 Open the delivery calendar (all suppliers, every day) →</a></div></div>'};
+const calMv=d=>{if(!CAL)return '';const o=[];(CAL.sups||[]).forEach(s=>s.cells.forEach(c=>{if(c.mv===d&&c.usual){const a=s.cells.find(x=>x.d===d);o.push(supName(supKey(s.name))+' (usual '+calDm(c.d)+' order moved here → arrives '+calDm(a?a.arr:c.arr)+')')}}));
+  return o.length?'<span class="mv">🎄 '+esc([...new Set(o)].join(' · '))+'</span>':''};
+const calLast=(k,dl)=>{if(!CAL)return '';const b=(CAL.breaks||[]).find(b=>supKey(b.sup)==k&&dl.indexOf(b.last)>=0);
+  return b?'<div class="hint warn">⚠ '+esc(calDm(b.last))+' is the LAST '+esc(supName(k))+' delivery before the holidays – put only small top-ups here; big orders should arrive '+esc(b.aim.map(a=>calDm(a.d)).join(' / ')||'earlier')+'.</div>':''};
 const supName=s=>s=='Encon F&G'?'Encon F&G (Grønthallen)':s=='TL Måkestad'?'Måkestad':s;
 // 15.12: Items col U entry = "Supplier 123" or "Supplier 123 (real product name)". A name in brackets = a DIFFERENT product counted together with this item (e.g. Tork M2 + Tingstad Midi).
 const othParse=l=>String(l.oth||'').split(/\s*[;,]\s*/).filter(Boolean).map(o=>{const m=o.match(/^(.*?)\s*(\d[\d ]*)\s*(?:\((.*)\))?\s*$/);return m?{s:supKey(m[1].trim()),no:m[2].replace(/ /g,''),nm:(m[3]||'').trim(),raw:o}:{s:supKey(o),no:'',nm:'',raw:o}});
@@ -228,12 +246,12 @@ function render(){
   const nOpen=L0.filter(l=>!l.done).length;
   let h=L0.length?(nOpen?'<div class="banner" data-o="1">'+esc(T('banner',{n:nOpen}))+'</div>':'<div class="banner ok">'+esc(T('bannerok'))+'</div>'):'';
   if(OPEN&&nOpen)h='';
-  h+=Q||OPEN?'':'<div class="rule">'+T('rule')+'</div>';
+  h+=Q||OPEN?'':calBox(L0)+'<div class="rule">'+T('rule')+'</div>';
   if(!L.length)h+='<div class="empty">'+esc(Q?T('nomatch',{q:Q}):T('nothing'))+'</div>';
   const days=[...new Set(L.map(l=>l.day))].sort();
   const sups={};(D.sups||[]).forEach(s=>sups[supKey(s.name)]=s);
   days.forEach(d=>{
-    h+='<h2 class="'+(d==D.today?'today':'')+'">'+esc(dayLbl(d))+'<small>'+esc(T('order'))+'</small>'+cntTxt(L0.filter(l=>l.day==d))+'</h2>';
+    h+='<h2 class="'+(d==D.today?'today':'')+'">'+esc(dayLbl(d))+'<small>'+esc(T('order'))+'</small>'+cntTxt(L0.filter(l=>l.day==d))+calMv(d)+'</h2>';
     const BASE={};L0.filter(l=>l.day==d).forEach(l=>{const k=supKey(l.sup);BASE[k]=(BASE[k]||0)+1});   /* 16.12 (Ran): fixed card order – does not jump while ticking */
     const byS={};L.filter(l=>l.day==d).forEach(l=>{const k=effSup(l);(byS[k]=byS[k]||[]).push(l)});
     Object.keys(byS).sort((a,b)=>(BASE[b]||0)-(BASE[a]||0)||a.localeCompare(b)).forEach(k=>{
@@ -245,7 +263,7 @@ function render(){
       h+='<div class="card"><div class="ch"><div class="t"><span class="sn">'+esc(supName(k))+'</span>'+cntTxt(all)+'<span class="tl">'+(dl.length?esc(T('arrive',{d:dl.map(short).join(' / ')})):'')+'</span>'+
         '<span class="r"><button class="btn cp" data-d="'+d+'" data-s="'+esc(k)+'">'+esc(T('copy'))+'</button></span></div>'+
         (s&&s.tl?'<div class="tl">'+esc(s.tl)+'</div>':'')+
-        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+feeTxt(k,tot,all)+
+        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+feeTxt(k,tot,all)+calLast(k,dl)+
         (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(vegBig(k,wd)?T('big'):T('small'))+'</div>':'')+(isVeg&&/F&G|Måkestad/.test(k)&&D.vegOpt&&D.vegOpt[d]&&D.vegOpt[d].save>0?'<div class="hint">'+esc(T('vsave',{s:fmt(D.vegOpt[d].save)}))+'</div>':'')+
         '</div>'+ls.map(lineHTML).join('')+'</div>';
     });
@@ -283,6 +301,7 @@ $('q').addEventListener('input',e=>{Q=e.target.value.trim();render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){OPEN=b.dataset.o=='1';render();window.scrollTo(0,0)}});
 $('lang').addEventListener('change',e=>{LANG=e.target.value;try{localStorage.setItem('cpo-lang',LANG)}catch(x){}render()});
 render();load(false);
+google.script.run.withSuccessHandler(c=>{CAL=c;if(D)render()}).withFailureHandler(()=>{}).calGetData({weeks:3});
 }
 </script>
 <script src="/app/app.js?v=2"></script>
