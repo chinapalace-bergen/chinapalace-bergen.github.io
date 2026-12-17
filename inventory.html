@@ -210,7 +210,7 @@ dialog{background:var(--card);color:var(--ink)}
 (function(){
 // 16.12: ?store=by = Bao Ying count page – same features as CP (own draft/name/list keys). Before BY goes live only Ran/Charlotte (own PIN) can open it.
 const BYV=/[?&]store=by\b/i.test(location.search);let byLive=false;
-const APP='web 2026-12-16a',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA=BYV?'cp-inv-data-by':'cp-inv-data-v1';
+const APP='web 2026-12-17w',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA=BYV?'cp-inv-data-by':'cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
@@ -232,6 +232,10 @@ const visible=()=>items.filter(it=>showAll||mine(it));
 // Ran + Charlotte: every item. Iacob + Mladen: only items counted by Iacob or Mladen, and only between the two of them (server checks the same)
 const ADM=['ran','charlotte'],BAR=['iacob','mladen'];const isMan=()=>isAdm()||(!!me&&BAR.includes(norm(me)));
 const isAdm=()=>isAdmNow();const canEd=it=>isAdm()||(isMan()&&it.who.some(w=>BAR.includes(norm(w))));
+// 17.12 Ran: Wandee may stop / use again ONLY vegetables + seafood (server Api invStopScope_ checks the same)
+const STOP={wandee:['fruit & veg','veg','fish & seafood']};
+const isStopper=()=>!BYV&&!!me&&!!pinOk[norm(me)]&&!isAdm()&&!!STOP[norm(me)];
+const canStop=it=>isAdm()||(isStopper()&&(STOP[norm(me)].includes(String(it.cat||'').toLowerCase())||STOP[norm(me)].includes(String(it.list||'').toLowerCase())));
 let cats=new Set();const catOf=it=>it.cat||'Other';
 
 // The item list is kept on the phone, so the page opens at once even when Google or the mobile signal is slow.
@@ -307,7 +311,7 @@ async function gate(w){const k=norm(w);
   askPin(w)}
 function setMe(w){
   if(w&&w!=='*'&&!pinOk[norm(w)])return gate(w);
-  me=w==='*'?'':w;$('mypin').hidden=!me;$('stopped').hidden=!(isAdm()&&(!BYV||byLive));showAll=!me;area='All';
+  me=w==='*'?'':w;$('mypin').hidden=!me;$('stopped').hidden=!((isAdm()||isStopper())&&(!BYV||byLive));showAll=!me;area='All';
   $('pick').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;$('status').hidden=true;$('extra').hidden=false;
   $('whoName').textContent=me||'everything';
   $('who').hidden=!!me;if(me)$('who').value=me;
@@ -373,7 +377,7 @@ function render(){
     const gap=low?Math.ceil(it.par-stB):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
-<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:''}</div>
+<div class="meta"><span class="lst">${esc(it.list)}</span><span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span><span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:(canStop(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Stop ${esc(it.name)}">⏸ Stop</button>`:'')}</div>
 <div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
 <div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div></div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
@@ -548,17 +552,17 @@ function ordDone(r,msg){ordInfo=r;myOrd=r.order||[];try{localStorage.setItem(ORD
 // ---- 11.12 Edit (managers): who counts, storage place, type. Pick from lists only; server checks again, logs old→new, Undo per change.
 let edIt=null;
 const fieldName={who:'Who counts',area:'Place',cat:'Type',undo:'Undo',active:'In use'};
-function openEd(it){edIt=it;$('edt').textContent=it.name;$('edm').textContent='';
+function openEd(it){edIt=it;$('edt').textContent=it.name;$('edm').textContent='';const so=!canEd(it);$('eds2').hidden=so;   // so = stop only (Wandee)
   const ppl=(isAdm()?[...new Set([...people,'Ran','Iacob','Mladen','Charlotte'].map(p=>people.find(q=>norm(q)===norm(p))||p))]:['Iacob','Mladen'].map(p=>people.find(q=>norm(q)===norm(p))||p)).sort((a,b)=>a.localeCompare(b));
   const pls=[...new Set(items.map(i=>i.area0))].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   const cs=[...new Set(items.map(i=>i.cat).filter(Boolean))].sort();
-  $('edb').innerHTML=`<div class="edf"><b>Who counts it</b><div class="ppl">${ppl.map(p=>`<label><input type="checkbox" value="${esc(p)}"${it.who.some(w=>norm(w)===norm(p))?' checked':''}>${esc(p)}</label>`).join('')}</div></div>
+  $('edb').innerHTML=(so?'':`<div class="edf"><b>Who counts it</b><div class="ppl">${ppl.map(p=>`<label><input type="checkbox" value="${esc(p)}"${it.who.some(w=>norm(w)===norm(p))?' checked':''}>${esc(p)}</label>`).join('')}</div></div>
 <div class="edf"><b>Storage place (for everyone)</b><select id="edA">${pls.map(a=>`<option value="${esc(a)}"${a===it.area0?' selected':''}>${esc(label(a))}</option>`).join('')}</select></div>
 <div class="edf"><b>Type (group inside the place)</b><select id="edC"><option value=""${it.cat?'':' selected'}>– none –</option>${cs.map(c=>`<option value="${esc(c)}"${c===it.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
-${isAdm()&&(!BYV||byLive)?`<div class="edf"><b>Not used any more?</b><div class="mut" style="font-size:13px">Takes it off everyone's count list, the order page and the order forms. Nothing is deleted. Bring it back any time under ⏸ Stopped items.</div><button class="btn sec" id="edOff" type="button" style="margin-top:8px;width:100%;color:#b3261e">⏸ Stop this item</button></div>`:''}
+`)+`${canStop(it)&&(!BYV||byLive)?`<div class="edf"><b>Not used any more?</b><div class="mut" style="font-size:13px">Takes it off everyone's count list, the order page and the order forms. Nothing is deleted. Bring it back any time under ⏸ Stopped items.</div><button class="btn sec" id="edOff" type="button" style="margin-top:8px;width:100%;color:#b3261e">⏸ Stop this item</button></div>`:''}
 <div class="hist" id="edH"><span class="mut">Loading changes…</span></div>`;
-  $('eds').textContent=isAdm()?'Changes are for everyone. Every change is kept and can be undone.':'You can change items counted by Iacob or Mladen, between the two of you. Every change is kept and can be undone.';$('edlg').showModal();loadHist(it)}
-function histHtml(h){return h&&h.length?'<b>Earlier changes to this item</b>'+h.map(x=>`<div><span>${esc(x.when)} · ${esc(x.by)} · ${esc(fieldName[x.field]||x.field)}: ${x.undone?'<s>':''}${esc(label(x.old||'–'))} → ${esc(label(x.nw||'–'))}${x.undone?'</s> (undone)':''}</span>${x.undone||x.field==='undo'?'':`<button class="ed" type="button" data-undo="${x.row}">Undo</button>`}</div>`).join(''):'<span class="mut">No changes yet.</span>'}
+  $('eds').textContent=so?'Not used any more? Stop it here (หยุดใช้). Nothing is deleted – bring it back under ⏸ Stopped items.':isAdm()?'Changes are for everyone. Every change is kept and can be undone.':'You can change items counted by Iacob or Mladen, between the two of you. Every change is kept and can be undone.';$('edlg').showModal();loadHist(it)}
+function histHtml(h){return h&&h.length?'<b>Earlier changes to this item</b>'+h.map(x=>`<div><span>${esc(x.when)} · ${esc(x.by)} · ${esc(fieldName[x.field]||x.field)}: ${x.undone?'<s>':''}${esc(label(x.old||'–'))} → ${esc(label(x.nw||'–'))}${x.undone?'</s> (undone)':''}</span>${x.undone||x.field==='undo'||(isStopper()&&x.field!=='active')?'':`<button class="ed" type="button" data-undo="${x.row}">Undo</button>`}</div>`).join(''):'<span class="mut">No changes yet.</span>'}
 function loadHist(it){google.script.run.withSuccessHandler(h=>{if(edIt===it)$('edH').innerHTML=histHtml(h)}).withFailureHandler(()=>{if(edIt===it)$('edH').innerHTML='<span class="mut">Could not load earlier changes.</span>'}).invItemLog(it.id)}
 function edApply(r){if(!r||!r.item)return;const it=items.find(i=>i.id===r.item.id);if(!it)return;if(r.item.active===false){dropItem(it);return}it.who=r.item.who;it.area0=r.item.area;it.cat=r.item.cat;sortItems();render();$('edH').innerHTML=histHtml(r.hist)}
 $('edc').addEventListener('click',()=>{$('edlg').close();edIt=null});
