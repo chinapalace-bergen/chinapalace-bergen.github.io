@@ -217,6 +217,8 @@ function feeTxt(k,tot,all,np){const r=ruleOf(k);if(!r||!(tot>0||all.some(l=>qty(
     '<br>Options: ① add long-keeping items you will need anyway; ② move lines another supplier has (“Order elsewhere”): '+esc(alt.length?alt.join(', '):'(none in this order)')+'; ③ wait and order together next time.</div>'+rt}
 // Veg rhythm (Ran 15.12): Måkestad big = Wed order → Thu (weekend prep), small = Sun → Mon; Encon F&G big = Sat/Sun → Tue, small = Wed → Fri.
 const vegBig=(k,wd)=>k=='TL Måkestad'?wd==3:wd!=3;
+// Nores (Cecilie 18.12.2026): F&G order-scale steps are judged on the amount after 2 % nettrabatt
+const stTot=(k,t)=>/F&G|Måkestad/.test(k)?t*0.98:t;
 function stepTxt(s,tot){
   if(!s||!s.steps||!s.steps.length)return '';
   const st=s.steps.slice().sort((a,b)=>a.at-b.at);
@@ -286,7 +288,7 @@ function render(){
       h+='<div class="card"><div class="ch"><div class="t"><span class="sn">'+esc(supName(k))+'</span>'+cntTxt(all)+'<span class="tl">'+(dl.length?esc(T('arrive',{d:dl.map(short).join(' / ')})):'')+'</span>'+
         '<span class="r"><button class="btn cp" data-d="'+d+'" data-s="'+esc(k)+'">'+esc(T('copy'))+'</button></span></div>'+
         (s&&s.tl?'<div class="tl">'+esc(s.tl)+'</div>':'')+
-        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,tot)?' · '+stepTxt(s,tot):'')+'</div>'+feeTxt(k,tot,all,np)+calLast(k,dl)+
+        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,stTot(k,tot))?' · '+stepTxt(s,stTot(k,tot)):'')+'</div>'+feeTxt(k,tot,all,np)+calLast(k,dl)+
         (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(vegBig(k,wd)?T('big'):T('small'))+'</div>':'')+(isVeg&&/F&G|Måkestad/.test(k)&&D.vegOpt&&D.vegOpt[d]&&D.vegOpt[d].save>0?'<div class="hint">'+esc(T('vsave',{s:fmt(D.vegOpt[d].save)}))+'</div>':'')+
         '</div>'+ls.map(lineHTML).join('')+'</div>';
     });
