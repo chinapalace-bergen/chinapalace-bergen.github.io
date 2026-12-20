@@ -184,6 +184,7 @@ dialog{background:var(--card);color:var(--ink)}
 <div class="pick" id="pick" hidden></div>
 <main id="main" hidden>
   <div class="msg" id="net" hidden></div>
+  <div class="msg" id="cday" hidden style="border-left:5px solid #c2242b;font-weight:700"></div>
   <div class="msg" id="status">Loading items…</div>
   <div id="list"></div>
   <div class="it" id="extra" hidden>
@@ -623,6 +624,11 @@ $('asave').addEventListener('click',()=>{const b=$('asave');if(!b.dataset.sure){
 $('acancel').addEventListener('click',closeArr);
 $('ver').textContent='Version '+APP;
 load();
+/* 20.12 planCountDay: if the usual count day is a closed day, say the new day (EN/TH/ZH) */
+google.script.run.withSuccessHandler(c=>{const n=c&&c.next;if(!n||!n.moved)return;const W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WT=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'],WZ=['周日','周一','周二','周三','周四','周五','周六'];
+  const f=k=>{const d=new Date(k+'T12:00:00');return [d.getDay(),d.getDate()+'.'+(d.getMonth()+1)]};const [dw,dd]=f(n.day),[uw,ud]=f(n.usual);const e=$('cday');if(!e)return;
+  e.textContent='📋 Count on '+W[dw]+' '+dd+' ('+W[uw]+' '+ud+' is closed).\nนับสต็อกวัน'+WT[dw]+' '+dd+' ('+WT[uw]+' '+ud+' ปิด)\n盘点改到 '+WZ[dw]+' '+dd+'（'+WZ[uw]+' '+ud+' 关门）';e.style.whiteSpace='pre-line';e.hidden=false;
+}).withFailureHandler(()=>{}).planCountDay(BYV?{store:'BY'}:{});
 })();
 </script>
 <script src="/app/app.js?v=2"></script>
