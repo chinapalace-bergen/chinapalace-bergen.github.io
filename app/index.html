@@ -66,17 +66,20 @@ CP.page({id:'today', title:'Today', run:function(me){
     return todo.length;
   }
   /* ---- Count card: team count day ---- */
-  function count(){
-    var cday=CP.BY?1:5, dd=(cday-now.getDay()+7)%7, next=new Date(now.getTime()+dd*864e5);
+  function count(cd){
+    var cday=CP.BY?1:5, dd=(cday-now.getDay()+7)%7, next=new Date(now.getTime()+dd*864e5), mv='';
+    /* 20.12 planCountDay: count moves off a closed day (e.g. Fri 25.12 -> Sat 26.12) */
+    if(cd&&cd.next&&cd.next.day){var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),nd=new Date(cd.next.day+'T12:00:00');dd=Math.round((nd-t0)/864e5);if(dd>=0){next=nd;cday=nd.getDay();if(cd.next.moved){var u=new Date(cd.next.usual+'T12:00:00');mv=' Moved from '+WS[u.getDay()]+' '+u.getDate()+'.'+(u.getMonth()+1)+' (closed that day).';}}else dd=(cday-now.getDay()+7)%7;}
     var el=$('c-count');el.className='card '+(dd===0?'red':'');
     el.innerHTML='<h3>Count</h3><div class="big">'+(dd===0?'Today':dd===1?'Tomorrow':WS[cday])+'<small>'+(CP.BY?'weekly count (Monday)':'team count (Friday)')+'</small></div>'
-      +'<div class="mut small" style="margin-top:8px">'+(dd===0?'Count your list today.':'Next count '+WS[cday]+' '+next.getDate()+'.'+(next.getMonth()+1)+' · in '+dd+' days.')+' Vegetables are counted before each veg order.</div>'
+      +'<div class="mut small" style="margin-top:8px">'+(dd===0?'Count your list today.':'Next count '+WS[cday]+' '+next.getDate()+'.'+(next.getMonth()+1)+' · in '+dd+' days.')+mv+' Vegetables are counted before each veg order.</div>'
       +'<a class="btn '+(dd===0?'brand':'primary')+' block" href="../inventory.html'+(CP.BY?'?store=by':'')+'">Open my count list</a>';
     return dd===0?'!':0;
   }
   var B={};
   function load(fresh){
     B.count=count();CP.badge(B);
+    CP.api('planCountDay', CP.BY?{store:'BY'}:{}).then(function(r){B.count=count(r);CP.badge(B)}).catch(function(){});
     CP.api('planGetData', CP.BY?{store:'BY'}:{}).then(function(r){B.order=order(r);CP.badge(B)}).catch(function(e){$('c-order').innerHTML='<h3>Order</h3><div class="mut">Could not load: '+esc(e.message)+'</div>'});
     CP.api('dlvList',{days:30,fresh:!!fresh}).then(function(r){B.recv=recv(r);CP.badge(B)}).catch(function(e){$('c-recv').innerHTML='<h3>Receive</h3><div class="mut">Could not load: '+esc(e.message)+'</div>'});
   }
