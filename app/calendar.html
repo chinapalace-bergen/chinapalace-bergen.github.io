@@ -70,6 +70,7 @@ table.cal{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;f
   <div class="page-h"><div><h2>Delivery calendar</h2><div class="sub">When each supplier delivers and the latest time to order. Same rules as the order list.</div></div>
     <div class="toolbar" style="margin:0"><div class="seg"><button type="button" id="prev" aria-label="Previous week">‹</button><button type="button" id="now">This week</button><button type="button" id="next" aria-label="Next week">›</button></div></div></div>
   <div id="hol"></div>
+  <div id="unc"></div>
   <div class="legend">
     <span><i class="sw-d"></i>Delivers (⏰ = order by)</span>
     <span><i class="sw-m"></i>★ Usual big delivery</span>
@@ -151,6 +152,10 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
     });
     h+='</tbody></table>';
     $('wrap').innerHTML=h;
+    /* 20.12 arch A2/R4-4: red days / 24.12 / 31.12 where we only ASSUME what the supplier does – confirm with the supplier, then add a Holidays row */
+    var U=R.unconf||[];
+    $('unc').innerHTML=!U.length?'':'<div style="border:1px solid #e0a800;background:#fff8e1;border-radius:8px;padding:8px 10px;margin:8px 0"><b>⚠ Not confirmed by the supplier ('+U.length+')</b> – the order list uses the assumption below. Ask the supplier, then add/change the row in the <b>Holidays</b> tab.<ul style="margin:6px 0 0 18px;padding:0">'
+      +U.map(function(u){return '<li><b>'+esc(u.sup)+'</b> '+esc(dm(u.d))+': '+esc(u.why)+'</li>'}).join('')+'</ul></div>';
     var tc=$('wrap').querySelector('thead th.today');if(tc&&window.innerWidth<900)$('wrap').scrollLeft=Math.max(0,tc.offsetLeft-160);
     $('tbox').innerHTML=R.sups.map(function(s){var a=s.cells.find(function(c){return c.d===R.today});
       if(!a)return '';return '<div><b>'+esc(s.name)+'</b><span>→ '+esc(rel(a.arr))+'</span></div>'}).join('');
