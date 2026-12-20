@@ -264,7 +264,7 @@ function lineHTML(l){
    '<div class="q"><span class="n">'+num(q)+'</span> <span class="u">'+esc(u)+'</span>'+ask+'</div>'+
    '<div class="bt"><button class="tick">'+esc(l.done?(l.done.skip?T('skip_on'):T('done')):T('tick'))+'</button>'+(l.done?'':'<button class="skp">'+esc(T('skip'))+'</button>')+'</div>'+
    '<div class="sub">'+nums+'<br>'+sub.join(' · ')+'</div>'+
-   prodBox(l)+(movedTo(l)?'<div class="alt moved">'+esc(T('moved',{s:supName(movedTo(l)),o:supName(supKey(l.sup))}))+'</div>':'')+
+   prodBox(l)+(l.opt&&!(movedTo(l)&&movedTo(l)!=supKey(l.sup))?'<div class="alt moved">🔀 '+esc(l.opt)+'</div>':'')+(movedTo(l)&&movedTo(l)!=supKey(l.sup)?'<div class="alt moved">'+esc(T('moved',{s:supName(movedTo(l)),o:supName(supKey(l.sup))}))+'</div>':'')+
    (!l.done&&(othKnown(l).length||othRest(l).length)?'<div class="alt"><button class="oth-open">'+esc(T('other'))+' ▾</button><span class="othc" style="display:none"> '+esc(T('otherq'))+' '+othKnown(l).map(o=>'<button class="oth-pick" data-s="'+esc(o.s)+'">'+esc(supName(o.s))+(o.no?' '+esc(o.no):'')+(o.nm?' · '+esc(o.nm):'')+'</button>').join('')+othRest(l).map(s=>'<button class="oth-pick nono" data-s="'+esc(s)+'">'+esc(supName(s))+'</button>').join('')+'</span></div>':'')+
    '<div class="why">'+esc(why||'')+(l.done?'':'<div class="edq">'+esc(T('edq'))+' <input class="edqi" inputmode="decimal" value="'+esc(num(q))+'"> <button class="edqb">OK</button></div>')+'</div></div>';
 }
@@ -285,14 +285,15 @@ function render(){
     const byS={};L.filter(l=>l.day==d).forEach(l=>{const k=effSup(l);(byS[k]=byS[k]||[]).push(l)});
     Object.keys(byS).sort((a,b)=>(BASE[b]||0)-(BASE[a]||0)||a.localeCompare(b)).forEach(k=>{
       const ls=byS[k].sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.nm.localeCompare(b.nm,'nb'));
-      const all=L0.filter(l=>l.day==d&&effSup(l)==k);
+      const all=D.lines.filter(l=>l.day==d&&effSup(l)==k);   /* 20.12: minimum/fee/steps on the WHOLE supplier order (all orderers), not only the chosen 'who' */
+      const so=(D.supOpt||[]).find(c=>c.day==d&&supKey(c.sup)==k);
       const s=sups[k];let tot=0,np=0,pl=0;all.forEach(l=>{if(l.price>0){tot+=qty(l)*l.price;if(l.done&&!l.done.skip)pl+=qty(l)*l.price}else np++});
       const dl=[...new Set(ls.map(l=>l.dlv).filter(Boolean))];
       const isVeg=ls.some(l=>l.cat=='Vegetables');const wd=dt(d).getDay();
       h+='<div class="card"><div class="ch"><div class="t"><span class="sn">'+esc(supName(k))+'</span>'+cntTxt(all)+'<span class="tl">'+(dl.length?esc(T('arrive',{d:dl.map(short).join(' / ')})):'')+'</span>'+
         '<span class="r"><button class="btn cp" data-d="'+d+'" data-s="'+esc(k)+'">'+esc(T('copy'))+'</button></span></div>'+
         (s&&s.tl?'<div class="tl">'+esc(s.tl)+'</div>':'')+
-        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,stTot(k,tot))?' · '+stepTxt(s,stTot(k,tot)):'')+'</div>'+feeTxt(k,tot,all,np)+calLast(k,dl)+
+        '<div class="tot">'+T('total',{t:fmt(tot)})+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,stTot(k,tot))?' · '+stepTxt(s,stTot(k,tot)):'')+'</div>'+feeTxt(k,tot,all,np)+(so&&so.why?'<div class="hint mo">🤖 '+esc(so.why)+'</div>':'')+calLast(k,dl)+
         (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(vegBig(k,wd)?T('big'):T('small'))+'</div>':'')+(isVeg&&/F&G|Måkestad/.test(k)&&D.vegOpt&&D.vegOpt[d]&&D.vegOpt[d].save>0?'<div class="hint">'+esc(T('vsave',{s:fmt(D.vegOpt[d].save)}))+'</div>':'')+
         '</div>'+ls.map(lineHTML).join('')+'</div>';
     });
@@ -317,8 +318,8 @@ document.addEventListener('click',e=>{
   const sk=e.target.closest('.skp');if(sk){const el=sk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;const prev=l.done;l.done={skip:true,by:SEL.join('+')||'page',t:Date.now()};l._lt=Date.now();render();
     google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:'',on:'skip',by:SEL.join('+')||'page',nm:l.nm});return}
   const tk=e.target.closest('.tick');if(tk){const el=tk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;
-    const on=!l.done,q=qty(l),prev=l.done;l.done=on?{qty:q,by:SEL.join('+')||'page',t:Date.now()}:null;l._lt=Date.now();render();
-    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:q,on:on,by:SEL.join('+')||'page',nm:l.nm});return}
+    const on=!l.done,q=qty(l),prev=l.done,by=(SEL.join('+')||'page')+(l.sup0?'@'+l.sup:'');l.done=on?{qty:q,by,t:Date.now()}:null;l._lt=Date.now();render();
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:q,on:on,by,nm:l.nm});return}
   const oo=e.target.closest('.oth-open');if(oo){const c=oo.nextElementSibling;c.style.display=c.style.display=='none'?'inline':'none';return}
   const op=e.target.closest('.oth-pick');if(op){const el=op.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;
     const q=qty(l),prev=l.done,by=(SEL.join('+')||'page')+'@'+op.dataset.s;l.done={qty:q,by,t:Date.now()};l._lt=Date.now();render();
