@@ -192,11 +192,23 @@
     }).catch(function(){ if (cb) cb(); });
   }
   /* 17.12: still on the start PIN 8888 → must choose an own PIN before going on */
+
+  /* 20.12 pin-relax: easy-PIN rule only blocks 8888, 0000, 1234, 4321, 1111…; every refusal is a big red 3-language box, boxes cleared, cursor back in box 1 */
+  var PIN_MSG = {weak:"This PIN is too easy. Choose other 4 numbers, for example 4729.\nNot 1234, 0000, 8888 or 1111.\nPIN นี้ง่ายเกินไป เลือกเลข 4 ตัวอื่น เช่น 4729\nห้ามใช้ 1234, 0000, 8888 หรือเลขซ้ำ เช่น 1111\n这个 PIN 太简单。请换 4 个数字，例如 4729。\n不能用 1234、0000、8888、1111。", same:"The two PINs are not the same. Write the same 4 numbers in both boxes.\nPIN สองช่องไม่เหมือนกัน ใส่เลข 4 ตัวเดียวกันทั้งสองช่อง\n两个格子的 PIN 不一样。请输入相同的 4 个数字。", len:"The PIN must have 4 numbers.\nPIN ต้องมี 4 ตัวเลข\nPIN 要 4 个数字。", fail:"PIN not saved. Try again.\nไม่ได้บันทึก PIN ลองอีกครั้ง\nPIN 没有保存，请再试一次。"};
+  function pinWeak(p){ return p==='8888' || p==='0000' || p==='1234' || p==='4321' || /^(\d)\1{3}$/.test(p); }
+  function pinShowErr(box, inputs, kind, extra){
+    box.style.cssText = 'display:block;border:3px solid #c2242b;background:#fdecec;color:#8a1118;font-size:18px;font-weight:700;line-height:1.45;padding:12px 14px;border-radius:10px;margin:12px 0;white-space:pre-line;text-align:left';
+    box.setAttribute('role','alert'); box.textContent = PIN_MSG[kind] + (extra ? '\n(' + extra + ')' : '');
+    inputs.forEach(function(i){ i.value=''; });
+    try { box.scrollIntoView({block:'center'}); } catch(x){}
+    if (inputs[0]) inputs[0].focus();
+  }
+  function pinKind(msg){ return /easy|8888|other than|guess/i.test(String(msg||'')) ? 'weak' : 'fail'; }
   function pinModal(){
     if (!me || document.getElementById('cp-login')) return;
     var w = document.createElement('div'); w.className='login'; w.id='cp-login'; w.style.zIndex='200';
     w.innerHTML = '<form autocomplete="off"><span class="cp-logo" style="width:44px;height:44px;font-size:16px">CP</span><h2>Choose your own PIN</h2>'
-      + '<div class="mut small">Hi '+esc(me.name)+'! You still have the start PIN 8888. Choose your own 4 numbers. Not easy ones like 1234, 0000 or 1212.</div>'
+      + '<div class="mut small">Hi '+esc(me.name)+'! You still have the start PIN 8888. Choose your own 4 numbers, for example 4729. Not 1234, 0000, 8888 or 1111.<br>ใส่เลข 4 ตัวใหม่ของคุณเอง เช่น 4729 · 请自己选 4 个数字，例如 4729</div>'
       + '<label for="pc-1">New PIN</label><input id="pc-1" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">'
       + '<label for="pc-2">New PIN again</label><input id="pc-2" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••">'
       + '<div class="err" id="pc-e"></div><button class="btn brand block" id="pc-b">Save my PIN</button></form>';
@@ -204,16 +216,18 @@
     var f = w.querySelector('form'), e = w.querySelector('#pc-e'), b = w.querySelector('#pc-b');
     w.querySelector('#pc-1').focus();
     f.onsubmit = function(ev){
-      ev.preventDefault(); e.textContent='';
-      var p1 = w.querySelector('#pc-1').value.replace(/\D/g,''), p2 = w.querySelector('#pc-2').value.replace(/\D/g,'');
-      if (p1.length!==4) { e.textContent='The PIN has 4 numbers.'; return; }
-      if (p1!==p2) { e.textContent='The two PINs are not the same.'; return; }
+      ev.preventDefault(); e.textContent=''; e.style.cssText='';
+      var i1 = w.querySelector('#pc-1'), i2 = w.querySelector('#pc-2');
+      var p1 = i1.value.replace(/\D/g,''), p2 = i2.value.replace(/\D/g,'');
+      if (p1.length!==4) { pinShowErr(e,[i1,i2],'len'); return; }
+      if (p1!==p2) { pinShowErr(e,[i1,i2],'same'); return; }
+      if (pinWeak(p1)) { pinShowErr(e,[i1,i2],'weak'); return; }
       b.disabled=true; b.textContent='Saving…';
       CP.api('invPinChange', {who:me.name, old:'8888', nw:p1}).then(function(){
         me.pin = p1; try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch(x){}
         acc && (acc.mustChange = false);
         refreshAcc(function(){ w.remove(); CP.toast && CP.toast('Your new PIN is saved ✓'); });
-      }).catch(function(x){ b.disabled=false; b.textContent='Save my PIN'; e.textContent=x.message; });
+      }).catch(function(x){ b.disabled=false; b.textContent='Save my PIN'; var k=pinKind(x&&x.message); pinShowErr(e,[w.querySelector('#pc-1'),w.querySelector('#pc-2')],k,k==='fail'?(x&&x.message):''); });
     };
   }
   CP.canOrder = canOrder; CP.acc = function(){ return acc; };
