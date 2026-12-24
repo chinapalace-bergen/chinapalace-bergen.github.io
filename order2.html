@@ -104,37 +104,37 @@ const I={
 zh:{ttl:'订货单',test:'测试版',reload:'刷新',all:'全部',who:'谁订：',loading:'正在算…',upd:'{t} 更新',upding:'有新数据，正在更新…',
 rule:'每次打开都按<b>最新库存</b>重新算：PAR − 库存 − 已订还没到的。只列出<b>还要订</b>的东西，按下单日期和供应商分开。过了的日子不显示。大字是系统建议，小字是员工自己写的数量（只做参考）。点数字看怎么算的。<b style="color:#1f4f99">蓝色号码</b>是首选供应商（便宜的），<b style="color:#8a8a8a">灰色</b>是首选缺货时的备选。',
 today:'今天',tomorrow:'明天',order:'下单',arrive:'到货 ≈ {d}',stock:'库存 {s}',by:'{w} 点',ago:'{n} 天前',now:'今天',transit:'在路上 {n}',
-asked:'{w} 写了 {q}',sysnow:'系统现在算 {q}',edq:'改订货数：',tick:'已订',done:'✓ 已订',skip:'不订',skip_on:'✗ 不订',zero:'今天不用订 {n} 样（数量 0，点开看原因）',undo:'撤销',copy:'复制',mill:'Millum 填 {n}（{p}）',othl:'另含别人负责的 {n} 行',copied:'已复制',total:'合计约 <b>{t} kr</b>',cday:'📋 这次盘点改到 {d}（平时是 {u}，那天关门）。',topup:'⬆ 多订 {q} 凑到下一档折扣（点开看省多少）',mos:'📥 Millum 订单最后读取：{t}。之后在 Millum 下的单，系统还不知道（不算"在路上"）。',mosold:'⚠ Millum 订单 {t} 之后没有再读（平时每天 11:47 和 21:47 读）。之后在 Millum 下的单不算"在路上"，订之前先在 Millum 看一下最近的订单，别重复订。',unrd:'⚠ {s} 送货单 {n}（{d} 到）系统读不出来，上面的货还没算进"在路上"。请打开 PDF 看一下，别重复订。',vrel:'🤝 有 {n} 样小菜留在 Måkestad：Encon 每样每周只便宜不到 50 kr。这样合计每周约多付 {r} kr，这是维持 Måkestad 关系的成本。',vsave:'💰 蔬菜按净价分两家订（Encon / Måkestad），比全部在一家便宜约 {s} kr（每行点开看价格比较）',
+asked:'{w} 写了 {q}',sysnow:'系统现在算 {q}',edq:'改订货数：',tick:'已订',done:'✓ 已订',skip:'不订',skip_on:'✗ 不订',zero:'今天不用订 {n} 样（数量 0，点开看原因）',undo:'撤销',copy:'复制',mill:'Millum 填 {n}（{p}）',shop:'Mandarinen 网店填 {n}（{p}）',changed:'⚠ 有新的点货，刚复制的里面有 {n} 样数量变了。页面已经更新，请再点一次「复制」，用新的。如果旧的已经下单了：改那张订单，不要再下第二张。',newln:'🆕 新出现的，不在你刚复制的里面',late:'⚠ 昨天没打勾：还没订就现在订，订了就打勾',wait:'正在更新，几秒后请再点一次「复制」',ready:'已更新，请再点「复制」',nochk:'⚠ 没能核对最新数量，请点「刷新」',already:'⛔ 刚复制的里面有 {n} 样已经订过了（{w}），不要再订！请再点一次「复制」，只会复制还没订的。',newo:'⚠ 这张卡有 {n} 样在 {t} 已经勾了，订单很可能已经发出去。还没勾的（{l}）：如果当时一起订了 → 只要打勾，不要再订。如果没有订 → 再订就是一张新订单，只有 {v}，要付 {f}。库存够用到下一次 → 留到下一次。不够 → 现在就订，断货比付运费更糟。',sameo:'⚠ 你的部分只有 {t}：要和 {s} 的其他货放在同一张订单里下，单独下单不够 {m}，要付运费',othl:'另含别人负责的 {n} 行',copied:'已复制',total:'合计约 <b>{t} kr</b>',cday:'📋 这次盘点改到 {d}（平时是 {u}，那天关门）。',topup:'⬆ 多订 {q} 凑到下一档折扣（点开看省多少）',mos:'📥 Millum 订单最后读取：{t}。之后在 Millum 下的单，系统还不知道（不算"在路上"）。',mosold:'⚠ Millum 订单 {t} 之后没有再读（平时每天 11:47 和 21:47 读）。之后在 Millum 下的单不算"在路上"，订之前先在 Millum 看一下最近的订单，别重复订。',unrd:'⚠ {s} 送货单 {n}（{d} 到）系统读不出来，上面的货还没算进"在路上"。请打开 PDF 看一下，别重复订。',vrel:'🤝 有 {n} 样小菜留在 Måkestad：Encon 每样每周只便宜不到 50 kr。这样合计每周约多付 {r} kr，这是维持 Måkestad 关系的成本。',vsave:'💰 蔬菜按净价分两家订（Encon / Måkestad），比全部在一家便宜约 {s} kr（每行点开看价格比较）',
 step_at:'已到 {p}% 折扣',step_next:'再加 <b>{d} kr</b> 到 {p}%',step_top:'已到最高 {p}%',freight_ok:'✓ 满 {a} kr 免运费',freight_no:'还差 <b>{d} kr</b> 免运费（满 {a}）',
 est:'（折扣表是估计的）',noprice:'{n} 样没价格',cheaper:'比 {o} 便宜，选这家',
-big:'大单：耐放的（洋葱、胡萝卜、卷心菜等）都放在这一单，争取过折扣档。',small:'小单：只补新鲜的，洋葱胡萝卜这类耐放的留到大单。',
+big:'大单：耐放的（洋葱、胡萝卜、卷心菜等）都放在这一单（下面的数量已经算好了，照着订）。',small:'小单：主要补新鲜的（下面的数量已经算好了，照着订）。',cuh:'⚠ 有些行在它的订货日没有打勾（写着 CATCH-UP）。已经订过了：只打勾，不要再订。没订过：今天{b}订。',
 none:'还算不出来的 {n} 样',nopar:'没设 PAR',nocount:'还没点过库存',nothing:'这个筛选下现在没有要订的。',err:'没连上，再试一次',notsaved:'没保存，再试一次',
 srch:'搜索：名称 / 中文 / 货号',openonly:'只看没订的',showall:'全部',banner:'⚠ 还有 {n} 样没订（没勾“已订”或“不订”） → 点这里只看这些',bannerok:'✓ 都处理完了',cnt:'已处理 {d} / {n}',left:'还有 {n} 样没勾',allok:'✓ 全部处理完',nomatch:'没找到“{q}”',other:'在别家订',prods:'这一行包括 {n} 种不同的货（库存加在一起点）',orderthis:'这次订 →',alsothis:'也算在这里：',inlist:'货品总表里叫：{n}',otherq:'这次在哪家订？',moved:'在 {s} 订的（原来是 {o}）',placed:'已下 ≈ <b>{t} kr</b>',
 wd:['周日','周一','周二','周三','周四','周五','周六']},
 en:{ttl:'Order list',test:'test',reload:'Refresh',all:'All',who:'Who orders:',loading:'Calculating…',upd:'Updated {t}',upding:'New data – updating…',
 rule:'Recalculated every time from the <b>latest stock</b>: PAR − stock − ordered but not delivered. Only what <b>still needs ordering</b>, by order day and supplier. Past days are not shown. Big number = system, small = what staff wrote (reference). Tap the number to see how. <b style="color:#1f4f99">Blue number</b> = preferred (cheaper) supplier, <b style="color:#8a8a8a">grey</b> = backup if the preferred one is out of stock.',
 today:'Today',tomorrow:'Tomorrow',order:'order',arrive:'arrives ≈ {d}',stock:'stock {s}',by:'{w}',ago:'{n} d ago',now:'today',transit:'on the way {n}',
-asked:'{w} wrote {q}',sysnow:'System now: {q}',edq:'Change qty:',tick:'Ordered',done:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',zero:'Nothing to order today: {n} item(s) (qty 0 – tap for why)',undo:'Undo',copy:'Copy',mill:'In Millum: {n} ({p})',othl:'incl. {n} line(s) other orderers handle',copied:'Copied',total:'Total ≈ <b>{t} kr</b>',cday:'📋 This count moves to {d} (usually {u} – closed that day).',topup:'⬆ +{q} to reach the next discount step (tap to see the saving)',mos:'📥 Millum orders last read: {t}. Orders placed in Millum after that are not known yet (not counted as on the way).',mosold:'⚠ Millum orders NOT read since {t} (normally read every day 11:47 and 21:47). Orders placed after that are NOT counted as on the way – check recent orders in Millum before ordering the same items again.',unrd:'⚠ {s} delivery note {n} (arrives {d}) could not be read – its goods are NOT counted as on the way. Open the PDF and check before ordering the same items again.',vrel:'🤝 {n} small item(s) kept at Måkestad: Encon is less than 50 kr/week cheaper per item. Together ≈ {r} kr/week extra = cost of keeping the Måkestad relationship.',vsave:'💰 Cheapest split of veg between Encon and Måkestad saves ≈ {s} kr vs all at one supplier (tap a line for the price check)',
+asked:'{w} wrote {q}',sysnow:'System now: {q}',edq:'Change qty:',tick:'Ordered',done:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',zero:'Nothing to order today: {n} item(s) (qty 0 – tap for why)',undo:'Undo',copy:'Copy',mill:'In Millum: {n} ({p})',shop:'In the Mandarinen shop: {n} ({p})',changed:'⚠ The list has changed since this page was opened ({n} lines of this card). The page is updated now: tap Copy once more and use the new numbers. Already sent the old ones? Change THAT order, do not send a second one.',newln:'🆕 New – NOT in what you copied',late:'⚠ Not ticked yesterday: order it now, or tick it if it is ordered',wait:'Updating the list – tap Copy again in a few seconds',ready:'Updated – tap Copy again',nochk:'⚠ Could not check for changes – tap Refresh',already:'⛔ {n} of the copied items are ALREADY ordered ({w}). Do not order them again! Tap Copy once more – it then copies only what is still open.',newo:'⚠ {n} line(s) of this card were ticked at {t} – that order is probably already sent. Still open ({l}): was it in that order → only tick it, do NOT order it again. If not → it is a NEW order of only {v} and you pay {f}. If the stock lasts, leave it for the next order. If not, order it now: running out is worse than the fee.',sameo:'⚠ Your part is only {t}: put it in the SAME order as the other {s} lines – a separate order is under {m} and pays the fee',othl:'incl. {n} line(s) other orderers handle',copied:'Copied',total:'Total ≈ <b>{t} kr</b>',cday:'📋 This count moves to {d} (usually {u} – closed that day).',topup:'⬆ +{q} to reach the next discount step (tap to see the saving)',mos:'📥 Millum orders last read: {t}. Orders placed in Millum after that are not known yet (not counted as on the way).',mosold:'⚠ Millum orders NOT read since {t} (normally read every day 11:47 and 21:47). Orders placed after that are NOT counted as on the way – check recent orders in Millum before ordering the same items again.',unrd:'⚠ {s} delivery note {n} (arrives {d}) could not be read – its goods are NOT counted as on the way. Open the PDF and check before ordering the same items again.',vrel:'🤝 {n} small item(s) kept at Måkestad: Encon is less than 50 kr/week cheaper per item. Together ≈ {r} kr/week extra = cost of keeping the Måkestad relationship.',vsave:'💰 Cheapest split of veg between Encon and Måkestad saves ≈ {s} kr vs all at one supplier (tap a line for the price check)',
 step_at:'{p}% discount reached',step_next:'<b>{d} kr</b> more → {p}%',step_top:'top step {p}% reached',freight_ok:'✓ free freight (over {a} kr)',freight_no:'<b>{d} kr</b> more for free freight ({a})',
 est:'(discount table is an estimate)',noprice:'{n} without price',cheaper:'cheaper than {o}',
-big:'Big order: put long-keeping items (onion, carrot, cabbage…) here and aim for the next discount step.',small:'Small order: only fresh top-up; long-keeping items wait for the big order.',
+big:'Big order: long-keeping items (onion, carrot, cabbage…) go here. The numbers below already include this – just follow them.',small:'Small order: mainly fresh top-up. The numbers below already include this – just follow them.',cuh:'⚠ Some lines were not ticked on their order day (they say CATCH-UP). Already ordered: ONLY tick them, do not order again. Not ordered: order today{b}.',
 none:'{n} items can\'t be calculated yet',nopar:'no PAR',nocount:'never counted',nothing:'Nothing to order for this filter right now.',err:'No connection, try again',notsaved:'Not saved, try again',
 srch:'Search: name / no.',openonly:'Not ordered yet',showall:'All',banner:'⚠ {n} items not done yet (no “Ordered” or “Not ordering”) → tap to see only these',bannerok:'✓ everything done',cnt:'done {d} / {n}',left:'{n} not ticked yet',allok:'✓ all done',nomatch:'Nothing found for “{q}”',other:'Order elsewhere',prods:'This line covers {n} different products (stock counted together)',orderthis:'Order this →',alsothis:'Also counted here:',inlist:'In item list as: {n}',otherq:'Which supplier this time?',moved:'ordered at {s} (was {o})',placed:'placed ≈ <b>{t} kr</b>',
 wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']},
 no:{ttl:'Bestillingsliste',test:'test',reload:'Oppdater',all:'Alle',who:'Hvem bestiller:',loading:'Regner…',upd:'Oppdatert {t}',upding:'Nye data – oppdaterer…',
 rule:'Regnes på nytt hver gang fra <b>siste telling</b>: PAR − lager − bestilt men ikke levert. Bare det som <b>må bestilles</b>, per bestillingsdag og leverandør. Tidligere dager vises ikke. Stort tall = systemet, lite = det ansatte skrev (referanse). Trykk på tallet for å se utregningen. <b style="color:#1f4f99">Blått nummer</b> = foretrukket (billigere) leverandør, <b style="color:#8a8a8a">grått</b> = reserve hvis den er utsolgt.',
 today:'I dag',tomorrow:'I morgen',order:'bestill',arrive:'kommer ≈ {d}',stock:'lager {s}',by:'{w}',ago:'{n} d siden',now:'i dag',transit:'på vei {n}',
-asked:'{w} skrev {q}',sysnow:'Systemet nå: {q}',edq:'Endre antall:',tick:'Bestilt',done:'✓ Bestilt',skip:'Bestiller ikke',skip_on:'✗ Bestiller ikke',zero:'Ikke bestill i dag: {n} vare(r) (antall 0 – trykk for hvorfor)',undo:'Angre',copy:'Kopier',mill:'I Millum: {n} ({p})',othl:'inkl. {n} linje(r) andre bestiller',copied:'Kopiert',total:'Sum ≈ <b>{t} kr</b>',cday:'📋 Opptellingen flyttes til {d} (vanligvis {u} – stengt den dagen).',topup:'⬆ +{q} for å nå neste rabattrinn (trykk for å se besparelsen)',mos:'📥 Millum-ordre sist lest: {t}. Ordre lagt i Millum etter det er ikke kjent ennå (ikke regnet som på vei).',mosold:'⚠ Millum-ordre IKKE lest siden {t} (leses vanligvis hver dag 11:47 og 21:47). Ordre lagt etter det er IKKE regnet som på vei – sjekk siste ordre i Millum før du bestiller det samme igjen.',unrd:'⚠ {s} følgeseddel {n} (kommer {d}) kunne ikke leses – varene er IKKE regnet som på vei. Åpne PDF-en før du bestiller de samme varene igjen.',vrel:'🤝 {n} små varer beholdt hos Måkestad: Encon er under 50 kr/uke billigere per vare. Til sammen ca. {r} kr/uke ekstra = kostnad for å holde forholdet til Måkestad.',vsave:'💰 Billigste fordeling av grønt mellom Encon og Måkestad sparer ca. {s} kr mot alt hos én leverandør (trykk på en linje for prissjekk)',
+asked:'{w} skrev {q}',sysnow:'Systemet nå: {q}',edq:'Endre antall:',tick:'Bestilt',done:'✓ Bestilt',skip:'Bestiller ikke',skip_on:'✗ Bestiller ikke',zero:'Ikke bestill i dag: {n} vare(r) (antall 0 – trykk for hvorfor)',undo:'Angre',copy:'Kopier',mill:'I Millum: {n} ({p})',shop:'I Mandarinen-butikken: {n} ({p})',changed:'⚠ Listen er endret siden siden ble åpnet ({n} linjer på dette kortet). Siden er oppdatert nå: trykk Kopier en gang til og bruk de nye tallene. Har du alt sendt de gamle? Endre DEN ordren, ikke send en til.',newln:'🆕 Ny – IKKE med i det du kopierte',late:'⚠ Ikke krysset av i går: bestill nå, eller kryss av hvis det er bestilt',wait:'Oppdaterer listen – trykk Kopier igjen om noen sekunder',ready:'Oppdatert – trykk Kopier igjen',nochk:'⚠ Kunne ikke sjekke endringer – trykk Oppdater',already:'⛔ {n} av varene du kopierte er ALLEREDE bestilt ({w}). Ikke bestill dem igjen! Trykk Kopier en gang til – da kopieres bare det som er åpent.',newo:'⚠ {n} linje(r) på dette kortet ble krysset av kl. {t} – den ordren er trolig allerede sendt. Fortsatt åpne ({l}): var de med i ordren → bare kryss av, IKKE bestill på nytt. Hvis ikke → det blir en NY ordre på bare {v}, og dere betaler {f}. Holder lageret, la det stå til neste ordre. Hvis ikke, bestill nå: å gå tom er verre enn gebyret.',sameo:'⚠ Din del er bare {t}: legg den i SAMME ordre som de andre {s}-linjene – en egen ordre er under {m} og får gebyr',othl:'inkl. {n} linje(r) andre bestiller',copied:'Kopiert',total:'Sum ≈ <b>{t} kr</b>',cday:'📋 Opptellingen flyttes til {d} (vanligvis {u} – stengt den dagen).',topup:'⬆ +{q} for å nå neste rabattrinn (trykk for å se besparelsen)',mos:'📥 Millum-ordre sist lest: {t}. Ordre lagt i Millum etter det er ikke kjent ennå (ikke regnet som på vei).',mosold:'⚠ Millum-ordre IKKE lest siden {t} (leses vanligvis hver dag 11:47 og 21:47). Ordre lagt etter det er IKKE regnet som på vei – sjekk siste ordre i Millum før du bestiller det samme igjen.',unrd:'⚠ {s} følgeseddel {n} (kommer {d}) kunne ikke leses – varene er IKKE regnet som på vei. Åpne PDF-en før du bestiller de samme varene igjen.',vrel:'🤝 {n} små varer beholdt hos Måkestad: Encon er under 50 kr/uke billigere per vare. Til sammen ca. {r} kr/uke ekstra = kostnad for å holde forholdet til Måkestad.',vsave:'💰 Billigste fordeling av grønt mellom Encon og Måkestad sparer ca. {s} kr mot alt hos én leverandør (trykk på en linje for prissjekk)',
 step_at:'{p}% rabatt nådd',step_next:'<b>{d} kr</b> til → {p}%',step_top:'høyeste trinn {p}% nådd',freight_ok:'✓ fri frakt (over {a} kr)',freight_no:'<b>{d} kr</b> til fri frakt ({a})',
 est:'(rabatttabellen er et estimat)',noprice:'{n} uten pris',cheaper:'billigere enn {o}',
-big:'Stor bestilling: legg varer som holder seg (løk, gulrot, kål…) her og prøv å nå neste rabattrinn.',small:'Liten bestilling: bare ferskvare; varer som holder seg venter til den store.',
+big:'Stor bestilling: legg varer som holder seg (løk, gulrot, kål…) her. Tallene under er allerede regnet ut – bare følg dem.',small:'Liten bestilling: mest ferskvare. Tallene under er allerede regnet ut – bare følg dem.',cuh:'⚠ Noen linjer ble ikke krysset av på bestillingsdagen (CATCH-UP). Allerede bestilt: bare kryss av, ikke bestill igjen. Ikke bestilt: bestill i dag{b}.',
 none:'{n} varer kan ikke regnes ut ennå',nopar:'mangler PAR',nocount:'aldri telt',nothing:'Ingenting å bestille for dette filteret nå.',err:'Ingen forbindelse, prøv igjen',notsaved:'Ikke lagret, prøv igjen',
 srch:'Søk: navn / varenr',openonly:'Ikke bestilt ennå',showall:'Alle',banner:'⚠ {n} varer ikke ferdig (verken «Bestilt» eller «Bestiller ikke») → trykk for å se bare disse',bannerok:'✓ alt er ferdig',cnt:'ferdig {d} / {n}',left:'{n} ikke avkrysset',allok:'✓ alt ferdig',nomatch:'Fant ikke «{q}»',other:'Bestill annet sted',prods:'Denne linjen gjelder {n} ulike varer (lager telles sammen)',orderthis:'Bestill denne →',alsothis:'Telles også her:',inlist:'I vareoversikten: {n}',otherq:'Hvilken leverandør denne gangen?',moved:'bestilt hos {s} (var {o})',placed:'bestilt ≈ <b>{t} kr</b>',
 wd:['søn','man','tir','ons','tor','fre','lør']}};
 const $=id=>document.getElementById(id);
 let LANG='en';   // 16.12.2026 (Ran): English only for now
 // 16.12: ?store=by = Bao Ying order list (own items, Magda orders on Tuesday). Own 'who' filter key.
-const BYO=/[?&]store=by\b/i.test(location.search),WK=BYO?'cpo2-who-by':'cpo2-who',ARG=o=>BYO?Object.assign({store:'BY'},o):o;
+const BYO=/[?&]store=by\b/i.test(location.search),WK=BYO?'cpo2-who-by':'cpo2-who',ARG=o=>Object.assign(BYO?{store:'BY'}:{},{view:1},o);
 let SEL=[];try{SEL=JSON.parse(localStorage.getItem(WK)||'[]')}catch(e){}
 // 16.12.2026: first time on this device → show the logged-in person's own lines (Ran / Iacob / Mladen); 'All' is one tap away
 try{if(localStorage.getItem(WK)===null){const m=JSON.parse(localStorage.getItem('cp-me-v1')||'null'),n=m&&String(m.name||'').trim();if(n&&/^(ran|iacob|mladen)$/i.test(n))SEL=[n.charAt(0).toUpperCase()+n.slice(1).toLowerCase()]}}catch(e){}
@@ -154,20 +154,23 @@ const supKey=s=>/m[åa]kestad/i.test(s||'')?'TL Måkestad':(s||'—');
 let CDAY=null; /* 20.12 planCountDay: next count day moved off a closed day */
 let CAL=null;   /* 16.12.2026 delivery calendar data (calGetData): holiday breaks + moved order days */
 const calDm=k=>{const d=dt(k);return T('wd')[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
-const calOb=(b,k)=>calDm(k)+(b.timed&&b.cut?' '+b.cut:'');
+const calT=b=>b.lastT!==undefined?b.lastT:(b.timed&&b.cut||''); /* clock time of the deadline (Encon 10:00, Asko Sun 16:00), '' = evening */
+const calOb=(b,k)=>calDm(k)+(calT(b)?' '+calT(b):'');
+const calPast=b=>{if(!calT(b)||b.lastOb>D.today)return false;if(b.lastOb<D.today)return true;const m=/^(\d{1,2}):(\d{2})$/.exec(calT(b)),n=new Date();return !!m&&n.getHours()*60+n.getMinutes()>=+m[1]*60+ +m[2]};
 const calBox=L0=>{if(!CAL||!CAL.breaks||!CAL.breaks.length)return '';const ks=[...new Set(L0.map(l=>effSup(l)))],seen={};
   const bs=CAL.breaks.filter(b=>{const k=supKey(b.sup);if(ks.indexOf(k)<0||seen[k])return false;seen[k]=1;return true});if(!bs.length)return '';
-  return '<div class="hol"><b class="h">🎄 Holidays – get the goods in early. The last day before the break is for small top-ups only.</b>'+bs.map(b=>'<div><b>'+esc(supName(supKey(b.sup)))+'</b>: '+
-    (b.aim.length?'best '+b.aim.map(a=>'<span class="tg g">'+esc(calDm(a.d))+'</span> (order by '+esc(calOb(b,a.ob))+')').join(' or ')+' · ':'')+
-    'last chance <span class="tg a">'+esc(calDm(b.last))+'</span> (by '+esc(calOb(b,b.lastOb))+') · closed <span class="tg r">'+esc(b.shut.map(x=>x.slice(8,10)+'.'+x.slice(5,7)).join(', '))+'</span> → back '+esc(calDm(b.res))+'</div>').join('')+
+  return '<div class="hol"><b class="h">🎄 Holidays – order exactly what the list shows: the numbers already cover the closed days.</b>'+bs.map(b=>'<div><b>'+esc(supName(supKey(b.sup)))+'</b>: '+
+    'last delivery before the break <span class="tg a">'+esc(calDm(b.last))+'</span> ('+(calPast(b)?'order deadline has passed':'order by '+esc(calOb(b,b.lastOb)))+') · closed <span class="tg r">'+esc(b.shut.map(x=>x.slice(8,10)+'.'+x.slice(5,7)).join(', '))+'</span> → back '+esc(calDm(b.res))+'</div>').join('')+
     '<div><a href="/app/calendar.html">📅 Open the delivery calendar (all suppliers, every day) →</a></div></div>'};
 const calMv=d=>{if(!CAL)return '';const o=[];(CAL.sups||[]).forEach(s=>s.cells.forEach(c=>{if(c.mv===d&&c.usual){const a=s.cells.find(x=>x.d===d);o.push(supName(supKey(s.name))+' (usual '+calDm(c.d)+' order moved here → arrives '+calDm(a?a.arr:c.arr)+')')}}));
   return o.length?'<span class="mv">🎄 '+esc([...new Set(o)].join(' · '))+'</span>':''};
+/* loop2 R51B-1: lines whose order day is over and that were never ticked – maybe ordered already */
+const cuHint=ls=>{const c=ls.filter(l=>!l.done&&qty(l)>0&&/CATCH-UP: (not ticked|not ordered with|no order seen|stock runs out)/.test(l.why||''));if(!c.length)return '';const m=c.map(l=>/BEFORE (\d{1,2}:\d{2})/.exec(l.why)).find(Boolean);return '<div class="hint warn">'+esc(T('cuh',{b:m?(LANG=='zh'?' '+m[1]+' 前':LANG=='no'?' før '+m[1]:' before '+m[1]):''}))+'</div>'};
 const calLast=(k,dl)=>{if(!CAL)return '';const b=(CAL.breaks||[]).find(b=>supKey(b.sup)==k&&dl.indexOf(b.last)>=0);
-  return b?'<div class="hint warn">⚠ '+esc(calDm(b.last))+' is the LAST '+esc(supName(k))+' delivery before the holidays – put only small top-ups here; big orders should arrive '+esc(b.aim.map(a=>calDm(a.d)).join(' / ')||'earlier')+'.</div>':''};
+  return b?'<div class="hint warn">⚠ '+esc(calDm(b.last))+' is the LAST '+esc(supName(k))+' delivery before the holidays – order exactly what the list shows (it covers the closed days).</div>':''};
 const supName=s=>s=='Encon F&G'?'Encon F&G (Grønthallen)':s=='TL Måkestad'?'Måkestad':s;
 // 15.12: Items col U entry = "Supplier 123" or "Supplier 123 (real product name)". A name in brackets = a DIFFERENT product counted together with this item (e.g. Tork M2 + Tingstad Midi).
-const othParse=l=>String(l.oth||'').split(/\s*[;,]\s*/).filter(Boolean).map(o=>{const m=o.match(/^(.*?)\s*(\d[\d ]*)\s*(?:\((.*)\))?\s*$/);return m?{s:supKey(m[1].trim()),no:m[2].replace(/ /g,''),nm:(m[3]||'').trim(),raw:o}:{s:supKey(o),no:'',nm:'',raw:o}});
+const othParse=l=>String(l.oth||'').split(/\s*[;,](?![^(]*\))\s*/)/* loop2 R12B-3: a comma inside ( ) is part of the note */.filter(Boolean).map(o=>{const m=o.match(/^(.*?)\s*(\d[\d ]*)\s*(?:\((.*)\))?\s*$/);return m?{s:supKey(m[1].trim()),no:m[2].replace(/ /g,''),nm:(m[3]||'').trim(),raw:o}:{s:supKey(o),no:'',nm:'',raw:o}});
 const selfNm=l=>{const e=othParse(l).find(x=>x.nm&&x.no&&x.no==String(l.art||''));return e?e.nm:''};
 const othList=l=>othParse(l).filter(x=>x.s&&!(x.s==supKey(l.sup)&&(!x.no||x.no==String(l.art||''))));
 // 15.12c: 在别家订 for EVERY item. Same EPD works at Encon / Asko / Servicegrossisten → those are offered automatically;
@@ -187,7 +190,7 @@ const whoOk=w=>!SEL.length||String(w||'').split(/\s*,\s*/).some(x=>SEL.indexOf(x
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)}
 function copy(txt){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(T('copied')+': '+txt.split('\n')[0]+(txt.indexOf('\n')>0?' …':''))).catch(()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(T('copied'))})}
 function head(){
-  $('ttl').innerHTML=(BYO?'Bao Ying · ':'')+esc(T('ttl'));$('reload').textContent=T('reload');$('lang').value=LANG;$('q').placeholder=T('srch');const L0h=D?D.lines.filter(l=>whoOk(l.who)&&l.day>=D.today):[],nOpen=L0h.filter(l=>!l.done&&!zero(l)).length;$('seg').innerHTML='<button data-o="0" class="'+(OPEN?'':'on')+'">'+esc(T('showall'))+' ('+L0h.length+')</button><button data-o="1" class="'+(OPEN?'on':'')+'">'+esc(T('openonly'))+' ('+nOpen+')</button>';
+  $('ttl').innerHTML=(BYO?'Bao Ying · ':'')+esc(T('ttl'));$('reload').textContent=T('reload');$('lang').value=LANG;$('q').placeholder=T('srch');const L0h=D?D.lines.filter(l=>whoOk(l.who)&&(l.day>=D.today||late(l)||!l.done&&copied(l))):[],nOpen=L0h.filter(l=>!l.done&&!zero(l)).length;$('seg').innerHTML='<button data-o="0" class="'+(OPEN?'':'on')+'">'+esc(T('showall'))+' ('+L0h.length+')</button><button data-o="1" class="'+(OPEN?'on':'')+'">'+esc(T('openonly'))+' ('+nOpen+')</button>';
   const ppl=D?D.people:[];let h='<span class="mut">'+esc(T('who'))+'</span><button class="chip'+(SEL.length?'':' on')+'" data-w="">'+esc(T('all'))+'</button>';
   ppl.forEach(p=>h+='<button class="chip'+(SEL.indexOf(p)>=0?' on':'')+'" data-w="'+esc(p)+'">'+esc(p)+'</button>');$('who').innerHTML=h;
 }
@@ -198,7 +201,7 @@ function ruleOf(k){const s=CAL&&(CAL.sups||[]).find(x=>supKey(x.name)==k&&x.mo);
   if(s){const m=s.mo,st=/^confirmed/i.test(m.rs)?'c':/^unknown/i.test(m.rs)?'u':'e';return {min:+m.min||0,lit:+m.lit||0,fee:m.fee==null?null:+m.fee,st:st,t:m.t||'',rs:m.rs||''}}
   const f=FEE[k];return f?{min:f[0],lit:0,fee:f[1]||null,st:'c',t:'',rs:''}:null}
 // litres per order unit, from the unit ("kasse (12×75 cl)", "fat (30 L)") or the name ("Tsingtao 24*33cl", "Aperol 70 cl"). null = unknown, e = guessed (btl without size = 0.75 l)
-function litPU(l){const u=String(l.u||''),n=String(l.nm||''),toL=(x,un)=>parseFloat(String(x).replace(',','.'))/(/^c/i.test(un)?100:1);
+function litPU(l){if(l.lpu>0)return {l:l.lpu};const u=String(l.u||''),n=String(l.nm||''),toL=(x,un)=>parseFloat(String(x).replace(',','.'))/(/^c/i.test(un)?100:1);
   const multi=/(\d+)\s*[×x*]\s*(\d+(?:[.,]\d+)?)\s*(cl|l)\b/i,one=/(\d+(?:[.,]\d+)?)\s*(cl|l|ltr|liter)\b/i,cs=/^(kasse|krt|case|box|brett|kartong)/i.test(u);
   let m=u.match(multi);if(m)return {l:+m[1]*toL(m[2],m[3])};
   m=u.match(/\(\s*(\d+(?:[.,]\d+)?)\s*(cl|l)\s*\)/i);if(m)return {l:toL(m[1],m[2])};
@@ -208,6 +211,17 @@ function litPU(l){const u=String(l.u||''),n=String(l.nm||''),toL=(x,un)=>parseFl
   if(/^(pk|pose|stk|pcs|kg|g|glass)\b/i.test(u))return {l:0};
   return {l:null}}
 const kr=n=>fmt(Math.round(n))+' kr',lt=n=>(Math.round(n*10)/10).toLocaleString('nb-NO')+' l';
+/* loop2 R26B-1: limited login – own lines alone are under the minimum although the whole order (with other orderers) is over it */
+function sameO(k,all,tot){const r=ruleOf(k);if(!r||!(r.min>0)||tot<r.min||!all.some(l=>!l.done&&qty(l)>0))return '';const own=all.reduce((t,l)=>t+(l.price>0?qty(l)*l.price:0),0);return own>0&&own<r.min?'<div class="hint warn">'+esc(T('sameo',{t:kr(own),s:supName(k),m:kr(r.min)}))+'</div>':''}
+/* R60A-1: most of the card was ticked more than 30 min ago (order placed), a few lines are still open → they are forgotten ticks or a NEW small order; never "over the minimum, no extra fee". Suppliers that merge later lines (Encon, Måkestad) are left out */
+/* loop2 R60A-1 / R68B-1 / R69B-1 / R70B-1: "probably already sent". SENT = ticks of other people, and my own ones once I have not ticked on this card for half an hour. REST = open lines + what I am ordering right now (my own ticks while I am at it).
+   Text only when the rest is a small new order under the minimum. So it does not change while one person works through the card. Own = 'page', my login, or ticked on this phone with my login (done.by carries the name chip, not the login). */
+function newO(k,all,d){const r=ruleOf(k);if(/F&G|Måkestad|Encon/i.test(k)||d!=D.today||!r||!(r.min>0||r.lit>0)||r.fee===0)return '';
+  const me=String(ME()).trim().toLowerCase(),mine=l=>{const b=String(l.done.by||'').split('@')[0].trim().toLowerCase();return !b||b==='page'||b===me||MY[myK(l)]>=(+l.done.t||0)-6e5},tk=all.filter(l=>l.done&&!l.done.skip&&qty(l)>0),op=all.filter(l=>!l.done&&qty(l)>0),
+    busy=tk.some(l=>mine(l)&&Date.now()-(+l.done.t||0)<18e5),dn=busy?tk.filter(l=>!mine(l)):tk,rs=busy?op.concat(tk.filter(mine)):op;
+  if(!dn.length||!op.length||dn.length<rs.length&&dn.reduce((x,l)=>x+qty(l)*(l.price||0),0)<(r.min||0))return '';   /* a small part ticked and still under the minimum = somebody is still ordering */
+  const t=Math.max(...dn.map(l=>+l.done.t||0));if(!(t>0))return '';let v=0,L=0,un=0;rs.forEach(l=>{v+=qty(l)*(l.price||0);const x=litPU(l);if(x.l==null)un=1;else L+=qty(l)*x.l});if(v>=(r.min||0)&&(!r.lit||un||L>=r.lit))return '';
+  return T('newo',{n:dn.length,t:new Date(t).toTimeString().slice(0,5),l:op.slice(0,4).map(l=>l.nm).join(', ')+(op.length>4?' +'+(op.length-4):''),v:kr(v)+(r.lit?' · '+lt(L):''),f:r.fee>0?kr(r.fee):'a freight fee'})}
 function feeTxt(k,tot,all,np,so){const r=ruleOf(k);if(!r||!(tot>0||all.some(l=>qty(l)>0)))return '';
   const tag=r.st=='c'?'':' <span class="est" title="'+esc(r.rs)+'">'+(r.st=='u'?'unknown':'est.')+'</span>';
   if(!r.min&&!r.lit){return r.st=='u'?'<div class="hint mo" title="'+esc(r.rs)+'">ℹ Minimum order / freight for '+esc(supName(k))+': not known yet</div>':''}
@@ -262,13 +276,15 @@ function lineHTML(l){
   const A=(l.ask&&l.ask.q>0)?l.ask:((l.sa&&l.sa.q>0)?l.sa:null);
   let ask=A?'<span class="ask">'+esc(T('asked',{w:A.who||'?',q:num(A.q)+(u?' '+u:'')}))+'</span>':'';
   if(l.done&&!l.done.skip&&hasSys(l)&&+l.sys!==q)ask+='<span class="ask sysnow">'+esc(T('sysnow',{q:num(+l.sys)}))+'</span>';
-  if(!l.done&&l._q!=null&&hasSys(l)&&+l.sys!==l._q)ask+='<span class="ask sysnow">'+esc(T('sysnow',{q:num(+l.sys)}))+'</span>';
+  if(!l.done&&l._srv==null&&!l._ns&&l._q!=null&&hasSys(l)&&+l.sys!==l._q)ask+='<span class="ask sysnow">'+esc(T('sysnow',{q:num(+l.sys)}))+'</span>';
+  if(!l.done&&(l._srv!=null||l._ns))ask+='<span class="ask sysnow">'+esc(T('sysnow',{q:num(l._srv!=null?l._srv:+l.sys)+(l._ns?' @ '+supName(supKey(l._ns)):'')}))+'</span>';
+  if(!l.done&&l._new)ask+='<span class="ask sysnow">'+esc(T('newln'))+'</span>';
   const nt=noteHTML(l);
   const why=l.why=='veg'?'veg model (use until next delivery × buffer − stock)':l.why;
   return '<div class="ln'+(l.done?' done':' todo')+(l.done&&l.done.skip?' skip':'')+'" data-id="'+esc(l.id)+'" data-day="'+l.day+'">'+
    (l.img?'<img class="pic" loading="lazy" src="'+esc(String(l.img).replace(/([?&])m=6&?/,'$1'))+'" onerror="this.style.visibility=\'hidden\'">':'<span class="pic"></span>')+
    '<div><div class="nm">'+esc(selfNm(l)||l.nm)+'</div>'+(selfNm(l)?'<div class="zh">'+esc(T('inlist',{n:l.nm}))+'</div>':(l.zh?'<div class="zh">'+esc(l.zh)+'</div>':''))+nt+(l.uw?'<div class="uw" style="color:#c00;font-weight:600;font-size:13px">'+esc(l.uw)+'</div>':'')+(l.top&&!l.done?'<div class="uw" style="color:#06804a;font-weight:600;font-size:13px">'+esc(T('topup',{q:num(l.top)}))+'</div>':'')+'</div>'+
-   '<div class="q"><span class="n">'+num(q)+'</span> <span class="u">'+esc(u)+'</span>'+(mqOn(l)&&q>0?' <b style="color:#c00">→ '+esc(T('mill',{n:num(mq(l)),p:l.mp.l}))+'</b>':'')+ask+'</div>'+
+   '<div class="q"><span class="n">'+num(q)+'</span> <span class="u">'+esc(u)+'</span>'+(mqOn(l)&&q>0?' <b style="color:#c00">→ '+esc(T(l.mp.s?'shop':'mill',{n:num(mq(l)),p:l.mp.l}))+'</b>':'')+ask+'</div>'+
    '<div class="bt"><button class="tick">'+esc(l.done?(l.done.skip?T('skip_on'):T('done')):T('tick'))+'</button>'+(l.done?'':'<button class="skp">'+esc(T('skip'))+'</button>')+'</div>'+
    '<div class="sub">'+nums+'<br>'+sub.join(' · ')+'</div>'+
    prodBox(l)+(l.opt&&!(movedTo(l)&&movedTo(l)!=supKey(l.sup))?'<div class="alt moved">🔀 '+esc(l.opt)+'</div>':'')+(movedTo(l)&&movedTo(l)!=supKey(l.sup)?'<div class="alt moved">'+esc(T('moved',{s:supName(movedTo(l)),o:supName(supKey(l.sup))}))+'</div>':'')+
@@ -277,7 +293,7 @@ function lineHTML(l){
 }
 function render(){
   head();const m=$('main');if(!D){m.innerHTML='<div class="empty">'+esc(T('loading'))+'</div>';return}
-  const L0=D.lines.filter(l=>whoOk(l.who)&&l.day>=D.today);
+  const L0=D.lines.filter(l=>whoOk(l.who)&&(l.day>=D.today||late(l)||!l.done&&copied(l)));
   const L=L0.filter(l=>hit(l)&&(!OPEN||(!l.done&&!zero(l))));
   const nOpen=L0.filter(l=>!l.done&&!zero(l)).length;
   let h=L0.length?(nOpen?'<div class="banner" data-o="1">'+esc(T('banner',{n:nOpen}))+'</div>':'<div class="banner ok">'+esc(T('bannerok'))+'</div>'):'';
@@ -292,21 +308,27 @@ function render(){
   const days=[...new Set(L.map(l=>l.day))].sort();
   const sups={};(D.sups||[]).forEach(s=>sups[supKey(s.name)]=s);
   days.forEach(d=>{
-    h+='<h2 class="'+(d==D.today?'today':'')+'">'+esc(dayLbl(d))+'<small>'+esc(T('order'))+'</small>'+cntTxt(L0.filter(l=>l.day==d))+calMv(d)+'</h2>';
+    h+='<h2 class="'+(d==D.today?'today':'')+'">'+esc(dayLbl(d))+'<small>'+esc(T('order'))+(d<D.today?' <b style="color:#c00">'+esc(T('late'))+'</b>':'')+'</small>'+cntTxt(L0.filter(l=>l.day==d))+calMv(d)+'</h2>';
     const BASE={};L0.filter(l=>l.day==d).forEach(l=>{const k=supKey(l.sup);BASE[k]=(BASE[k]||0)+1});   /* 16.12 (Ran): fixed card order – does not jump while ticking */
     const byS={};L.filter(l=>l.day==d).forEach(l=>{const k=effSup(l);(byS[k]=byS[k]||[]).push(l)});
     Object.keys(byS).sort((a,b)=>(BASE[b]||0)-(BASE[a]||0)||a.localeCompare(b)).forEach(k=>{
       const ls=byS[k].sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.nm.localeCompare(b.nm,'nb'));
       const all=D.lines.filter(l=>l.day==d&&effSup(l)==k);   /* 20.12: minimum/fee/steps on the WHOLE supplier order (all orderers), not only the chosen 'who' */
       const so=(D.supOpt||[]).find(c=>c.day==d&&supKey(c.sup)==k);
-      const s=sups[k];let tot=0,np=0,pl=0,on=0;all.forEach(l=>{if(l.price>0){tot+=qty(l)*l.price;if(l.done&&!l.done.skip)pl+=qty(l)*l.price}else if(qty(l)>0)np++});
-      Object.keys(D.othTot||{}).forEach(x=>{const i=x.indexOf('|');if(x.slice(0,i)!=d||supKey(x.slice(i+1))!=k)return;const o=D.othTot[x];tot+=o.tot;pl+=o.pl;np+=o.np;on+=o.n});   /* 21.12 r3 D-3: lines of other orderers (hidden for a limited login) count for minimum / fee / step */
+      const s=sups[k];let tot=0,np=0,pl=0,on=0,ms=0,oOp=0;all.forEach(l=>{if(l.price>0){tot+=qty(l)*l.price;if(l.done&&!l.done.skip)pl+=qty(l)*l.price}else if(qty(l)>0)np++});
+      Object.keys(D.othTot||{}).forEach(x=>{const i=x.indexOf('|');if(x.slice(0,i)!=d||supKey(x.slice(i+1))!=k)return;const o=D.othTot[x];tot+=o.tot;pl+=o.pl;np+=o.np;on+=o.n;ms+=o.ms||0;if(o.tot-(o.ms||0)>0.5)oOp=1});   /* 21.12 r3 D-3: lines of other orderers (hidden for a limited login) count for minimum / fee / step */
+      /* loop2 R1B-1: Asko/Norengros/Vectura/Vinhuset do not merge orders – lines already SENT in Millum are their own order; the open lines are a NEW order with its own minimum/fee */
+      const msL=l=>!!(l.sentB&&l.done&&!l.done.skip),nmg=!/F&G|Måkestad|Encon/i.test(k);all.forEach(l=>{if(msL(l)&&l.price>0)ms+=qty(l)*l.price});
+      const mix=nmg&&ms>0&&(oOp||all.some(l=>!msL(l)&&qty(l)>0));let fTot=mix?tot-ms:tot,fAll=mix?all.filter(l=>!msL(l)):all,ownH='';
+      /* R58B-1: a line that is an order of its own (alone over the minimum) never hides that the rest of the card is under it */
+      if(nmg&&so&&so.own>0){const oL=fAll.filter(l=>l.ownO),oV=oL.length?oL.reduce((t,l)=>t+qty(l)*(l.price||0),0):D.lines.some(l=>l.ownO&&l.day==d)?0:so.own;if(oV>0&&fTot-oV>0.5){if(oL.length&&oL.length===fAll.length)fTot=oV;else{ownH='<div class="hint mo">ℹ '+esc(kr(oV)+(oL.length?' ('+oL.map(l=>l.nm).join(', ')+')':''))+' is an order of its own – the other lines:</div>';fTot-=oV;fAll=fAll.filter(l=>!l.ownO)}}}
+      const nO=newO(k,fAll,d);
       const dl=[...new Set(ls.map(l=>l.dlv).filter(Boolean))];
       const isVeg=ls.some(l=>l.cat=='Vegetables');const wd=dt(d).getDay();
       h+='<div class="card"><div class="ch"><div class="t"><span class="sn">'+esc(supName(k))+'</span>'+cntTxt(all)+'<span class="tl">'+(dl.length?esc(T('arrive',{d:dl.map(short).join(' / ')})):'')+'</span>'+
         '<span class="r"><button class="btn cp" data-d="'+d+'" data-s="'+esc(k)+'">'+esc(T('copy'))+'</button></span></div>'+
         (s&&s.tl&&(!s.tlDay||s.tlDay==d)?'<div class="tl">'+esc(s.tl)+'</div>':'')+
-        '<div class="tot">'+T('total',{t:fmt(tot)})+(on?' ('+esc(T('othl',{n:on}))+')':'')+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,stTot(k,tot))?' · '+stepTxt(s,stTot(k,tot)):'')+'</div>'+feeTxt(k,tot,all,np,so)+(so&&so.why?'<div class="hint mo">🤖 '+esc(so.why)+'</div>':'')+calLast(k,dl)+
+        '<div class="tot">'+T('total',{t:fmt(tot)})+(on?' ('+esc(T('othl',{n:on}))+')':'')+' · '+T('placed',{t:fmt(pl)})+(np?' · '+esc(T('noprice',{n:np})):'')+(stepTxt(s,stTot(k,fTot))?' · '+stepTxt(s,stTot(k,fTot)):'')+'</div>'+(mix?'<div class="hint mo">ℹ '+esc(kr(ms))+' already ordered separately – the open lines are a NEW '+esc(supName(k))+' order (own minimum / fee):</div>':'')+ownH+(nO?'<div class="hint warn mo">'+esc(nO)+'</div>':feeTxt(k,fTot,fAll,np,so))+(on&&nmg?sameO(k,fAll,fTot):'')+(so&&so.why?'<div class="hint mo">🤖 '+esc(so.why)+'</div>':'')+calLast(k,dl)+(d==D.today?cuHint(ls):"")+
         (isVeg&&/F&G|Måkestad/.test(k)?'<div class="hint">'+esc(vegBig(k,wd)?T('big'):T('small'))+'</div>':'')+(isVeg&&/F&G|Måkestad/.test(k)&&D.vegOpt&&D.vegOpt[d]&&D.vegOpt[d].save>0?'<div class="hint">'+esc(T('vsave',{s:fmt(D.vegOpt[d].save)}))+'</div>':'')+(isVeg&&/Måkestad/.test(k)&&D.vegOpt&&D.vegOpt[d]&&D.vegOpt[d].rel>0?'<div class="hint">'+esc(T('vrel',{n:D.vegOpt[d].relN||0,r:fmt(D.vegOpt[d].rel)}))+'</div>':'')+
         '</div>'+ls.filter(l=>!zero(l)).map(lineHTML).join('')+(ls.some(zero)?'<details class="zl"><summary>'+esc(T('zero',{n:ls.filter(zero).length}))+'</summary>'+ls.filter(zero).map(lineHTML).join('')+'</details>':'')+'</div>';
     });
@@ -314,29 +336,88 @@ function render(){
   const N=(D.none||[]).filter(l=>whoOk(l.who));
   if(N.length){const g={nopar:[],nocount:[]};N.forEach(l=>(g[l.why]=g[l.why]||[]).push(l));
     h+='<details><summary>'+esc(T('none',{n:N.length}))+'</summary><div class="nl">'+Object.keys(g).filter(k=>g[k].length).map(k=>'<div><b>'+esc(T(k))+' ('+g[k].length+')</b>: '+g[k].map(l=>esc(l.nm)).join(', ')+'</div>').join('')+'</div></details>'}
-  m.innerHTML=h;
+  m.innerHTML=h;savePin();
 }
 // 15.12 plan7: a list built before the newest count comes back with stale:true → show it at once, fetch the new one in the background.
 // Lines ticked here after that build keep the local tick (l._lt) until the server list has it.
-function got(d){if(D&&d&&d.lines){const o={};D.lines.forEach(l=>{if(l._lt)o[l.id+'|'+l.day]=l});d.lines.forEach(l=>{const x=o[l.id+'|'+l.day];if(x&&x._lt>(d.now||0)){l.done=x.done;l._lt=x._lt}})}
-  D=d;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)});render()}
+// loop2 R28B-1 / R29B-1: the page keeps itself up to date (comes to the front, every 2 minutes, at every Copy). PIN = lines that were COPIED here and are not ticked yet:
+// they stay exactly as copied (also after midnight) until they are ticked, somebody else orders them, or 3 hours have passed.
+// loop2 R34B-1: they are also kept on the phone (page loaded again, Refresh) with the other lines of the copied cards, for the same person. Copy itself notices when the list has changed since.
+let MY={};try{MY=JSON.parse(localStorage.getItem('cpo2-my')||'{}');Object.keys(MY).forEach(k=>{if(Date.now()-MY[k]>864e5)delete MY[k]})}catch(x){}const myK=l=>String(ME()).trim().toLowerCase()+'|'+pk(l),myT=l=>{MY[myK(l)]=Date.now();try{localStorage.setItem('cpo2-my',JSON.stringify(MY))}catch(x){}};
+let PIN={},SQ=0,AQ=0,QT=0,OKT=0,WT=0,WF=0;
+const pk=l=>l.id+'|'+l.day,copied=l=>{const t=PIN[pk(l)];return !!t&&Date.now()-t<108e5},vegS=l=>/^(Encon F&G|TL Måkestad)$/.test(supKey(l.sup)),pinOn=l=>copied(l)||late(l);
+// loop2 R30A-1: after midnight the open lines of the evening before stay on the page (veg until 06:00, the rest until 12:00) – the new day's list has no catch-up for most of them.
+// R31B-1: only when the page was up to date that evening (after 20:00); d.yd = what the server knows as ordered / skipped yesterday and tonight → those lines are shown as done.
+let NP=null;const late=l=>!!NP&&l.day===NP.day&&!!NP.ids[l.id]&&Date.now()<NP.t+(vegS(l)?216e5:432e5);
+const PK=BYO?'cpo2-pin-by':'cpo2-pin',ME=()=>{try{return String((JSON.parse(localStorage.getItem('cp-me-v1')||'null')||{}).name||'')}catch(x){return ''}};let PJ='';
+function savePin(){if(!D||!D.lines)return;const c={};D.lines.forEach(l=>{if(copied(l))c[l.day+'|'+supKey(l.sup)]=1});
+  try{const j=Object.keys(c).length?JSON.stringify({me:ME(),today:D.today,pin:PIN,lines:D.lines.filter(l=>c[l.day+'|'+supKey(l.sup)])}):'';if(j===PJ)return;PJ=j;if(j)localStorage.setItem(PK,j);else localStorage.removeItem(PK)}catch(x){}}
+function loadPin(d){try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(!s||s.me!==ME()||s.today>d.today)return;PIN=s.pin||{};if(s.lines.some(copied))D={today:s.today,lines:s.lines};else PIN={}}catch(x){PIN={}}}
+function got(d,q){if(q!=null){if(q<AQ)return false;AQ=q}
+  if(!D&&d&&d.lines)loadPin(d);
+  if(D&&d&&d.lines){const o={},pin={},crd={};
+    if(d.today!==D.today){const m=new Date();m.setHours(0,0,0,0);const y=new Date(m);y.setHours(-12);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');NP=null;if(D.today===ys&&OKT>=+m-144e5){NP={day:ys,t:+m,ids:{},so:(D.supOpt||[]).filter(c=>c.day===ys),ot:{}};Object.keys(D.othTot||{}).forEach(k=>{if(k.indexOf(ys+'|')===0)NP.ot[k]=D.othTot[k]});
+      const oc={};D.lines.forEach(l=>{if(l.day===ys&&!l.done&&qty(l)>0)oc[supKey(l.sup)]=1});D.lines.forEach(l=>{if(l.day===ys&&qty(l)>0&&oc[supKey(l.sup)])NP.ids[l.id]=1})}}   /* the whole card, also its lines that are ordered already: minimum and steps count the whole order */
+    if(!d.yd)NP=null;else if(NP&&Object.keys(NP.ot).length)d.othTot=Object.assign({},NP.ot,d.othTot);
+    if(NP&&NP.so.length)d.supOpt=(d.supOpt||[]).filter(c=>c.day!==NP.day).concat(NP.so);
+    const bs=i=>String(i).replace(/~M$/,''),tdy={},ld=[];d.lines.forEach(l=>{if(l.day===d.today)tdy[bs(l.id)]=1});
+    D.lines.forEach(l=>{if(!d.yd||l.day>=d.today||!(late(l)||copied(l)))return;const y=d.yd[l.id];if(!(l._lt+15000>(d.now||0)&&!(y&&y.t>l._lt)))l.done=y||null;if(l.done&&late(l))ld.push(l)});
+    /* R32B-2: ordered here seconds ago as yesterday's line, the list was built before that → not open again as today's */
+    const jt={};D.lines.forEach(l=>{if(l.day<d.today&&l.done&&l._lt+15000>(d.now||0))jt[bs(l.id)]=1});d.lines=d.lines.filter(l=>l.done||l.day!==d.today||!jt[bs(l.id)]);
+    D.lines.forEach(l=>{o[pk(l)]=l;if(!l.done&&pinOn(l)&&(copied(l)||qty(l)>0)&&!(late(l)&&!copied(l)&&tdy[bs(l.id)]))pin[l.id]=l;if(!l.done&&copied(l))crd[l.day+'|'+supKey(l.sup)]=1});
+    d.lines.forEach(l=>{const x=o[pk(l)];if(!x)return;if(x._lt+15000>(d.now||0)&&!(l.done&&l.done.t>x._lt)){l.done=x.done;l._lt=x._lt}
+      if(x._q!=null&&!l.done&&x._q!==+x.sys&&+x.sys===+l.sys&&x.sup===l.sup)l._q=x._q});   /* a changed quantity survives a refresh only while the system says the same as when it was changed */
+    const put={},lb={};Object.keys(pin).forEach(i=>{if(pin[i].day<d.today)lb[bs(i)]=1});   /* yesterday's line still open → not also the item's line of a later day (main or ~M) */
+    d.lines=d.lines.map(l=>{const p=pin[l.id];if(!p){if(!l.done&&l.day>d.today&&lb[bs(l.id)])return null;const x=o[pk(l)];if(!l.done&&crd[l.day+'|'+supKey(l.sup)]&&(!x||x._new||supKey(x.sup)!==supKey(l.sup)||!(qty(x)>0)))l._new=1;return l}
+      if(l.day!==p.day)return l.done?l:null;put[l.id]=1;if(l.done)return l;p._srv=+l.sys!==+p.sys&&hasSys(l)?+l.sys:null;p._ns=supKey(l.sup)!==supKey(p.sup)?l.sup:'';return p}).filter(Boolean);
+    Object.keys(pin).forEach(i=>{if(!put[i]){if(pin[i].day>=d.today){pin[i]._srv=0;pin[i]._ns=''}d.lines.push(pin[i])}});ld.forEach(l=>d.lines.push(l))}
+  D=d;OKT=Date.now();$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)});render();return true}
+// R42B-2: a tick that could not be saved is taken back also when the page has got a new list in the meantime
+function nosave(l,prev){const my=l.done;return()=>{const c=((D||{}).lines||[]).find(x=>x.id===l.id&&x.day===l.day);if(l.done===my)l.done=prev;if(c&&c!==l&&c.done===my&&c._lt===l._lt)c.done=prev;render();toast(T('notsaved'))}}
+const upNow=()=>{$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)})};
+function ask(o,ok,no){const q=++SQ;google.script.run.withSuccessHandler(d=>ok(d,q)).withFailureHandler(()=>no&&no()).planGetData(ARG(o))}
+function editing(){const a=document.activeElement;return !!(a&&a.classList&&a.classList.contains('edqi'))||!!document.querySelector('.ln.open')}
+// person = somebody looks at the page now (front / Copy); the timer alone does not count as "seen by a person"
+function quiet(person){if(!D||!D.lines||busy)return;QT=Date.now();
+  ask(person?{}:{view:0},(d,q)=>{if(!d||!d.lines||editing())return;
+    if(d.stale&&person){ask({fresh:1,wait:1},(d2,q2)=>{if(d2&&d2.lines&&!editing())got(d2,q2)});return}
+    if(!d.stale)got(d,q)})}
+function back(){if(document.visibilityState!=='hidden'&&Date.now()-QT>20000)quiet(true)}
+document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);window.addEventListener('pageshow',back);
+setInterval(()=>{if(document.visibilityState!=='hidden'&&Date.now()-QT>110000)quiet(false)},30000);
+// after Copy: is what was copied still right? Somebody else ordered it, or a new count changed it → say so and show the new list
+const sig=l=>[l.sys,(l.ask||{}).q,supKey(l.sup)].join('|');
+function check(day,sup,ls,t0,pre){const c=ls.map(l=>({k:pk(l),s:sig(l)})),had={};D.lines.forEach(l=>{if(l.day===day&&supKey(l.sup)===sup)had[pk(l)]=1});
+  const fin=(d,q)=>{if(pre)WF=0;if(!d||!d.lines)return;const o={},cur={};d.lines.forEach(l=>{o[pk(l)]=l});if(day<d.today&&d.yd)c.forEach(x=>{const y=d.yd[x.k.split('|')[0]];if(y)o[x.k]={done:y}});D.lines.forEach(l=>{cur[pk(l)]=l});
+    const own=k=>{const l=cur[k],x=o[k];return !!l&&(l._lt>=t0||l._lt+15000>(d.now||0)&&!(x&&x.done&&x.done.t>l._lt))},oth=c.filter(x=>o[x.k]&&o[x.k].done&&!o[x.k].done.skip&&!own(x.k)),
+      chg=c.filter(x=>!own(x.k)&&!(o[x.k]&&o[x.k].done)&&(!o[x.k]||sig(o[x.k])!==x.s)).length+(day<d.today?-1e6:0)+(d.today===D.today?d.lines.filter(l=>l.day===day&&supKey(l.sup)===sup&&!l.done&&whoOk(l.who)&&qty(l)>0&&!had[pk(l)]).length:0);
+    const by=[...new Set(oth.map(x=>String(o[x.k].done.by||'').split('@')[0]||'?'))].join(', ');
+    if(oth.length||chg>0)c.forEach(x=>{delete PIN[x.k]});
+    got(d,q);if(pre){toast(T('ready'));return}
+    if(oth.length)alert(T('already',{n:oth.length,w:by}));else if(chg>0)alert(T('changed',{n:chg}))};
+  const bad=()=>{if(pre)WF=0;toast(T('nochk'))};
+  ask({},(d,q)=>{if(d&&d.stale)ask({fresh:1,wait:1},fin,bad);else fin(d,q)},bad)}
 function load(fresh){if(busy)return;busy=true;if(!D)render();
-  google.script.run.withSuccessHandler(d=>{busy=false;got(d);if(d&&d.stale&&!fresh){busy=true;$('upd').textContent=T('upding');
-    google.script.run.withSuccessHandler(d2=>{busy=false;got(d2)}).withFailureHandler(e=>{busy=false;$('upd').textContent=T('upd',{t:new Date().toTimeString().slice(0,5)})}).planGetData(ARG({fresh:1,wait:1}))}})
-   .withFailureHandler(e=>{busy=false;render();toast(T('err'))}).planGetData(ARG(fresh?{fresh:1,wait:1}:{}));}
+  ask(fresh?{fresh:1,wait:1}:{},(d,q)=>{busy=false;got(d,q);if(d&&d.stale&&!fresh){busy=true;$('upd').textContent=T('upding');
+    ask({fresh:1,wait:1},(d2,q2)=>{busy=false;if(!got(d2,q2))upNow()},()=>{busy=false;upNow()})}},()=>{busy=false;render();toast(T('err'))})}
 document.addEventListener('click',e=>{
   const w=e.target.closest('.chip');if(w){const p=w.dataset.w;if(!p)SEL=[];else{const i=SEL.indexOf(p);if(i>=0)SEL.splice(i,1);else SEL.push(p)}try{localStorage.setItem(WK,JSON.stringify(SEL))}catch(x){}render();return}
   const c=e.target.closest('.epd');if(c){copy(c.dataset.c);return}
-  const cp=e.target.closest('.cp');if(cp){const ls=D.lines.filter(l=>l.day==cp.dataset.d&&effSup(l)==cp.dataset.s&&whoOk(l.who)&&!l.done&&!zero(l));copy(ls.map(l=>(l.art||'')+'\t'+num(mq(l))+'\t'+l.nm).join('\n'));return}
+  const cp=e.target.closest('.cp');if(cp){
+    // R30B-1: the page has just woken up with an old list → first the new list, then copy (while the new list is on its way, at most 40 s, Copy waits; no answer → the next tap copies)
+    if(Date.now()-OKT>150000&&(Date.now()-WT>60000||WF&&Date.now()-WT<40000)){const f=WF&&Date.now()-WT<40000;copy('⏳ '+T('wait'));toast(T('wait'));if(f)return;WT=Date.now();WF=1;   /* the clipboard must not keep another card's lines */
+      check(cp.dataset.d,cp.dataset.s,[],WT,1);return}
+    const ls=D.lines.filter(l=>l.day==cp.dataset.d&&effSup(l)==cp.dataset.s&&whoOk(l.who)&&!l.done&&qty(l)>0);copy(ls.map(l=>(l.art||'')+'\t'+num(mq(l))+'\t'+l.nm+' ['+(mqOn(l)?l.mp.l:l.u||'')+']').join('\n'));
+    const t0=Date.now();ls.forEach(l=>{PIN[pk(l)]=t0;l._new=0});savePin();const nO=ls.length?newO(cp.dataset.s,D.lines.filter(l=>l.day==cp.dataset.d&&effSup(l)==cp.dataset.s&&!(l.sentB&&l.done)&&!l.ownO),cp.dataset.d):'';if(nO)alert(nO);if(ls.length)check(cp.dataset.d,cp.dataset.s,ls,t0);return}
   const sk=e.target.closest('.skp');if(sk){const el=sk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;const prev=l.done;l.done={skip:true,by:SEL.join('+')||'page',t:Date.now()};l._lt=Date.now();render();
-    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:'',on:'skip',by:SEL.join('+')||'page',nm:l.nm});return}
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(nosave(l,prev)).planTick({id:l.id,day:l.day,qty:'',on:'skip',by:SEL.join('+')||'page',nm:l.nm});return}
   const tk=e.target.closest('.tick');if(tk){const el=tk.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;
-    const on=!l.done,q=qty(l),prev=l.done,by=(SEL.join('+')||'page')+(l.sup0?'@'+l.sup:'');l.done=on?{qty:q,by,t:Date.now()}:null;l._lt=Date.now();render();
-    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:q,on:on,by,nm:l.nm});return}
+    const on=!l.done,q=qty(l),prev=l.done,by=(SEL.join('+')||'page')+(l.sup0?'@'+l.sup:'');l.done=on?{qty:q,by,t:Date.now()}:null;if(on)myT(l);l._lt=Date.now();render();
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(nosave(l,prev)).planTick({id:l.id,day:l.day,qty:q,on:on,by,nm:l.nm,cu:l.cu&&l.cuS===l.sup?l.cu:'',cuSup:l.sup,sup:l.sup});return}
   const oo=e.target.closest('.oth-open');if(oo){const c=oo.nextElementSibling;c.style.display=c.style.display=='none'?'inline':'none';return}
   const op=e.target.closest('.oth-pick');if(op){const el=op.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;
-    const q=qty(l),prev=l.done,by=(SEL.join('+')||'page')+'@'+op.dataset.s;l.done={qty:q,by,t:Date.now()};l._lt=Date.now();render();
-    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{l.done=prev;render();toast(T('notsaved'))}).planTick({id:l.id,day:l.day,qty:q,on:true,by,nm:l.nm});return}
+    const q=qty(l),prev=l.done,by=(SEL.join('+')||'page')+'@'+op.dataset.s;l.done={qty:q,by,t:Date.now()};myT(l);l._lt=Date.now();render();
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(nosave(l,prev)).planTick({id:l.id,day:l.day,qty:q,on:true,by,nm:l.nm,cu:l.cu&&l.cuS===l.sup?l.cu:'',cuSup:l.sup,sup:l.sup});return}
   const eb=e.target.closest('.edqb');if(eb){const el=eb.closest('.ln');const l=D.lines.find(x=>x.id==el.dataset.id&&x.day==el.dataset.day);if(!l)return;const v=parseFloat(String(el.querySelector('.edqi').value).replace(',','.'));if(isNaN(v)||v<0)return;l._q=v;render();const n=document.querySelector('.ln[data-id="'+CSS.escape(l.id)+'"][data-day="'+l.day+'"]');if(n)n.classList.add('open');return}
   if(e.target.closest('.edq'))return;
   const qq=e.target.closest('.q');if(qq){qq.closest('.ln').classList.toggle('open')}
