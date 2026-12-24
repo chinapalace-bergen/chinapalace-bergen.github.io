@@ -113,6 +113,8 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
       +(s.src?'<span class="mut small">Source: '+esc(s.src)+'</span>':'')
       +(s.mo&&s.mo.rs?'<br><span class="mut small">Minimum order source: '+esc(s.mo.rs)+'</span>':'');
   }
+  /* loop2 R9A-3: a deadline of today that has passed is shown as passed */
+  function past(ob,t){if(!ob||!t||ob!==R.today)return false;var m=/^(\d{1,2}):(\d{2})$/.exec(t),n=new Date();return !!m&&n.getHours()*60+n.getMinutes()>=+m[1]*60+ +m[2]}
   function holBox(){
     var B=(R.breaks||[]).slice().sort(function(a,b){return a.shut[0]<b.shut[0]?-1:a.shut[0]>b.shut[0]?1:a.sup.localeCompare(b.sup)});
     if(!B.length){$('hol').innerHTML='';return}
@@ -122,14 +124,14 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
       var lastAll=x.b.map(function(b){return b.last}).sort()[0];
       var lbl='closed '+x.b.reduce(function(a,b){return a.concat(b.shut)},[]).filter(function(v,i,a){return a.indexOf(v)===i}).sort().map(dm).join(', ');
       if(gi)return '<details class="hol"><summary><b>🎄 Next break ('+esc(lbl)+') – tap to see</b></summary>'+tbl(x)+'</details>';
-      return '<div class="hol"><h3>🎄 Holidays: get goods in early – before '+esc(day(lastAll))+'</h3>'
-        +'<div class="why">The last delivery day before the break ('+esc(lbl)+') is for small top-ups only. Plan the big orders to arrive on the green days.</div>'+tbl(x)+'</div>';
+      return '<div class="hol"><h3>🎄 Holidays: order what the order list shows – last delivery '+esc(day(lastAll))+'</h3>'
+        +'<div class="why">The order list already covers the closed days ('+esc(lbl)+'). Order exactly what it shows, before the deadline.</div>'+tbl(x)+'</div>';
     }).join('');
-    function tbl(x){return '<table><thead><tr><th>Supplier</th><th>Best: arrives / order by</th><th>Last chance</th><th class="c3">Closed → back</th></tr></thead><tbody>'
+    function tbl(x){return '<table><thead><tr><th>Supplier</th><th>Earlier: arrives / order by</th><th>Last delivery</th><th class="c3">Closed → back</th></tr></thead><tbody>'
         +x.b.map(function(b){var s=S[b.sup]||{pw:[],cut:''};
           return '<tr><td><b>'+esc(b.sup)+'</b>'+stp(s,0)+'</td>'
-            +'<td class="best">'+(b.aim.length?b.aim.map(function(a){return '<span class="tag g">'+esc(day(a.d))+'</span> by '+esc(obTxt(s,a.ob))}).join('<br>'):'–')+'</td>'
-            +'<td class="last"><span class="tag a">'+esc(day(b.last))+'</span> by '+esc(obTxt(s,b.lastOb))+'</td>'
+            +'<td class="best">'+(b.aim.length?b.aim.map(function(a){return '<span class="tag g">'+esc(day(a.d))+'</span> '+(past(a.ob,a.t)?'deadline has passed':'by '+esc(obTxt(s,a.ob)))}).join('<br>'):'–')+'</td>'
+            +'<td class="last"><span class="tag a">'+esc(day(b.last))+'</span> '+(past(b.lastOb,b.lastT)?'<b>order deadline has passed</b>':'by '+esc(obTxt(s,b.lastOb)))+'</td>'
             +'<td class="c3 back"><span class="tag r">'+esc(b.shut.map(dm).join(', '))+'</span> → '+esc(day(b.res))+(b.resOb?' (by '+esc(obTxt(s,b.resOb))+')':'')+'</td></tr>'}).join('')
         +'</tbody></table>'}
   }
@@ -158,16 +160,16 @@ CP.page({id:'cal', title:'Calendar', run:function(me){
       +U.map(function(u){return '<li><b>'+esc(u.sup)+'</b> '+esc(dm(u.d))+': '+esc(u.why)+'</li>'}).join('')+'</ul></div>';
     var tc=$('wrap').querySelector('thead th.today');if(tc&&window.innerWidth<900)$('wrap').scrollLeft=Math.max(0,tc.offsetLeft-160);
     $('tbox').innerHTML=R.sups.map(function(s){var a=s.cells.find(function(c){return c.d===R.today});
-      if(!a)return '';return '<div><b>'+esc(s.name)+'</b><span>→ '+esc(rel(a.arr))+'</span></div>'}).join('');
+      if(!a)return '';return '<div><b>'+esc(s.name)+'</b><span>→ '+(a.arrE?'before '+esc(a.cT)+': '+esc(rel(a.arr))+'<br>later: '+esc(rel(a.arrE)):esc(rel(a.arr)))+'</span></div>'}).join('');
     $('foot').innerHTML=(R.other&&R.other.length?'No delivery rules yet for: '+esc(R.other.join(', '))+' (the order list uses Encon’s rhythm for them). ':'')
       +'Rules live in the test sheet tabs <b>Suppliers</b> (delivery days, cut-off, usual order day) and <b>Holidays</b> (closed days, special days). Change them there – the calendar and the order list follow automatically.';
   }
   function cellPop(s,c){
     var M=mainSet(s), t='<button class="x" type="button">×</button><b>'+esc(s.name)+' · '+esc(day(c.d))+'</b><br>';
-    if(c.dl)t+=(M[c.d]?'★ Usual big delivery. ':'🚚 Delivery possible. ')+'Order by <b>'+esc(obTxt(s,c.ob))+'</b>'+(s.pw.length?'':' (evening)')+'.<br>';
+    if(c.dl)t+=(M[c.d]?'★ Usual big delivery. ':'🚚 Delivery possible. ')+(c.late?'<b>Deadline has passed</b> – it was ':'Order by ')+'<b>'+esc(obTxt(s,c.ob))+'</b>'+(s.pw.length||/\d\d[:.]\d\d/.test(s.cut||'')?'':' (evening)')+'.<br>';
     else if(c.shut)t+='❌ <b>Closed</b>'+(c.hn?': '+esc(c.hn):'')+'.<br>';
     else t+='No delivery this day.<br>';
-    if(c.d>=R.today)t+='If you order on '+esc(day(c.d))+' (evening) → arrives <b>'+esc(day(c.arr))+'</b>.';
+    if(c.d>=R.today)t+='If you order on '+esc(day(c.d))+(c.arrE?' before '+esc(c.cT)+' → arrives <b>'+esc(day(c.arr))+'</b>, later that day → <b>'+esc(day(c.arrE))+'</b>.':' (evening) → arrives <b>'+esc(day(c.arr))+'</b>.');
     if(c.mv&&c.usual)t+='<br>🎄 Usual order moved to <b>'+esc(day(c.mv))+'</b> this week (goods before the holidays).';
     if(c.hn&&!c.shut)t+='<br><span style="opacity:.8">'+esc(c.hn)+'</span>';
     if(!pop){pop=document.createElement('div');pop.className='pop';document.body.appendChild(pop)}
