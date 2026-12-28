@@ -43,6 +43,7 @@ main{max-width:720px;margin:0 auto;padding:6px 10px}
 .meta b{color:var(--ink);font-weight:600}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .lbl{font-size:12px;color:var(--mut);margin-bottom:3px}
+.bd{border:2px solid #c3242b!important;background:var(--redbg)!important}.bm{font-size:13px;font-weight:700;color:var(--red);margin-top:3px}
 .kg{font-size:13px;font-weight:700;color:var(--ink);margin-top:3px;min-height:17px}
 .lbl .u{font-weight:700;color:var(--ink);background:light-dark(#f1eeea,#2a2725);border-radius:4px;padding:0 5px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:44px}
@@ -220,6 +221,9 @@ function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!=='
   if(q!==''&&q>0&&(P!==''?q>3*P+3:q>=100))w.push(`order ${q}${U}`+(P!==''?` (PAR is ${P})`:''));return w.join(', ')}
 let oddNames=[];
 const num=v=>{if(v===''||v==null)return '';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
+// 28.12: what a person types. '' = empty, number = clear (1,5 · 1/2 · 2½), null = not clear (2 5 · -2 · 1.000 · letters): never guess, ask.
+const typed=v=>{let s=String(v??'').trim().replace(/−/g,'-').replace(/\s*([½¼¾])/g,(m,c)=>' '+{'½':'1/2','¼':'1/4','¾':'3/4'}[c]).trim();if(!s)return '';let m=s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*([1-9]\d*)$/);if(m)return Math.round((+(m[1]||0)+m[2]/m[3])*100)/100;if(/^[1-9]\d*[.,]\d{3}$/.test(s))return null;return /^\d+(?:[.,]\d*)?$/.test(s)?parseFloat(s.replace(',','.')):null};
+const badOf=(s,k)=>s&&s.bad&&s.bad[k]||'',badMsg='Write one number, for example 2 or 1,5';
 const fmt=n=>n===''?'':String(Math.round(n*100)/100).replace('.',',');
 // "Michał" = "michal" = "MICHAL": links and saved names match without accents or case
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'l').toLowerCase().trim();
@@ -379,8 +383,8 @@ function render(){
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
 <div class="meta"><span class="lst">${esc(it.list)}</span>${it.list==='Prep'?'<span>Count only – not ordered</span>':`<span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span>`}<span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:(canStop(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Stop ${esc(it.name)}">⏸ Stop</button>`:'')}</div>
-<div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock" value="${esc(fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
-${it.list==='Prep'?'':`<div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order" value="${esc(fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div>`}</div>
+<div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock"${badOf(s,'stock')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'stock')||fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${badOf(s,'stock')?`<div class="bm" role="alert">${badMsg}</div>`:''}${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
+${it.list==='Prep'?'':`<div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order"${badOf(s,'order')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'order')||fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${badOf(s,'order')?`<div class="bm" role="alert">${badMsg}</div>`:''}${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div>`}</div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
 <label class="ph">📷 Photo for this count<input type="file" accept="image/\x2a" capture="environment" data-photo="1" hidden></label>${it.img?'':'<label class="ph">🖼 Set item picture<input type="file" accept="image/\x2a" capture="environment" data-itemphoto="1" hidden></label>'}${photos[it.name]?'<span class="phok">photo added ✓</span>':''}
@@ -395,9 +399,11 @@ function summary(){
   const V=visible();
   const n=V.filter(it=>num((state[it.name]||{}).stock)!=='').length,o=items.filter(it=>num((state[it.name]||{}).order)>0).length;
   $('prog').textContent=`${n} / ${V.length} counted`;$('barfill').style.width=(V.length?100*n/V.length:0)+'%';
-  $('sum').textContent=o?`${o} to order`:'';$('go').disabled=!(lines().length||$('extraTxt').value.trim()||extraPh.length);
+  $('sum').textContent=o?`${o} to order`:'';$('go').disabled=!(lines().length||bads().length||$('extraTxt').value.trim()||extraPh.length);
 }
-const upd=(name,k,v)=>{state[name]=state[name]||{};state[name][k]=v;save()};
+const upd=(name,k,v)=>{const s=state[name]=state[name]||{};s[k]=v;if(s.bad)delete s.bad[k];save()};
+const updT=(name,k,raw)=>{const n=typed(raw);upd(name,k,n===null?'':n);if(n===null){(state[name].bad=state[name].bad||{})[k]=String(raw).trim();save()}};
+const bads=()=>items.filter(it=>badOf(state[it.name],'stock')||badOf(state[it.name],'order'));
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;cats=new Set();render();window.scrollTo({top:0})});
 // type chips: several can be on at once; 'All types' = whole list again
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;if(c==='*')cats=new Set();else if(cats.has(c))cats.delete(c);else cats.add(c);render();window.scrollTo({top:0})});
@@ -422,8 +428,8 @@ $('list').addEventListener('change',e=>{const card=e.target.closest('.it');if(!c
   if(e.target.dataset.photo){const f=e.target.files[0];if(f)shrink(f,1280).then(p=>{photos[it.name]=p;rerender(card)});return}
   if(e.target.dataset.itemphoto){const f=e.target.files[0];if(!f)return;const lab=e.target.parentNode;lab.firstChild.textContent='Saving picture… ';
     Promise.all([shrink(f,1280),shrink(f,160)]).then(([full,th])=>google.script.run.withSuccessHandler(t=>{it.img=t;rerender(card)}).withFailureHandler(er=>{lab.firstChild.textContent='Picture not saved: '+(er&&er.message||er)+' '}).setItemPhoto(it.name,full,'data:image/jpeg;base64,'+th.data));return}
-  if(!e.target.dataset.k)return;const k=e.target.dataset.k;upd(it.name,k,k==='note'?e.target.value:num(e.target.value));if(k!=='note')rerender(card)});
-$('list').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==='stock'||k==='order'){const card=e.target.closest('.it'),d=card&&card.querySelector(`.kg[data-kg="${k}"]`);if(d)d.textContent=kgTxt(items[+card.dataset.i],e.target.value,k)}
+  if(!e.target.dataset.k)return;const k=e.target.dataset.k;if(k==='note')upd(it.name,k,e.target.value);else updT(it.name,k,e.target.value);if(k!=='note')rerender(card)});
+$('list').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==='stock'||k==='order'){const card=e.target.closest('.it');if(card)updT(items[+card.dataset.i].name,k,e.target.value);const d=card&&card.querySelector(`.kg[data-kg="${k}"]`);if(d){const n=typed(e.target.value);d.textContent=n===null?'':kgTxt(items[+card.dataset.i],n,k)}}
   if(e.target.dataset.k==='note'){const card=e.target.closest('.it');upd(items[+card.dataset.i].name,'note',e.target.value)}});
 function shrink(file,m){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res({data:c.toDataURL('image/jpeg',m<400?0.7:0.8).split(',')[1],type:'image/jpeg'})};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 function rerender(card,focusNote){const y=card.getBoundingClientRect().top;const i=card.dataset.i;render();const c=document.querySelector(`.it[data-i="${i}"]`);if(c){window.scrollBy(0,c.getBoundingClientRect().top-y);if(focusNote){const t=c.querySelector('textarea');t&&t.focus()}}}
@@ -450,6 +456,7 @@ function loadBY(){
 }
 $('go').addEventListener('click',()=>{
   if(!$('who').value.trim()){$('who').hidden=false;$('who').focus();$('who').placeholder='Write your name first';return}
+  const B=bads();if(B.length){const b=B[0];area='All';cats=new Set();$('q').value='';if(!mine(b))showAll=true;render();const c=document.querySelector(`.it[data-i="${items.indexOf(b)}"]`);if(c)c.scrollIntoView({block:'center'});return} // a number nobody can read is never sent
   const L=lines(),ex=$('extraTxt').value.trim();
   const ords=L.filter(x=>x.order>0);
   $('dsub').textContent=`${L.length+(ex||extraPh.length?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
