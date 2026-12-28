@@ -267,7 +267,7 @@ function apply(d){
   items=d.items;items.forEach(it=>it.area0=it.area);sortItems();last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
   if(BYV){byLive=!!d.live;$('testtag').textContent=byLive?'BY':'BY · BEFORE START'}
   $('wk').textContent=d.week;$('testtag').hidden=!test&&!BYV;
-  $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is sent to the Order List. ':'Your count goes to the Order List. ')+'Every submit is kept; nothing is overwritten. ';
+  $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is ordered from it. ':'Your count is used for "Suggested orders". ')+'Every submit is kept; nothing is overwritten. ';
 }
 // 11.12 own order (Kateryna): items keep their storage area; inside an area the person's saved walking order, the rest A–Z after it.
 // Only when the page is opened as that person. Everyone else: A–Z as before.
@@ -312,7 +312,7 @@ async function gate(w){const k=norm(w);
   askPin(w)}
 function setMe(w){
   if(w&&w!=='*'&&!pinOk[norm(w)])return gate(w);
-  me=w==='*'?'':w;$('mypin').hidden=!me;$('stopped').hidden=!((isAdm()||isStopper())&&(!BYV||byLive));showAll=!me;area='All';
+  me=w==='*'?'':w;$('mypin').hidden=!me;$('stopped').hidden=!((isAdm()||isStopper())&&(!BYV||byLive));showAll=!me||!items.some(mine)/* 27.12: a stand-in has no own items → all items */;area='All';
   $('pick').hidden=true;$('top').hidden=$('main').hidden=$('foot').hidden=false;$('status').hidden=true;$('extra').hidden=false;
   $('whoName').textContent=me||'everything';
   $('who').hidden=!!me;if(me)$('who').value=me;
@@ -486,7 +486,7 @@ $('send').addEventListener('click',()=>{
     lines().forEach(x=>{if(x.stock!=='')last[x.name]={v:x.stock,d:'today'}});
     state={};photos={};$('extraTxt').value='';extraPh=[];showExtraPh();save();setOD('');$('dlg').close();render();
     const st=$('status');st.hidden=false;st.className='msg ok';
-    const base=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not sent to the Order List)':'');
+    const base=`Sent ${r.saved} lines at ${r.time||''}. Thank you!`+(r.test?' (test – not used for ordering)':'');
     st.textContent=base+(r.urgent?' The manager will get a WhatsApp message.':'');window.scrollTo({top:0});
     b.disabled=false;b.textContent='Send';
     // passing on to the Order List + WhatsApp happens now in the background; only show something if it went wrong
