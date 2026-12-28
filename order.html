@@ -58,6 +58,8 @@ h2 .t{font-size:17px;color:var(--ink)}h2 .t small{display:block;font-size:13px;f
 details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;padding:6px 4px}
 .empty{padding:24px;text-align:center;color:var(--mut)}
 .srow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer}
+.ids{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.sent .idr td{border-top:0;padding:0 12px 9px;white-space:normal}.sent tr.hs td{padding-bottom:4px}.ids .epd{min-height:34px;padding:4px 10px;margin:0;font-size:14px}.ids .no{color:var(--red);font-size:13px;font-weight:600}.mlm{color:var(--red);font-size:14px;font-weight:600;white-space:nowrap;margin-left:auto}
+.only{padding:10px 12px;border-bottom:1px solid var(--line)}.only button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px;font-weight:600;cursor:pointer}.only button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .srow{align-items:center;min-height:56px}.srow>span:first-child{flex:1}.srow::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 2px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}.srow.on::after{transform:rotate(-135deg);margin-top:4px}
 .subs{overflow:visible}.srow:first-child{border-radius:12px 12px 0 0}.srow.on{position:sticky;top:var(--hh,0px);z-index:2}.sd{border-top:1px solid var(--line);border-bottom:6px solid var(--line)}.sd .card{border:0;border-radius:0;margin:0}.subs+details>summary{font-size:15px;padding:12px 4px}
 .srow:first-child{border-top:0}.srow small{display:block;color:var(--mut);font-size:12px}.srow.on{background:#f3efe9;box-shadow:inset 4px 0 0 var(--ink)}
@@ -106,7 +108,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 const I18N={
 en:{todo:'Order list',sub:'Archive',reload:'Refresh',help:'How it works',loading:'Loading…',updated:'Updated {t}',
 rule_todo:'Everything that still has to be ordered, <b>by the day it must be ordered</b>, then by category. If several people ask for the same item for the same day, it is <b>added up</b> into one line. Need it on another day? Tap <b>Move day</b>.',
-rule_sub:'Archive: every list someone sent in, <b>exactly as they filled it in</b> (stock counted, what they wrote to order, what the system suggested). Only for reading – ordering is done on <b>Order list</b>.',
+rule_sub:'Archive: every list someone sent in, <b>exactly as they filled it in</b> (stock counted, what they wrote to order, what the system suggested). Tap a number to copy it for Millum. Ordering from here? Look on <b>Order list</b> first if it is already ordered, and tick it there afterwards.',
 today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'arrives {d}',
 n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
 ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',t_skip:'Not ordering this time',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
@@ -177,17 +179,27 @@ en:{filled:'What {w} filled in',f_item:'Item',f_stock:'Counted stock',f_ord:'Wro
 no:{filled:'Dette fylte {w} inn',f_item:'Vare',f_stock:'Telt lager',f_ord:'Skrev bestill',f_sys:'Systemet sa',f_sum:'{n} varer fylt inn · lager telt for {s} · bestilling skrevet for {o}',f_none:'ikke fylt inn',f_nodata:'ikke nok data ennå',f_nostock:'lager ikke telt',f_run:'kan gå tom før neste levering',f_est:'anslått',f_how:'Vis hvordan systemet regnet',f_hide:'Skjul utregningen',f_unit:'enhet',f_tick:'Gjenstår å bestille fra denne listen (huk av når bestilt)',f_n:'{n} varer',f_notes:'Skrevet utenfor listen',f_old:'Denne listen ble sendt før siden kunne vise alle tall. Bare linjene under.',f_par:'over 1,5 × PAR'},
 zh:{filled:'{w} 填了什么',f_item:'品名',f_stock:'点的库存',f_ord:'写的要订',f_sys:'系统建议',f_sum:'填了 {n} 样 · 点了库存 {s} 样 · 写了要订 {o} 样',f_none:'没填',f_nodata:'数据还不够',f_nostock:'没点库存',f_run:'下次到货前可能不够用',f_est:'估计',f_how:'显示系统怎么算的',f_hide:'隐藏计算方法',f_unit:'单位',f_tick:'这张单上还要订的（订好后打勾）',f_n:'{n} 样',f_notes:'清单外写的',f_old:'这张单交得早，页面还没法显示全部数字，只有下面这些行。',f_par:'超过 PAR 的 1.5 倍'}};
 const T3=(k,v)=>{let s=((S3[LANG]||S3.en)[k]??S3.en[k]);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
-let showWhy=false;
+let showWhy=false,ONLY=false;
+/* 28.12 (Ran): supplier + number on every item, so an order can be placed straight from a list. Numbers = item list (now), other suppliers and Millum packs = order list; found by the item name */
+let NUM=null,NF=false;const PLN={},nk=n=>String(n||'').trim().toLowerCase();
+function loadNum(){const no=()=>{if(!NUM){NF=true;render()}};google.script.run.withSuccessHandler(d=>{const m={};((d||{}).items||[]).forEach(i=>{m[nk(i.name)]=i});if(!Object.keys(m).length)return no();NUM=m;NF=false;render()}).withFailureHandler(no).invGetData({});
+  google.script.run.withSuccessHandler(d=>{((d||{}).lines||[]).forEach(l=>{if(!/~M$/.test(l.id)&&!PLN[nk(l.nm)])PLN[nk(l.nm)]=l});render()}).withFailureHandler(()=>{}).planGetData({view:0})}
+const supN=s=>/^encon f&g$/i.test(s)?'Encon veg':String(s||'');
+function idsHTML(nm,l,q,u){if(!NUM)return NF?`<div class="ids"><span class="no">number not loaded, tap Refresh</span></div>`:'';const i=NUM[nk(nm)],p=PLN[nk(nm)],art=i?i.art:(l&&l.art),sup=i?i.sup:(l&&l.sup),oth=(l&&l.oth)||(p&&p.oth)||'';
+  return `<div class="ids">${art?`<button class="epd" data-copy="${esc(art)}">${esc(supN(sup))} ${esc(art)}</button>`:`<span class="no">${sup?esc(supN(sup))+': ':''}no number</span>`}${othHTML(oth.split(/[;,]/).map(x=>x.trim().replace(/^encon f&g/i,'Encon veg')).filter(x=>x&&x.toLowerCase()!==(supN(sup)+' '+art).toLowerCase()).join(', '))}${mlHTML(nm,q,u)}</div>`}
+/* quantity in Millum's own pack, same rule as the order list */
+function mlHTML(nm,q,u){const p=PLN[nk(nm)],i=NUM&&NUM[nk(nm)];if(!p||!p.mp||!(p.mp.f>0)||!(Number(q)>0)||!i||i.sup!==p.sup||String(i.art)!==String(p.art)||(p.mp.f===1&&p.mp.l===shortU(u)))return '';return `<span class="mlm">${p.mp.s?'in the shop':'in Millum'}: ${fmt(Math.ceil(Number(q)*p.mp.f-0.05))} (${esc(p.mp.l)})</span>`}
 function shortU(u){return String(u||'').replace(/\s*\(.*$/,'').trim()}
 function sentHTML(s,rs){
   const R=s.raw||[],used=new Set();
   const lineOf=r=>{const n=String(r.nm).toLowerCase();let l=rs.find(x=>!used.has(x)&&String(x.nm).toLowerCase()===n);if(!l)l=rs.find(x=>!used.has(x)&&(String(x.nm).toLowerCase().indexOf(n)===0||n.indexOf(String(x.nm).toLowerCase())===0));if(l)used.add(l);return l};
   const cell=(n,u)=>n===''||n==null?`<span class="na">–</span>`:`<span class="v">${fmt(n)}</span> <span class="u">${esc(shortU(u))}</span>`;
   const sysCell=r=>r.sg!==''&&r.sg!=null?`<span class="v sy">${fmt(r.sg)}</span> <span class="u">${esc(shortU(r.u))}</span>`:`<span class="na">–</span>`;
-  let h=`<div class="card"><table class="sent"><thead><tr><th>${T3('f_item')}</th><th>${T3('f_stock')}</th><th>${T3('f_ord')}</th><th>${T3('f_sys')}</th></tr></thead><tbody>`;
-  const row=(nm,par,st,q,u,sgCell,note,big)=>`<tr class="${big?'hi':''}"><td><div class="nm">${esc(nm)}</div>${par!==''&&par!=null?`<div class="sub">PAR ${fmt(par)}</div>`:''}${note?`<div class="nt">${esc(note)}</div>`:''}</td><td>${cell(st,u)}</td><td>${cell(q,u)}</td><td>${sgCell}</td></tr>`;
-  R.forEach(r=>{lineOf(r);const big=r.par!==''&&r.q!==''&&Number(r.par)>0&&Number(r.q)>1.5*Number(r.par);h+=row(r.nm,r.par,r.st,r.q,r.u,sysCell(r),r.note,big)});
-  rs.filter(l=>!used.has(l)).forEach(l=>{h+=row(l.nm,l.par,'',l.fr?'':l.q,l.u,`<span class="na">–</span>`,l.fr?l.note:'',false)});
+  const nW=R.filter(r=>Number(r.q)>0).length,on=ONLY&&nW>0;
+  let h=(nW&&nW<R.length?`<div class="only"><button data-only="1" aria-pressed="${on}">Only items with an order (${nW})</button></div>`:'')+`<div class="card"><table class="sent"><thead><tr><th>${T3('f_item')}</th><th>${T3('f_stock')}</th><th>${T3('f_ord')}</th><th>${T3('f_sys')}</th></tr></thead><tbody>`;
+  const row=(nm,par,st,q,u,sgCell,note,big,ids)=>`<tr class="${big?'hi':''}${ids?' hs':''}"><td><div class="nm">${esc(nm)}</div>${par!==''&&par!=null?`<div class="sub">PAR ${fmt(par)}</div>`:''}${note?`<div class="nt">${esc(note)}</div>`:''}</td><td>${cell(st,u)}</td><td>${cell(q,u)}</td><td>${sgCell}</td></tr>${ids?`<tr class="idr${big?' hi':''}"><td colspan="4">${ids}</td></tr>`:''}`;
+  R.forEach(r=>{const ln=lineOf(r);if(on&&!(Number(r.q)>0))return;const big=r.par!==''&&r.q!==''&&Number(r.par)>0&&Number(r.q)>1.5*Number(r.par);h+=row(r.nm,r.par,r.st,r.q,r.u,sysCell(r),r.note,big,idsHTML(r.nm,ln,r.q,r.u))});
+  rs.filter(l=>!used.has(l)).forEach(l=>{h+=row(l.nm,l.par,'',l.fr?'':l.q,l.u,`<span class="na">–</span>`,l.fr?l.note:'',false,l.fr?'':idsHTML(l.nm,l,l.q,l.u))});
   h+=`</tbody></table>`;
   const nts=(s.rawNotes||[]).filter(t=>!rs.some(l=>l.fr&&l.nm===t));if(nts.length)h+=`<div class="ssum" style="border-top:1px solid var(--line)"><span>${T3('f_notes')}: <b>${nts.map(esc).join(' | ')}</b></span></div>`;
   return h+`</div>`;
@@ -325,13 +337,14 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.v){if(t.dataset.v==='todo'&&!OLD){location.href='order2.html';return}view=t.dataset.v;render();window.scrollTo(0,0);return}
   if(t.id==='helpbtn'){view=view==='help'?'todo':'help';render();window.scrollTo(0,0);return}
-  if(t.id==='reload'){load(true);return}
+  if(t.id==='reload'){load(true);if(!NUM)loadNum();return}
   if(t.dataset.undo){undo();return}
   if(t.dataset.cancel){closeMove();return}
   if(t.dataset.todate){const v=$('mvdate').value;if(v)moveTo(v);return}
   if(t.dataset.back){moveTo(null);return}
   if(t.dataset.to){moveTo(t.dataset.to);return}
   if(t.dataset.move){openMove(t.dataset.move,t.dataset.from);return}
+  if(t.dataset.only){ONLY=!ONLY;render();const b=document.querySelector('.srow.on');if(b&&b.nextElementSibling.getBoundingClientRect().top<0){const w=b.nextElementSibling;window.scrollBy(0,w.getBoundingClientRect().top-b.getBoundingClientRect().bottom)}return}
   if(t.dataset.pick){const k=t.dataset.pick,y=t.getBoundingClientRect().top;pick=pick===k?'':k;const o=$('older');if(o)older=o.open;render();   /* the tapped line stays where the finger is */
     const b=[...document.querySelectorAll('.srow')].find(x=>x.dataset.pick===k);if(b)window.scrollBy(0,b.getBoundingClientRect().top-y);return}
   if(t.dataset.why){showWhy=!showWhy;render();return}
@@ -348,7 +361,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!busy)
 setInterval(()=>{if(!document.hidden&&!busy&&!$('sheet'))load()},180000);
 const hh=()=>{const e=document.querySelector('header');document.documentElement.style.setProperty('--hh',(e&&getComputedStyle(e).position==='sticky'?e.offsetHeight-1:0)+'px')};addEventListener('resize',hh);new ResizeObserver(hh).observe(document.querySelector('header'));
 document.addEventListener('toggle',e=>{if(e.target.id==='older')older=e.target.open},true);
-load();
+load();if(view==='sub')loadNum();
 }
 </script>
 <script src="/app/app.js?v=2"></script>
