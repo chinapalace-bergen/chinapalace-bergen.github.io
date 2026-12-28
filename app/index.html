@@ -40,17 +40,25 @@ CP.page({id:'today', title:'Today', run:function(me){
 
   /* ---- Order card: lines the system says I should order ---- */
   function order(r){
-    var mine=r.lines.filter(function(l){return CP.norm(l.who)===name && !l.done});
+    /* 27.12.2026 beginner test: same lines as the order page (quantity > 0); a login that is nobody's name on the items (stand-in) sees everybody's open lines */
+    var ws=function(l){return String(l.who||'').split(/\s*,\s*/).filter(Boolean)}, isMe=function(w){w=CP.norm(w);return w===name||w===name.split(' ')[0]};
+    var qty=function(l){return l.sys!=null&&l.sys!==''&&!isNaN(+l.sys)?+l.sys:(l.ask&&+l.ask.q||0)};
+    var open=r.lines.filter(function(l){return !l.done&&l.day>=r.today&&qty(l)>0});
+    var stand=!r.lines.concat(r.none||[]).some(function(l){return ws(l).some(isMe)});
+    var mine=stand?open:open.filter(function(l){return ws(l).some(isMe)});
+    var left=function(L){var o={};L.forEach(function(l){var k=ws(l).join(' / ')||'?';o[k]=(o[k]||0)+1});return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).map(function(k){return esc(k)+' '+o[k]}).join(' · ')};
+    var others=open.filter(function(l){return mine.indexOf(l)<0&&l.day<=r.today}), oth=others.length?'<div class="mut small" style="margin-top:8px">Still open for others today: '+left(others)+'</div>':'';
     var el=$('c-order');
-    if(!mine.length){el.className='card green';el.innerHTML='<h3>Order</h3><div class="big">0<small>nothing for you to order</small></div><a class="btn block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open order list</a>';return 0}
+    if(!mine.length){el.className='card green';el.innerHTML='<h3>Order</h3><div class="big">0<small>'+(stand?'nothing to order':'nothing for you to order')+'</small></div>'+oth+'<a class="btn block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open Suggested orders</a>';return 0}
     var days={};mine.forEach(function(l){(days[l.day]=days[l.day]||[]).push(l)});
     var ks=Object.keys(days).sort(),k0=ks[0],first=days[k0],due=k0<=r.today;
-    var sup={};first.forEach(function(l){var s=sup[l.sup]||(sup[l.sup]={n:0,v:0});s.n++;s.v+=(+l.price||0)*(+l.sys||0)});
+    var sup={};first.forEach(function(l){var s=sup[l.sup]||(sup[l.sup]={n:0,v:0});s.n++;s.v+=(+l.price||0)*qty(l)});
     el.className='card '+(due?'red':'blue');
     el.innerHTML='<h3>Order '+dl(k0,r.today)+'</h3><div class="big">'+first.length+'<small>items</small></div>'
+      +(stand?'<div class="small" style="margin:0 0 8px"><b>Whose: '+left(first)+'</b><br>Choose who you order for on the next page.</div>':'')
       +'<ul class="rows">'+Object.keys(sup).sort(function(a,b){return sup[b].n-sup[a].n}).map(function(s){return '<li><span>'+esc(s)+'</span><span class="mut">'+sup[s].n+' · ≈ '+kr(sup[s].v)+'</span></li>'}).join('')+'</ul>'
       +(ks[1]?'<div class="mut small" style="margin-top:8px">Next: '+dl(ks[1],r.today)+' · '+days[ks[1]].length+' items</div>':'')
-      +'<a class="btn '+(due?'brand':'primary')+' block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open order list</a>';
+      +oth+'<a class="btn '+(due?'brand':'primary')+' block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open Suggested orders</a>';
     return due?first.length:0;
   }
   /* ---- Receive card ---- */
