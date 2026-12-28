@@ -83,7 +83,7 @@
     var mgr = CP.isAdm();
     side.innerHTML = '<div class="brand"><span class="cp-logo">CP</span><span>China Palace<small>Ordering'+(BY?' · Bao Ying':'')+'</small></span></div>'
       + navHtml()
-      + (mgr ? '<div class="sec">Manager</div><a href="/check.html">'+I.check+'<span>Data check</span></a><a href="/order.html?v=sub">'+I.arch+'<span>Lists as sent</span></a>'
+      + (mgr ? '<div class="sec">Manager</div><a href="/check.html">'+I.check+'<span>Data check</span></a><a href="/order.html?v=sub">'+I.arch+'<span>Stock count records</span></a>'
              + '<a href="'+(BY?location.pathname:location.pathname+'?store=by')+'"><span class="cp-store" style="margin-left:-2px">'+(BY?'CP':'BY')+'</span><span>Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</span></a>' : '')
       + '<div class="foot"><div>'+esc(me.name)+'</div><button type="button" id="cp-out">Log out</button></div>';
     var top = document.createElement('header'); top.className='cp-top';
@@ -254,7 +254,7 @@
       var side = document.createElement('nav'); side.className='cp-side'; side.setAttribute('aria-label','Menu');
       side.innerHTML = '<div class="brand"><span class="cp-logo">CP</span><span>China Palace<small>Ordering'+(BY?' · Bao Ying':'')+'</small></span></div>'
         + navHtml()
-        + (mgr ? '<div class="sec">Manager</div><a href="/check.html"'+(o.id==='check'?' class="on"':'')+'>'+I.check+'<span>Data check</span></a><a href="/order.html?v=sub"'+(o.id==='arch'?' class="on"':'')+'>'+I.arch+'<span>Lists as sent</span></a>'
+        + (mgr ? '<div class="sec">Manager</div><a href="/check.html"'+(o.id==='check'?' class="on"':'')+'>'+I.check+'<span>Data check</span></a><a href="/order.html?v=sub"'+(o.id==='arch'?' class="on"':'')+'>'+I.arch+'<span>Stock count records</span></a>'
                + '<a href="'+(BY?location.pathname:location.pathname+'?store=by')+'"><span class="cp-store" style="margin-left:-2px">'+(BY?'CP':'BY')+'</span><span>Switch to '+(BY?'China Palace':'Bao Ying (test)')+'</span></a>' : '')
         + '<div class="foot"><div>'+esc(me.name)+'</div><button type="button" id="cp-out">Log out</button></div>';
       var tabs = document.createElement('nav'); tabs.className='cp-tabs'; tabs.setAttribute('aria-label','Menu'); tabs.innerHTML = navHtml();
