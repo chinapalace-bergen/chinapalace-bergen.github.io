@@ -44,6 +44,7 @@ main{max-width:720px;margin:0 auto;padding:6px 10px}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .lbl{font-size:12px;color:var(--mut);margin-bottom:3px}
 .bd{border:2px solid #c3242b!important;background:var(--redbg)!important}.bm{font-size:13px;font-weight:700;color:var(--red);margin-top:3px}
+.ask{margin-top:6px;font-size:14px;color:var(--red)}.ask b{display:block;margin-bottom:4px}.ask button{height:44px;margin:0 6px 6px 0;padding:0 12px;border:2px solid var(--red);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
 .kg{font-size:13px;font-weight:700;color:var(--ink);margin-top:3px;min-height:17px}
 .lbl .u{font-weight:700;color:var(--ink);background:light-dark(#f1eeea,#2a2725);border-radius:4px;padding:0 5px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:44px}
@@ -360,6 +361,20 @@ function kgPer(it){if(it._kg!==undefined)return it._kg;let r=null;const u=String
 const kgFmt=n=>{const r=n>=100?Math.round(n):Math.round(n*10)/10;return String(r).replace('.',',')};
 function kgTxt(it,v,k){v=num(v);const w=kgPer(it);if(!w||v===''||v<=0)return '';const K=k==='stock'?cuK(it):0,u=K?v/K:v;
   const a=u*w[0],b=u*w[1];return Math.abs(b-a)<0.05?'= '+kgFmt(a)+' kg':'≈ '+kgFmt((a+b)/2)+' kg ('+kgFmt(a)+'–'+kgFmt(b)+')'}
+// 28.12: what is inside a plain "box" (delivery notes, Millum pack size). Only a help for the eye and for the question below.
+const BOXSZ={"I079":"4 × 2,5 kg","I173":"5 kg","I087":"5 × 2 kg","I093":"14,3 kg","I060":"2 × 5,5 kg","I092":"18 pcs","I056":"6 × 3 kg","I017":"8 tubs","I045":"10 pcs","I053":"3 × 4,5 kg","I012":"3 pcs","I051":"2 pcs","I002":"6 × 2,27 kg","I106":"10 packs","I044":"12 pcs","I072":"3 tubs","I004":"6 pcs","I016":"10 bottles","I018":"4 × 2 kg","I031":"6 tubs","I685":"12 packs","I222":"6 × 270 m","I085":"3 kg","I028":"12 bags","I040":"12 pcs","I102":"36 packs","I103":"20 packs","I104":"20 packs","I105":"6 packs","I208":"12 pcs"};
+const boxSz=it=>/^(box|krt)$/i.test(String(it.unit||'').trim())&&!cuK(it)&&BOXSZ[it.id]||'';
+// the smaller unit somebody may have written instead: {f: how many per Unit, u: its name}
+function small(it,k){const K=cuK(it);if(K)return k==='order'?{f:K,u:it.cu}:null;let m=String(it.unit||'').match(/\((\d+)\s*(stk|pk|pcs|btl|bags?)\)/i);if(m)return {f:+m[1],u:m[2]};
+  if(boxSz(it)&&(m=boxSz(it).match(/^(\d+) (?:×.*|([a-z]+))$/))&&m[2]!=='kg')return {f:+m[1],u:m[2]||'pcs'};const w=kgPer(it);return w&&w[1]-w[0]<0.05&&w[0]>1?{f:w[0],u:'kg'}:null}
+// one question for a number far above the usual ("5" for 5 kg where we order in boxes). Asked once: the answer stays with that number.
+function ask(it,k){const s=state[it.name]||{},q=num(s[k]);if(q===''||badOf(s,k)||(s.ok&&s.ok[k]===q))return null;const P=num(it.par)||0,z=small(it,k);
+  if(k==='order'){if(!(P>0&&q>2*P&&q-P>=1))return null;return {q,z:z&&q/z.f<=2*P+.01?z:null}}
+  const l=last[it.name],M=Math.max(P,l?num(l.v)||0:0);return z&&M>0&&q>2*M&&q-M>=1&&q/z.f<=2*M+.01?{q,z}:null}
+const u1=u=>String(u||'').split(' (')[0],many=(n,u)=>fmt(n)+' '+(n!==1&&/^box$/i.test(u)?'boxes':u);
+function askH(it,k){const a=ask(it,k);if(!a)return '';const b=(w,x)=>`<button type="button" data-ans="${k}|${w}">${esc(x)}</button>`,own=many(a.q,k==='stock'&&cuK(it)?it.cu:u1(it.unit));
+  return `<div class="ask" role="alert"><b>More than usual.</b> ${a.z?b(Math.round(a.q/a.z.f*100)/100,many(a.q,a.z.u))+b('ok',own):b('ok','Yes, '+own)+b('chg','Change')}</div>`}
+const asks=()=>items.filter(it=>ask(it,'stock')||(it.list!=='Prep'&&ask(it,'order')));
 function fixTyping(){const a=document.activeElement;if(!(a&&a.matches&&a.matches('#main input,#main textarea')))document.body.classList.remove('typing')}
 function render(){
   const V=visible();
@@ -382,9 +397,9 @@ function render(){
     const gap=low?Math.ceil(it.par-stB):0;
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
-<div class="meta"><span class="lst">${esc(it.list)}</span>${it.list==='Prep'?'<span>Count only – not ordered</span>':`<span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span>`}<span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:(canStop(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Stop ${esc(it.name)}">⏸ Stop</button>`:'')}</div>
-<div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock"${badOf(s,'stock')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'stock')||fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${badOf(s,'stock')?`<div class="bm" role="alert">${badMsg}</div>`:''}${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
-${it.list==='Prep'?'':`<div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order"${badOf(s,'order')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'order')||fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${badOf(s,'order')?`<div class="bm" role="alert">${badMsg}</div>`:''}${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div>`}</div>
+<div class="meta"><span class="lst">${esc(it.list)}</span>${it.list==='Prep'?'<span>Count only – not ordered</span>':`<span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span>`}<span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${boxSz(it)?`<span>1 ${esc(it.unit)} = ${esc(boxSz(it).replace('.',','))}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:(canStop(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Stop ${esc(it.name)}">⏸ Stop</button>`:'')}</div>
+<div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock"${badOf(s,'stock')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'stock')||fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${badOf(s,'stock')?`<div class="bm" role="alert">${badMsg}</div>`:''}${askH(it,'stock')}${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
+${it.list==='Prep'?'':`<div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order"${badOf(s,'order')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'order')||fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${badOf(s,'order')?`<div class="bm" role="alert">${badMsg}</div>`:''}${askH(it,'order')}${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div>`}</div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
 <label class="ph">📷 Photo for this count<input type="file" accept="image/\x2a" capture="environment" data-photo="1" hidden></label>${it.img?'':'<label class="ph">🖼 Set item picture<input type="file" accept="image/\x2a" capture="environment" data-itemphoto="1" hidden></label>'}${photos[it.name]?'<span class="phok">photo added ✓</span>':''}
@@ -421,6 +436,8 @@ $('list').addEventListener('click',e=>{
   if(e.target.classList.contains('thumb')){zoomOpen(it);return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.d){const k=b.dataset.k,cur=num((state[it.name]||{})[k]);let v=(cur===''?(k==='stock'?Math.round((num(last[it.name]?last[it.name].v:it.start)||0)*(cuK(it)||1)):0):cur)+(+b.dataset.d);v=Math.max(0,Math.round(v*100)/100);upd(it.name,k,v);rerender(card)}
   else if(b.dataset.sug){upd(it.name,'order',+b.dataset.sug);rerender(card)}
+  else if(b.dataset.ans){const [k,w]=b.dataset.ans.split('|');if(w==='chg'){const x=card.querySelector(`input[data-k="${k}"]`);x.focus();x.select();return}
+    if(w!=='ok')upd(it.name,k,+w);const s=state[it.name];(s.ok=s.ok||{})[k]=num(s[k]);save();rerender(card)}
   else if(b.dataset.open){upd(it.name,'open',true);rerender(card,true)}
   else if(b.dataset.ed){openEd(it)}
 });
@@ -456,7 +473,7 @@ function loadBY(){
 }
 $('go').addEventListener('click',()=>{
   if(!$('who').value.trim()){$('who').hidden=false;$('who').focus();$('who').placeholder='Write your name first';return}
-  const B=bads();if(B.length){const b=B[0];area='All';cats=new Set();$('q').value='';if(!mine(b))showAll=true;render();const c=document.querySelector(`.it[data-i="${items.indexOf(b)}"]`);if(c)c.scrollIntoView({block:'center'});return} // a number nobody can read is never sent
+  const B=bads().concat(asks());if(B.length){const b=B[0];area='All';cats=new Set();$('q').value='';if(!mine(b))showAll=true;render();const c=document.querySelector(`.it[data-i="${items.indexOf(b)}"]`);if(c)c.scrollIntoView({block:'center'});return} // a number nobody can read, or a question without an answer, is never sent
   const L=lines(),ex=$('extraTxt').value.trim();
   const ords=L.filter(x=>x.order>0);
   $('dsub').textContent=`${L.length+(ex||extraPh.length?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
@@ -465,8 +482,8 @@ $('go').addEventListener('click',()=>{
     return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))} ${esc(x.unit)}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
   const V=visible(),miss=V.length-V.filter(it=>num((state[it.name]||{}).stock)!=='').length;
   if(miss)$('dbody').insertAdjacentHTML('beforeend',`<p class="mut">${miss} of your items have no count. That is fine for a top-up order.</p>`);
-  const odd=L.map(x=>{const it=items.find(i=>i.name===x.name)||{},l=last[x.name];return {x,why:oddWhy(x.stock,x.order,num(it.par),l?num(l.v):'',x.unit)}}).filter(o=>o.why);
-  oddNames=odd.map(o=>o.x.name);$('send').disabled=!!odd.length;
+  oddNames=[];const odd=L.map(x=>{const it=items.find(i=>i.name===x.name)||{},l=last[x.name],s=state[x.name]||{},yes=k=>s.ok&&s.ok[k]===num(s[k]),w=(a,b)=>oddWhy(a,b,num(it.par),l?num(l.v):'',x.unit);if(w(x.stock,x.order))oddNames.push(x.name);return {x,why:w(yes('stock')?'':x.stock,yes('order')?'':x.order)}}).filter(o=>o.why); // answered on the card: not asked again, but still marked for Ran
+  $('send').disabled=!!odd.length;
   if(odd.length){$('dbody').insertAdjacentHTML('afterbegin',`<div class="odd" role="alert"><b>⚠ Please check ${odd.length===1?'this number':'these numbers'} – ${odd.length===1?'it looks':'they look'} unusual:</b><ul>${odd.map(o=>`<li><b>${esc(o.x.name)}</b>: ${esc(o.why)}</li>`).join('')}</ul><label><input type="checkbox" id="oddok"> Yes, I checked. ${odd.length===1?'It is':'They are'} right.</label><div class="mut" style="margin-top:6px">Wrong? Tap Back and fix it.</div></div>`);$('oddok').addEventListener('change',e=>{$('send').disabled=!e.target.checked})}
   setOD(orderDate&&orderDate>=plus(0)?orderDate:'');$('dlg').showModal();
 });
