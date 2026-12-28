@@ -60,6 +60,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 .srow{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer}
 .ids{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.sent .idr td{border-top:0;padding:0 12px 9px;white-space:normal}.sent tr.hs td{padding-bottom:4px}.ids .epd{min-height:34px;padding:4px 10px;margin:0;font-size:14px}.ids .no{color:var(--red);font-size:13px;font-weight:600}.mlm{color:var(--red);font-size:14px;font-weight:600;white-space:nowrap;margin-left:auto}
 .only{padding:10px 12px;border-bottom:1px solid var(--line)}.only button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px;font-weight:600;cursor:pointer}.only button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:359px){nav .cnt{display:none}}
 .srow{align-items:center;min-height:56px}.srow>span:first-child{flex:1}.srow::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 2px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}.srow.on::after{transform:rotate(-135deg);margin-top:4px}
 .subs{overflow:visible}.srow:first-child{border-radius:12px 12px 0 0}.srow.on{position:sticky;top:var(--hh,0px);z-index:2}.sd{border-top:1px solid var(--line);border-bottom:6px solid var(--line)}.sd .card{border:0;border-radius:0;margin:0}.subs+details>summary{font-size:15px;padding:12px 4px}
 .srow:first-child{border-top:0}.srow small{display:block;color:var(--mut);font-size:12px}.srow.on{background:#f3efe9;box-shadow:inset 4px 0 0 var(--ink)}
@@ -106,14 +107,14 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px;f
 <script>
 {
 const I18N={
-en:{todo:'Order list',sub:'Archive',reload:'Refresh',help:'How it works',loading:'Loading…',updated:'Updated {t}',
+en:{todo:'Suggested orders',sub:'Stock count records',reload:'Refresh',help:'How it works',loading:'Loading…',updated:'Updated {t}',
 rule_todo:'Everything that still has to be ordered, <b>by the day it must be ordered</b>, then by category. If several people ask for the same item for the same day, it is <b>added up</b> into one line. Need it on another day? Tap <b>Move day</b>.',
-rule_sub:'Archive: every list someone sent in, <b>exactly as they filled it in</b> (stock counted, what they wrote to order, what the system suggested). Tap a number to copy it for Millum. Ordering from here? Look on <b>Order list</b> first if it is already ordered, and tick it there afterwards.',
+rule_sub:'Every list someone sent in, <b>exactly as they filled it in</b> (stock counted, what they wrote to order, what the system suggested). Tap a number to copy it for Millum. Ordering from here? Look on <b>Suggested orders</b> first if it is already ordered, and tick it there afterwards.',
 today:'Today',tomorrow:'Tomorrow',overdue:'Overdue',weekly:'Weekly order',weekly_sub:'arrives {d}',
 n_to_order:'{n} to order',done:'✓ done',x_of_y:'{a} of {b} to order',all:'All ordered',all_undo:'✓ All ordered · Undo',copy:'Copy',
 ordered:'Ordered',was:'was',ordered_on:'✓ Ordered',skip:'Not ordering',skip_on:'✗ Not ordering',t_skip:'Not ordering this time',move:'Move day',done_n:'Done ({n})',below:'Below PAR, nobody asked ({n}) – for info only',
 stock:'stock',asked:'asked',ob:'{s}: order by {o} → arrives ≈ {d}',ago:'counted {n} d ago',ago_now:'now ≈ {s}',n_person:'Asked',n_sys:'System',sys_auto:'Only stock counted – number is from the system',sys_diff:'Big difference – check before ordering',sys_none:'no PAR/stock',also:'Also asked for {d} – check you don\'t order twice',moved:'Moved here from {d}',lines:'Lines',for_:'for',
-t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on the to-order list',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
+t_card:'Card marked as ordered',t_line:'Marked as ordered',t_back:'Back on Suggested orders',t_moved:'Moved to {d}',undo:'Undo',copied:'Copied: {x}',copied_card:'Copied {n} lines (EPD, qty, name)',
 which:'Order this on which day?',choose:'Choose a day',go:'Move to chosen day',back:'Back to where it came from',cancel:'Cancel',
 nothing:'Nothing to order right now ✓',nosubs:'No lists sent in yet.',err:'Could not load. Check the internet and tap Refresh.',notsaved:'Not saved – check the internet and try again.',gen:'General note',
 cats:{YY:'YY storage'},days:{}},
@@ -144,13 +145,13 @@ days:{Mon:'周一',Tue:'周二',Wed:'周三',Thu:'周四',Fri:'周五',Sat:'周�
 const HELP={
 en:`<h3>How the ordering system works</h3><ol>
 <li><b>Count.</b> Staff count on the <a href="inventory.html">Inventory count</a> page and write how much to order. Before sending they choose <i>When should this be ordered?</i>: Normal weekly, Today, Tomorrow or a date. Today/Tomorrow also sends a WhatsApp to "CP Order Responsible Group".</li>
-<li><b>Order (this page).</b> <i>Order list</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
+<li><b>Order (this page).</b> <i>Suggested orders</i> shows everything not yet ordered, by order day, then by category. Same item, same day = added up.</li>
 <li>Order in Millum / with the supplier. Tap the grey <b>#EPD</b> number to copy it, or <b>Copy</b> on a card to copy all its lines.</li>
 <li>Then tap <b>Ordered</b> on the line, or <b>All ordered</b> on the card. Wrong tap? <b>Undo</b>. Everyone sees the same ticks.</li>
 <li>Each line shows two numbers: <b>Asked</b> = what the person wrote, <b>System</b> = PAR − stock. An orange edge = they differ a lot; check before ordering. If someone only counted stock, the line is still here with just the system number; Copy then uses the system number. Vegetables with no chosen day go to the next veg order day (Wed, or Sat/Sun). The system number already counts the days from the count to the delivery after the coming one, so it is the same on Friday and Tuesday; a new count replaces it. A red ⚠ = counted more than 7 days ago. 🚚 = supplier with another order day / delivery time (tab 'Suppliers'), e.g. Norengros: order by Sunday, arrives about 6 days later – the system number already covers that.</li>
 <li>Needs to be ordered another day? <b>Move day</b>.</li>
 <li>Yellow text = the same item is also in another order. Check you don't order it twice.</li>
-<li><i>Archive</i> shows one person's list exactly as sent.</li></ol>
+<li><i>Stock count records</i> shows one person's list exactly as it was sent.</li></ol>
 <h3>If this page does not work</h3><p>The Google Forms and the <b>CP Order List v2</b> sheet still work as before. Use the Order List and tell Ran.</p>`,
 no:`<h3>Slik virker bestillingssystemet</h3><ol>
 <li><b>Telling.</b> De ansatte teller på <a href="inventory.html">Inventory count</a> og skriver hvor mye som skal bestilles. Før de sender velger de <i>Når skal dette bestilles?</i>: vanlig ukebestilling, i dag, i morgen eller en dato. I dag/i morgen sender også en WhatsApp til «CP Order Responsible Group».</li>
@@ -186,7 +187,7 @@ function loadNum(){const no=()=>{if(!NUM){NF=true;render()}};google.script.run.w
   google.script.run.withSuccessHandler(d=>{((d||{}).lines||[]).forEach(l=>{if(!/~M$/.test(l.id)&&!PLN[nk(l.nm)])PLN[nk(l.nm)]=l});render()}).withFailureHandler(()=>{}).planGetData({view:0})}
 const supN=s=>/^encon f&g$/i.test(s)?'Encon veg':String(s||'');
 function idsHTML(nm,l,q,u){if(!NUM)return NF?`<div class="ids"><span class="no">number not loaded, tap Refresh</span></div>`:'';const i=NUM[nk(nm)],p=PLN[nk(nm)],art=i?i.art:(l&&l.art),sup=i?i.sup:(l&&l.sup),oth=(l&&l.oth)||(p&&p.oth)||'';
-  return `<div class="ids">${art?`<button class="epd" data-copy="${esc(art)}">${esc(supN(sup))} ${esc(art)}</button>`:`<span class="no">${sup?esc(supN(sup))+': ':''}no number</span>`}${othHTML(oth.split(/[;,]/).map(x=>x.trim().replace(/^encon f&g/i,'Encon veg')).filter(x=>x&&x.toLowerCase()!==(supN(sup)+' '+art).toLowerCase()).join(', '))}${mlHTML(nm,q,u)}</div>`}
+  return `<div class="ids">${art?`<button class="epd" data-copy="${esc(art)}">${esc(supN(sup))} ${esc(art)}</button>`:`<span class="no">${sup?esc(supN(sup))+': ':''}${i||l?'no number':'not on the item list any more'}</span>`}${othHTML(oth.split(/[;,]/).map(x=>x.trim().replace(/^encon f&g/i,'Encon veg')).filter(x=>x&&x.toLowerCase()!==(supN(sup)+' '+art).toLowerCase()).join(', '))}${mlHTML(nm,q,u)}</div>`}
 /* quantity in Millum's own pack, same rule as the order list */
 function mlHTML(nm,q,u){const p=PLN[nk(nm)],i=NUM&&NUM[nk(nm)];if(!p||!p.mp||!(p.mp.f>0)||!(Number(q)>0)||!i||i.sup!==p.sup||String(i.art)!==String(p.art)||(p.mp.f===1&&p.mp.l===shortU(u)))return '';return `<span class="mlm">${p.mp.s?'in the shop':'in Millum'}: ${fmt(Math.ceil(Number(q)*p.mp.f-0.05))} (${esc(p.mp.l)})</span>`}
 function shortU(u){return String(u||'').replace(/\s*\(.*$/,'').trim()}
@@ -365,6 +366,6 @@ load();if(view==='sub')loadNum();
 }
 </script>
 <script src="/app/app.js?v=2"></script>
-<script>CP.wrap({id:/[?&]v=sub/.test(location.search)?'arch':'order',title:'Lists as sent',fixed:{'.toast':20}});</script>
+<script>CP.wrap({id:/[?&]v=sub/.test(location.search)?'arch':'order',title:/[?&]v=sub/.test(location.search)?'Stock count records':'Suggested orders',fixed:{'.toast':20}});</script>
 </body>
 </html>
