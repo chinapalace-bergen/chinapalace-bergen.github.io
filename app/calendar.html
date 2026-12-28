@@ -14,179 +14,193 @@
 <link rel="stylesheet" href="shell.css?v=2">
 <script src="../config.js?v=4"></script>
 <script src="app.js?v=3"></script>
-<title>Delivery calendar · CP Ordering</title>
+<title>Calendar · CP Ordering</title>
 <style>
-/* 16.12.2026 delivery calendar – one row per supplier, one column per day. Same rules as the order list (server: calGetData). */
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 12px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
-.sw-d{background:#dcefe2!important;border-color:#9fd0ae!important}.sw-m{background:#dcefe2!important;border:2px solid var(--green)!important}.sw-x{background:#fbd9d9!important;border-color:#eea5a5!important}.sw-n{background:#f1efec!important}
-.calwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
-table.cal{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:13px}
-.cal th,.cal td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
-.cal thead th{position:sticky;top:0;background:#faf9f7;font-size:12px;font-weight:700;color:var(--mut);padding:6px 2px;line-height:1.2;z-index:2}
-.cal thead th.wk{border-left:2px solid #c9c3ba}
-.cal thead th.today{color:var(--red);background:#fdeeee}
-.cal thead th.we{background:#f3f1ee}
-.cal .sup{position:sticky;left:0;background:var(--card);text-align:left;padding:8px 10px;min-width:150px;max-width:170px;z-index:1;border-left:0;cursor:pointer}
-.cal thead .sup{z-index:3;background:#faf9f7}
-.cal .sup b{display:block;font-size:14px;color:var(--ink)}
-.cal .sup small{display:block;color:var(--mut);font-size:12px;font-weight:400}
-.cal td.c{height:58px;min-width:58px;font-size:12px;line-height:1.25;cursor:pointer}
-.cal td.c.wk{border-left:2px solid #c9c3ba}
-.cal td.d{background:#e9f5ec;color:#15502b}
-.cal td.d.m{background:#d3ecdb;box-shadow:inset 0 0 0 2px var(--green);font-weight:700}
-.cal td.x{background:#fbe3e3;color:var(--red);font-weight:700}
-.cal td.n{background:#f7f6f4;color:#b9b3ab}
-.cal td.past{opacity:.45}
-.cal td.today{box-shadow:inset 0 0 0 2px var(--red)}
-.cal td.d.m.today{box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 4px var(--green)}
-.cal td .tr{font-size:15px;display:block}
-.cal td .ob{display:block;font-size:11.5px;font-weight:600;white-space:nowrap}
-.cal td .hn{display:block;font-size:10.5px;font-weight:600}
-.cal tr.info td{background:#fffdf8;text-align:left;padding:10px 12px;font-size:13.5px;line-height:1.5}
-.pill.est{background:#eee;color:#666;font-weight:600;margin-left:4px}.pill.cf{background:#e3f4e8;color:#1b6b3a;font-weight:600;margin-left:4px}
-.hol{background:var(--card);border:1px solid #f0c7c7;border-left:5px solid var(--red);border-radius:var(--r);padding:14px 16px;margin:0 0 14px}
-.hol h3{margin:0 0 4px;font-size:17px}
-.hol .why{color:var(--mut);font-size:13.5px;margin-bottom:8px}
-.hol table{width:100%;border-collapse:collapse;font-size:14px}
-.hol td,.hol th{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
-.hol th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border-top:0}
-.hol .best{color:var(--green);font-weight:700}.hol .last{color:#8a5a00}.hol .back{color:var(--mut)}
-.hol .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px}
-.tag.g{background:var(--green-bg);color:var(--green)}.tag.a{background:var(--amber-bg);color:var(--amber)}.tag.r{background:var(--red-bg);color:var(--red)}
-.pop{position:fixed;left:50%;bottom:calc(var(--tab) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 24px));background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;z-index:40;box-shadow:0 10px 30px #0004}
-.pop b{color:#fff}.pop .x{float:right;background:none;border:0;color:#fff;font-size:18px;cursor:pointer;margin:-4px -4px 0 8px}
-@media (min-width:900px){.pop{bottom:24px;left:calc(50% + var(--side)/2)}}
-.today-box{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0 0 14px}
-.today-box div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
-.today-box div b{display:block}
-.today-box div span{color:var(--mut);font-size:13px}
-@media (max-width:899px){.hol td.c3,.hol th.c3{display:none}.hol td,.hol th{padding:6px 4px;font-size:13px}}
+/* 27.12.2026 calendar as a real calendar: 5 weeks, one kind of thing at a time (order days / deliveries), short names only. Tap a day = who and when. Same rules as the order list (server: calGetData). */
+.top1{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px}
+.top1 h2{margin:0;font-size:24px;letter-spacing:-.01em;flex:1 1 auto}
+.brk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px}
+.brk>summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:15px;display:flex;gap:10px;align-items:center}.brk>summary::-webkit-details-marker{display:none}
+.brk>summary span{flex:1}.brk>summary::after{content:"›";color:var(--mut);font-size:20px;line-height:1}.brk[open]>summary::after{transform:rotate(90deg)}
+.brk .in{padding:0 14px 12px;font-size:14px}.brk .in>p{margin:10px 0 0}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv th{font-size:12.5px;text-align:left;color:var(--mut);font-weight:600;padding:6px 8px 6px 0}
+.kv td{padding:8px 8px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+.kv td small{display:block;color:var(--mut);font-size:12.5px}
+.es{color:var(--mut);font-size:12.5px;font-weight:400}
+.cal{display:grid;gap:14px;align-items:start}
+.g5{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.w0,.w7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.w0 span{font-size:12.5px;font-weight:600;color:var(--mut);text-align:center;padding:9px 0}
+.dy{appearance:none;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:3px;position:relative}
+.dy+.dy{border-left:1px solid var(--line)}
+.dy:hover{background:#faf9f7}.dy:focus-visible,.sr:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.dy .n{display:inline-flex;justify-content:center;align-items:center;align-self:flex-start;min-width:28px;height:28px;border-radius:14px;font-weight:600;font-size:15px;padding:0 6px;white-space:nowrap}
+.dy.today .n{background:var(--red);color:#fff}
+.dy.on{background:#f3f0ec}.dy.past{color:#a39c93}
+.dy.shut{background:repeating-linear-gradient(135deg,#f3f1ee 0 6px,#ebe8e3 6px 12px)}.dy.shut .n{color:var(--mut)}
+.pl{font-size:13px;line-height:1.25;font-weight:600;border-radius:6px;padding:3px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fbe6e6;color:#9c1a21}
+.a .pl{background:#e3f1e7;color:#1b5e33}
+.past .pl{background:#f1efec;color:#8b847b}
+
+.pl{display:flex;gap:2px;padding:3px 6px;letter-spacing:-.01em;justify-content:space-between}.pl i{font-style:normal;font-weight:400;flex:none}.key{font-size:14px;color:var(--mut);margin:0 2px 10px}.key .pl{display:inline-flex;gap:8px;margin-right:6px}.x{float:right;width:40px;height:40px;margin:-8px -8px 0 0;border:0;background:none;font-size:20px;cursor:pointer;border-radius:10px;color:var(--mut)}.x:hover{background:#f0ede8}
+.agd{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px 12px}.agd h4{margin:14px 0 2px;font-size:15px}.agd p{margin:0;display:flex;justify-content:space-between;font-size:15px;padding:5px 0}
+.more{font-size:12.5px;color:var(--mut);padding:0 7px}.clo{font-size:13px;color:var(--mut);padding:0 7px}
+.ct{display:none}
+.side{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.side h3{margin:0;font-size:18px}.side h3 small{display:block;font-size:14px;color:var(--mut);font-weight:400}
+.side h4{margin:16px 0 0;font-size:14px;display:flex;gap:8px;align-items:center}.side h4::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--red)}.side h4.op::before{background:#cfc9c0}.rw b{white-space:nowrap}.side h4.ar::before{background:var(--green)}
+.rw{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;align-items:baseline}h4+.rw{border-top:0}
+.rw b{flex:1;font-weight:600}.rw span{text-align:right;color:var(--ink)}.rw small{display:block;color:var(--mut);font-size:13px}
+.side details{border-top:1px solid var(--line);margin-top:8px}.side summary{cursor:pointer;font-size:14px;color:var(--mut);font-weight:600;padding:10px 0 4px}
+.side .no{color:var(--mut);font-size:15px;margin:12px 0 0}
+.wd{display:inline-grid;grid-template-columns:repeat(7,26px);gap:3px}
+.wd i{font-style:normal;font-size:11px;font-weight:700;height:26px;border-radius:7px;display:grid;place-items:center;background:#f1efec;color:#8b847b}
+.wd i.y{background:var(--green);color:#fff}
+.det{font-size:14px;line-height:1.55;max-width:75ch}.sr{cursor:pointer}
+.tbl td small{display:block;color:var(--mut);font-size:12.5px}
+.next{margin:14px 2px 0}.next summary{cursor:pointer;font-size:13.5px;color:var(--mut)}
+@media (min-width:900px){.cp-main>.wrap{max-width:1240px}.cal{grid-template-columns:minmax(0,1fr)}.dy{min-height:104px}.side{position:fixed;right:32px;top:24px;width:360px;max-height:calc(100vh - 48px);overflow:auto;z-index:30;box-shadow:0 12px 40px #0003;padding:20px}.agd{display:none}}
+@media (max-width:899px){
+  .page-h.top,.key{display:none}.top1 h2{font-size:20px;flex:1 1 auto}.top1{gap:8px;flex-wrap:nowrap}.top1 #view,#now{display:none!important}.brk .ld{display:none}
+  .top1 h2{white-space:nowrap}.top1 #nav{flex:none}.top1 #nav button{padding:0 12px;width:auto}.top1 .tt{display:flex;flex:1;gap:8px;align-items:center}#view2{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:600;padding:0 8px;color:var(--ink)}.dy{align-items:center;padding:5px 0 7px;min-height:62px}.dy+.dy{border-left:0}.dy .n{align-self:center;padding:0;min-width:30px;height:30px;font-size:16px}
+  .dy .n u{display:none}
+  .pl,.more,.clo{display:none}.ct{display:block;min-width:24px;text-align:center;font-size:12.5px;font-weight:700;line-height:20px;height:20px;border-radius:10px;background:#fbe6e6;color:#9c1a21}.a .ct{background:#e3f1e7;color:#1b5e33}.past .ct{background:#f1efec;color:#8b847b}
+  .stack thead{display:none}.stack tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.stack tr:first-child{border-top:0}.stack td{display:block;border:0;padding:1px 0}.stack td[data-l]::before{content:attr(data-l) " ";color:var(--mut)}.stack td small{display:inline}
+  .sup.tbl thead{display:none}.sup.tbl,.sup.tbl tbody,.sup.tbl tr,.sup.tbl td{display:block}.sup.tbl td{border:0;padding:3px 14px}.sup.tbl tr{border-bottom:1px solid var(--line);padding:10px 0}.sup.tbl tr[hidden]{display:none}.sup.tbl td[data-m]::before{content:"Minimum order: ";color:var(--mut)}.sup.tbl tr:last-child{border-bottom:0}
+}
+@media (min-width:900px){.top1 .tt{display:contents}#view2{display:none}}
 </style>
 </head>
 <body>
 <main id="page"><div class="wrap">
-  <div class="page-h"><div><h2>Delivery calendar</h2><div class="sub">When each supplier delivers and the latest time to order. Same rules as <b>Suggested orders</b>.</div></div>
-    <div class="toolbar" style="margin:0"><div class="seg"><button type="button" id="prev" aria-label="Previous week">‹</button><button type="button" id="now">This week</button><button type="button" id="next" aria-label="Next week">›</button></div></div></div>
-  <div id="hol"></div>
-  <div id="unc"></div>
-  <div class="legend">
-    <span><i class="sw-d"></i>Delivers (⏰ = order by)</span>
-    <span><i class="sw-m"></i>★ Usual big delivery</span>
-    <span><i class="sw-x"></i>Closed (holiday)</span>
-    <span><i class="sw-n"></i>No delivery</span>
-    <span><b class="pill cf" style="margin:0">✓</b> rule confirmed · <b class="pill est" style="margin:0">est.</b> estimated</span>
-    <span>Tap a day or a supplier for details</span>
+  <div class="top1">
+    <div class="tt"><h2 id="mon">Calendar</h2>
+    <div class="seg" id="nav"><button type="button" id="prev" aria-label="Earlier">‹</button><button type="button" id="now">Today</button><button type="button" id="next" aria-label="Later">›</button></div></div>
+    <select id="view2" aria-label="View"><option value="o">Order days</option><option value="a">Deliveries</option><option value="sup">Suppliers</option></select>
+    <div class="seg" id="view"><button type="button" data-v="o" class="on">Order days</button><button type="button" data-v="a">Deliveries</button><button type="button" data-v="sup">Suppliers</button></div>
   </div>
-  <div class="calwrap" id="wrap"><div class="skel" style="margin:16px"></div><div class="skel" style="margin:16px;width:60%"></div></div>
-  <h3 style="font-size:15px;margin:18px 2px 8px">If you order today (evening) it arrives</h3>
-  <div class="today-box" id="tbox"></div>
-  <p class="mut small" id="foot"></p>
+  <div id="hol"></div>
+  <div id="body"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+  <div id="foot" class="next"></div>
 </div></main>
 <script>
 CP.page({id:'cal', title:'Calendar', run:function(me){
   var $=function(i){return document.getElementById(i)}, esc=CP.esc;
-  var WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var R=null, FROM='', pop=null;
+  var WS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], WL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function calFix(r){((r||{}).sups||[]).forEach(function(s){(s.cells||[]).forEach(function(o){if(!o.usual||!o.arr)return;var c=s.cells.find(function(x){return x.d===o.arr});if(!c||!c.shut)return;c.shut=0;c.dl=1;(r.exc=r.exc||[]).push([s.name,c.d]);c.ob=o.d;c.hn='';
+  (r.breaks||[]).forEach(function(b){if(b.sup!==s.name||b.shut.indexOf(c.d)<0)return;b.shut=b.shut.filter(function(d){return d!==c.d});if(b.last<c.d&&c.d<b.res){b.last=c.d;b.lastOb=o.d;b.lastT=''}});
+  r.unconf=(r.unconf||[]).filter(function(u){return !(u.sup===s.name&&u.d===c.d)})})});if(r&&r.breaks)r.breaks=r.breaks.filter(function(b){return b.shut.length});return r}
+  var R=null, START='', VIEW='o', SELD='', SELS=-1, SQ=0, NW=innerWidth<900?3:5;   /* phone: this week and the next two, so the list under it is seen at once */
   function dt(k){return new Date(k+'T12:00:00')}
+  function key(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+  function add(k,n){var x=dt(k);x.setDate(x.getDate()+n);return key(x)}
+  function monday(k){return add(k,-((dt(k).getDay()+6)%7))}
   function dm(k){var x=dt(k);return x.getDate()+'.'+(x.getMonth()+1)}
   function day(k){return WS[dt(k).getDay()]+' '+dm(k)}
-  function rel(k){if(!R)return day(k);var n=Math.round((dt(k)-dt(R.today))/864e5);return n===0?'today ('+day(k)+')':n===1?'tomorrow ('+day(k)+')':day(k)}
-  function wdl(a){var o=[1,2,3,4,5,6,0].filter(function(x){return a.indexOf(x)>=0});if(!o.length)return '–';
-    var s=[],i=0;while(i<o.length){var j=i;while(j+1<o.length&&((o[j+1]-o[j]+7)%7)===1)j++;s.push(j-i>=2?WS[o[i]]+'–'+WS[o[j]]:o.slice(i,j+1).map(function(x){return WS[x]}).join(', '));i=j+1}return s.join(', ')}
-  function obTxt(s,k){return (s.pw.length?day(k)+' '+(s.cut||''):day(k)+(s.cut?' '+s.cut:''))}
-  function stp(s,sh){return s.est?' <span class="pill est" title="Rule estimated from past orders / delivery notes – not confirmed by the supplier">'+(sh?'est.':'estimate')+'</span>':/^confirmed/i.test(s.src||'')?' <span class="pill cf" title="Confirmed by agreement / supplier / order history">'+(sh?'✓':'confirmed')+'</span>':''}
-  function mainSet(s){var m={},mv={};if(s.est)return m;s.cells.forEach(function(c){if(c.mv&&c.usual)mv[c.d]=c.mv});
-    s.cells.forEach(function(c){if(c.usual&&!mv[c.d])m[c.arr]=1});Object.keys(mv).forEach(function(k){var c=s.cells.find(function(x){return x.d===mv[k]});if(c)m[c.arr]=1});return m}
-  /* 17.12.2026 minimum order / freight rule (Suppliers J, P–S) */
-  function moTag(m){return /^confirmed/i.test(m.rs||'')?' <span class="pill cf" title="Confirmed">✓</span>':/^unknown/i.test(m.rs||'')?' <span class="pill est" title="Not known yet">unknown</span>':' <span class="pill est" title="Estimated">est.</span>'}
-  function rule(s){
-    var u=s.usual.length?wdl(s.usual):'';
-    return '<b>'+esc(s.name)+'</b>'+stp(s,0)+'<br>'
-      +'🚚 Delivers: <b>'+wdl(s.dw)+'</b><br>'
-      +'⏰ Order: '+(s.pw.length?'by <b>'+esc(s.cut||'their cut-off')+'</b> on '+wdl(s.pw)+' (handled the same day, delivered the next delivery day'+(s.lead>2?' + '+(s.lead-2)+' d':'')+')':'by the evening <b>'+s.lead+' day'+(s.lead>1?'s':'')+'</b> before delivery'+(s.cut?' ('+esc(s.cut)+')':''))+'<br>'
-      +(u?'★ Usual order day: '+u+(s.tl?' · '+esc(s.tl):'')+'<br>':'')
-      +(s.mo&&s.mo.t?'💰 Minimum order: '+esc(s.mo.t)+moTag(s.mo)+'<br>':'')
-      +(s.note?'<span class="mut">'+esc(s.note)+'</span><br>':'')
-      +(s.hol?'🎄 Holidays: '+esc(s.hol)+'<br>':'')
-      +(s.src?'<span class="mut small">Source: '+esc(s.src)+'</span>':'')
-      +(s.mo&&s.mo.rs?'<br><span class="mut small">Minimum order source: '+esc(s.mo.rs)+'</span>':'');
-  }
-  /* loop2 R9A-3: a deadline of today that has passed is shown as passed */
-  function past(ob,t){if(!ob||!t||ob!==R.today)return false;var m=/^(\d{1,2}):(\d{2})$/.exec(t),n=new Date();return !!m&&n.getHours()*60+n.getMinutes()>=+m[1]*60+ +m[2]}
+  function nm(n){return n==='Encon F&G'?'Encon veg':n==='TL Måkestad'?'Måkestad':n==='CCEP (Costa/Coca-Cola)'?'CCEP':n}
+  function clock(t){return /^\d{1,2}:\d{2}$/.test(t||'')?t:''}
+  function cell(s,k){return s.cells.find(function(c){return c.d===k})}
+  function est(s){return s.est?' <span class="es">(estimated)</span>':''}
+  /* order by … : clock time if the supplier has one, else "evening" */
+  function brk(s,d){return (R.breaks||[]).find(function(b){return b.sup===s.name&&(b.last===d||b.res===d||b.aim.some(function(a){return a.d===d}))})}
+  function by(s,c){var t=s.pw.length?clock(s.cut):'',b=t?null:brk(s,c.d);if(b)t=clock(b.last===c.d?b.lastT:(b.aim.find(function(a){return a.d===c.d})||{}).t);
+    if(!t){var o=cell(s,c.ob);t=o&&clock(o.cT)}return day(c.ob)+(t?' '+t:'')}
+  function passed(ob,t){if(!ob||ob>R.today)return false;if(ob<R.today)return true;var m=/^(\d{1,2}):(\d{2})$/.exec(t||''),n=new Date();return !!m&&n.getHours()*60+n.getMinutes()>=+m[1]*60+ +m[2]}
+  /* usual orders of the supplier: [{d:order day, arr, lim, from}] – a moved order stands on its new day */
+  function orders(s){var o={};s.cells.forEach(function(c){if(!c.usual)return;var d=c.mv||c.d,x=cell(s,d);if(!x||!x.arr)return;
+      var a=cell(s,x.arr),lim=x.cT&&x.arrE?'by '+x.cT:(s.pw.length&&clock(s.cut)&&a&&a.ob>d&&!(cell(s,a.ob)||{}).shut?'latest '+WS[dt(a.ob).getDay()]+' '+s.cut:'');
+      if(!o[d])o[d]={d:d,arr:x.arr,arrE:x.arrE,cT:x.cT,lim:lim,from:''};if(c.mv)o[d].from=c.d});
+    /* extra order before a holiday (veg that does not keep): the server gives it as text on the delivery day */
+    s.cells.forEach(function(c){var m=/Extra order \w{3} (\d\d)\.(\d\d)/.exec(c.hn||'');if(!m)return;for(var i=1;i<15;i++){var d=add(c.d,-i),x=dt(d);if(x.getDate()===+m[1]&&x.getMonth()+1===+m[2]){if(!o[d])o[d]={d:d,arr:c.d,arrE:'',cT:'',lim:'',from:''};if(o[d].arr===c.d)o[d].x=1;return}}});
+    /* veg: Sun and Wed are the usual days; the day right after a usual day (Mon) only matters when the order list has lines for it */
+    if(s.veg)Object.keys(o).forEach(function(d){var w=dt(d).getDay();if(!o[d].x&&!o[d].from&&s.usual.indexOf(w)>=0&&s.usual.indexOf((w+6)%7)>=0)o[d].opt=1});
+    return Object.keys(o).map(function(k){return o[k]})}
+  function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+  function groups(){var B=(R.breaks||[]).slice().sort(function(a,b){return a.shut[0]<b.shut[0]?-1:a.shut[0]>b.shut[0]?1:a.sup.localeCompare(b.sup)}),g=[];
+    B.forEach(function(b){var l=g[g.length-1];if(l&&(dt(b.shut[0])-dt(l.k))/864e5<=3)l.b.push(b);else g.push({k:b.shut[0],b:[b]})});return g}
   function holBox(){
-    var B=(R.breaks||[]).slice().sort(function(a,b){return a.shut[0]<b.shut[0]?-1:a.shut[0]>b.shut[0]?1:a.sup.localeCompare(b.sup)});
-    if(!B.length){$('hol').innerHTML='';return}
-    var g=[];B.forEach(function(b){var l=g[g.length-1];if(l&&(dt(b.shut[0])-dt(l.k))/864e5<=3)l.b.push(b);else g.push({k:b.shut[0],b:[b]})});
-    var S={};R.sups.forEach(function(s){S[s.name]=s});
-    $('hol').innerHTML=g.map(function(x,gi){
-      var lastAll=x.b.map(function(b){return b.last}).sort()[0];
-      var lbl='closed '+x.b.reduce(function(a,b){return a.concat(b.shut)},[]).filter(function(v,i,a){return a.indexOf(v)===i}).sort().map(dm).join(', ');
-      if(gi)return '<details class="hol"><summary><b>🎄 Next break ('+esc(lbl)+') – tap to see</b></summary>'+tbl(x)+'</details>';
-      return '<div class="hol"><h3>🎄 Holidays: order what &quot;Suggested orders&quot; shows – last delivery '+esc(day(lastAll))+'</h3>'
-        +'<div class="why">&quot;Suggested orders&quot; already covers the closed days ('+esc(lbl)+'). Order exactly what it shows, before the deadline.</div>'+tbl(x)+'</div>';
-    }).join('');
-    function tbl(x){return '<table><thead><tr><th>Supplier</th><th>Earlier: arrives / order by</th><th>Last delivery</th><th class="c3">Closed → back</th></tr></thead><tbody>'
-        +x.b.map(function(b){var s=S[b.sup]||{pw:[],cut:''};
-          return '<tr><td><b>'+esc(b.sup)+'</b>'+stp(s,0)+'</td>'
-            +'<td class="best">'+(b.aim.length?b.aim.map(function(a){return '<span class="tag g">'+esc(day(a.d))+'</span> '+(past(a.ob,a.t)?'deadline has passed':'by '+esc(obTxt(s,a.ob)))}).join('<br>'):'–')+'</td>'
-            +'<td class="last"><span class="tag a">'+esc(day(b.last))+'</span> '+(past(b.lastOb,b.lastT)?'<b>order deadline has passed</b>':'by '+esc(obTxt(s,b.lastOb)))+'</td>'
-            +'<td class="c3 back"><span class="tag r">'+esc(b.shut.map(dm).join(', '))+'</span> → '+esc(day(b.res))+(b.resOb?' (by '+esc(obTxt(s,b.resOb))+')':'')+'</td></tr>'}).join('')
-        +'</tbody></table>'}
+    var S={};R.sups.forEach(function(s){S[s.name]=s});var U=R.unconf||[], G=groups(), seen=[];
+    var why=function(y){return y.replace(/^Holidays \* row – /,'').replace(/, not confirmed by the supplier$/,'').replace(/CLOSED/,'closed')};
+    $('hol').innerHTML=VIEW==='sup'?'':G.map(function(x){
+      var shut=x.b.reduce(function(a,b){return a.concat(b.shut)},[]).filter(function(v,i,a){return a.indexOf(v)===i}).sort();seen=seen.concat(shut);
+      var n={};x.b.forEach(function(b){n[b.last]=(n[b.last]||0)+1});var main=Object.keys(n).sort(function(a,b){return n[b]-n[a]})[0];
+      var us={};U.forEach(function(u){if(shut.indexOf(u.d)>=0)(us[u.sup]=us[u.sup]||[]).push(u)});var ku=Object.keys(us);
+      return '<details class="brk"><summary><span><b>No deliveries '+esc(shut.length>1?dm(shut[0])+' – '+dm(shut[shut.length-1])  :day(shut[0]))+'.</b> '+(R.exc||[]).filter(function(e){return shut.indexOf(e[1])>=0}).map(function(e){return esc(nm(e[0]))+' still delivers '+esc(day(e[1]))+'. '}).join('')+'<span class="ld">Last delivery before: '+esc(day(main))+'</span></span></summary><div class="in">'+tbl(x,S)
+        +(ku.length?'<p><b>⚠ Not confirmed by the supplier.</b> Ask them, then correct the row in the Holidays tab.</p><table class="kv"><tbody>'+ku.map(function(k){return '<tr><td>'+esc(nm(k))+'</td><td>'+us[k].map(function(u){return esc(dm(u.d)+': '+why(u.why))}).join('<br>')+'</td></tr>'}).join('')+'</tbody></table>':'')+'</div></details>'}).join('');
+    REST=U.filter(function(u){return seen.indexOf(u.d)<0});
+  }
+  var REST=[];
+  function tbl(x,S){return '<table class="kv stack"><thead><tr><th>Supplier</th><th>Last delivery</th><th>Order by</th><th>First delivery after</th></tr></thead><tbody>'
+    +x.b.map(function(b){var s=S[b.sup]||{pw:[]},lt=clock(b.lastT)||(s.pw.length?clock(s.cut):'');
+      return '<tr><td><b>'+esc(nm(b.sup))+'</b>'+est(s)+'</td><td data-l="Last delivery:">'+esc(day(b.last))+'</td><td data-l="Order by:"><b>'+(passed(b.lastOb,lt)?'Deadline has passed':esc(day(b.lastOb)+(lt?' '+lt:'')))+'</b></td><td data-l="First delivery after:">'+esc(day(b.res))+(b.resOb&&!(s.pw.length&&b.shut.indexOf(b.resOb)>=0)?' <small>order by '+esc(day(b.resOb))+'</small>':'')+'</td></tr>'}).join('')+'</tbody></table>'}
+  /* what happens on day k: orders to send, goods that arrive */
+  function info(k,O){var os=[],ar=[],op=[],shut=0,open=0,hn='',last=[];
+    R.sups.forEach(function(s,i){var c=cell(s,k);if(!c)return;
+      O[i].forEach(function(o){if(o.d===k)(o.opt?op:os).push({s:s,o:o});if(o.arr===k&&!o.opt&&!ar.some(function(x){return x.s===s}))ar.push({s:s,o:o})});
+      if(c.shut){shut++;if(!hn||c.hn.length<hn.length)hn=c.hn}if(c.dl)open++;
+      if((R.breaks||[]).some(function(b){return b.sup===s.name&&b.last===k}))last.push(nm(s.name))});
+    return {op:op,os:os,ar:ar,shut:shut>0&&!open,last:last}}
+  function box(k,O,first){var f=info(k,O),L=VIEW==='a'?f.ar:f.os,sure=L.filter(function(x){return !x.s.est}),e=L.length-sure.length,x=dt(k),d=x.getDate();
+    var h='<span class="n">'+d+(d===1||first?'<u style="text-decoration:none">&nbsp;'+ML[x.getMonth()].slice(0,3)+'</u>':'')+'</span>';
+    if(f.shut&&!L.length)h+='<span class="clo">No delivery</span>';
+    h+=sure.map(function(y){return '<span class="pl">'+esc(nm(y.s.name))+(y.o.x&&VIEW!=="a"?' +':'')+(VIEW==="a"?'':'<i>→ '+esc(sd(y.o.arr,k))+'</i>')+'</span>'}).join('')+(e?'<span class="more">+'+e+(sure.length?' more':' small')+'</span>':'')+(VIEW!=='a'&&f.op.length&&k>=R.today?'<span class="more">+'+f.op.length+' if suggested</span>':'')+(L.length?'<span class="ct">'+L.length+'</span>':'');
+    return '<button type="button" class="dy'+(k===R.today?' today':'')+(k<R.today?' past':'')+(f.shut?' shut':'')+(k===SELD?' on':'')+'" data-k="'+k+'" aria-pressed="'+(k===SELD)+'" aria-label="'+WL[x.getDay()]+' '+d+' '+ML[x.getMonth()]+', '+(f.shut?'closed':L.length+(VIEW==='a'?' deliveries':' orders'))+'">'+h+'</button>'}
+  function sd(a,k){return (dt(a)-dt(k))/864e5>6?dm(a):WS[dt(a).getDay()]}
+  function rows(L,fn){var a=L.filter(function(x){return !x.s.est}),b=L.filter(function(x){return x.s.est}),r=function(x){return '<div class="rw"><b>'+esc(nm(x.s.name))+'</b><span>'+fn(x)+'</span></div>'};
+    return a.map(r).join('')+(b.length?(a.length?'<details><summary>+ '+b.length+' more, days are estimated</summary>'+b.map(r).join('')+'</details>':b.map(r).join('')+'<div class="es">These days are estimated.</div>'):'')}
+  function side(k,O){var f=info(k,O),t=k===R.today,all='',can=[],del=[],no=[];
+    R.sups.forEach(function(s){var c=cell(s,k);if(!c)return;
+      if(k>=R.today&&c.arr)can.push('<tr><td>'+esc(nm(s.name))+est(s)+'</td><td>'+(c.arrE?'before '+esc(c.cT)+': '+esc(day(c.arr))+'<small>later: '+esc(day(c.arrE))+'</small>':esc(day(c.arr)))+'</td></tr>');
+      if(c.dl)del.push('<tr><td>'+esc(nm(s.name))+est(s)+'</td><td>'+(c.late?'Deadline has passed <small>'+esc(by(s,c))+'</small>':esc(by(s,c)))+(c.hn?'<small>'+esc(c.hn)+'</small>':'')+'</td></tr>');
+      else if(c.shut)no.push(esc(nm(s.name))+(c.hn?': '+esc(c.hn):''))});
+    var o=f.os.length?'<h4>Order</h4>'+rows(f.os,function(x){return 'arrives '+esc(day(x.o.arr))+(x.o.lim?'<small>'+esc(x.o.lim)+'</small>':'')+(x.o.x?'<small>extra order before the holiday: veg that does not keep</small>':'')+(x.o.from?'<small>moved from '+esc(day(x.o.from))+'</small>':'')}):'';
+    if(f.op.length&&k>=R.today)o+='<h4 class="op">Only if Suggested orders shows it</h4>'+rows(f.op,function(x){return 'arrives '+esc(day(x.o.arr))+(x.o.lim?'<small>'+esc(x.o.lim)+'</small>':'')});
+    var a=f.ar.length?'<h4 class="ar">Arrives</h4>'+rows(f.ar,function(x){return '<small>ordered '+esc(day(x.o.d))+'</small>'}):'';
+    return '<div class="side" id="panel">'+(innerWidth<900?'':'<button type="button" class="x" data-close aria-label="Close">✕</button>')+'<h3>'+WL[dt(k).getDay()]+' '+dt(k).getDate()+' '+ML[dt(k).getMonth()]+(t?'<small>Today</small>':'')+'</h3>'
+      +(f.shut?'<p class="no">No deliveries this day.</p>':'')+(VIEW==='a'?a+o:o+a)+(!f.os.length&&!f.ar.length&&!f.shut&&!f.op.length?'<p class="no">Nothing to order, nothing arrives.</p>':'')
+      +(f.last.length?'<p class="no">Last delivery before the break'+(f.last.length>2?'.':': '+esc(f.last.join(', '))+'.')+'</p>':'')
+      +(can.length?'<details><summary>If I order another supplier this day</summary><table class="kv"><thead><tr><th>Supplier</th><th>Arrives</th></tr></thead><tbody>'+can.join('')+'</tbody></table></details>':'')
+      +(del.length?'<details><summary>If I need goods this day</summary><table class="kv"><thead><tr><th>Supplier</th><th>Order by</th></tr></thead><tbody>'+del.join('')+'</tbody></table></details>':'')
+      +(no.length&&!f.shut?'<details><summary>Closed this day: '+no.length+'</summary><div class="es">'+no.join('<br>')+'</div></details>':'')+'</div>'}
+  function days(){var O=R.sups.map(orders),h='';
+    for(var w=0;w<NW;w++){h+='<div class="w7">';for(var i=0;i<7;i++)h+=box(add(START,w*7+i),O,!w&&!i);h+='</div>'}
+    $('body').innerHTML='<p class="key '+VIEW+'">'+(VIEW==='a'?'<span class="pl">Encon</span> arrives this day':'<span class="pl">Encon <i>→ Tue</i></span> order this day, arrives Tuesday'+(O.some(function(l){return l.some(function(o){return o.x&&o.d>=R.today})})?' &nbsp; <b>+</b> = extra order before the holiday':''))+'</p><div class="cal"><div class="g5 '+VIEW+'"><div class="w0">'+[1,2,3,4,5,6,0].map(function(d){return '<span>'+WS[d]+'</span>'}).join('')+'</div>'+h+'</div>'+(SELD?side(SELD,O):'')+agenda(O)+'</div>'}
+  /* phone: the next order days as a plain list, each supplier with the day it arrives */
+  function agenda(O){var h='';for(var i=1,n=0;i<=14&&n<6;i++){var k=add(SELD||R.today,i),f=info(k,O),L=(VIEW==='a'?f.ar:f.os).filter(function(x){return !x.s.est});if(!L.length||k<R.today)continue;n++;h+='<h4>'+esc(day(k))+'</h4>'+L.map(function(x){return '<p><span>'+esc(nm(x.s.name))+'</span><span>'+(VIEW==='a'?'ordered '+esc(day(x.o.d)):'→ '+esc(day(x.o.arr)))+'</span></p>'}).join('')}return h?'<div class="agd">'+h+'</div>':''}
+  function wdl(s){return '<span class="wd" aria-label="Delivers '+s.dw.map(function(d){return WS[d%7]}).join(', ')+'">'+[1,2,3,4,5,6,0].map(function(d){return '<i class="'+(s.dw.map(function(x){return x%7}).indexOf(d)>=0?'y':'')+'">'+WS[d].slice(0,2)+'</i>'}).join('')+'</span>'}
+  function tag(t){return /^confirmed/i.test(t||'')?'<span class="pill green">confirmed</span>':/^unknown/i.test(t||'')?'<span class="pill grey">unknown</span>':/^estimate/i.test(t||'')?'<span class="pill grey">estimated</span>':''}
+  function how(s){if(s.tl)return s.tl;var o={};orders(s).filter(function(x){return x.d>=R.today}).forEach(function(x){var w=dt(x.d).getDay();if(!o[w])o[w]=1});return [1,2,3,4,5,6,0].filter(function(w){return o[w]}).map(function(w){return WS[w]}).join(', ')||'–'}
+  function sups(){
+    $('body').innerHTML='<table class="tbl sup"><thead><tr><th>Supplier</th><th>Delivers</th><th>When to order</th><th>Minimum order</th></tr></thead><tbody>'+R.sups.map(function(s,i){
+      var nx=s.cells.filter(function(c){return c.dl&&c.d>=R.today&&!c.late}).slice(0,6), m=s.mo||{};
+      return '<tr class="link sr" tabindex="0" data-s="'+i+'" aria-expanded="'+(SELS===i)+'"><td><b>'+esc(nm(s.name))+'</b> '+(s.est?'<span class="pill grey">estimated</span>':tag(s.src))+'</td><td>'+wdl(s)+'</td><td>'+esc(how(s).replace(/^Normal weeks: o/,'O').replace(/ \(holidays: see 📅 calendar\)/,''))+(s.tl?'':'<small>usual order days</small>')+'</td><td data-m>'+(m.min?esc(Math.round(m.min).toLocaleString('nb-NO'))+' kr'+(m.lit?' and '+m.lit+' litres':'')+(m.fee?'<small>else '+m.fee+' kr fee</small>':m.fee==null?'<small>else a fee, amount unknown</small>':''):m.fee===0?'None':'Not known')+'</td></tr>'
+        +'<tr'+(SELS===i?'':' hidden')+'><td colspan="4"><div class="det"><b>Next deliveries:</b> '+(nx.map(function(c){return esc(day(c.d))+' <span class="mut">(order by '+esc(by(s,c))+')</span>'}).join(', ')||'–')
+        +(s.cut?'<br><b>Deadline:</b> '+esc(s.cut):'')+(s.note?'<br><b>Note:</b> '+esc(s.note):'')+(m.t?'<br><b>Minimum order:</b> '+esc(m.t)+' '+tag(m.rs):'')+(s.hol?'<br><b>Holidays:</b> '+esc(s.hol):'')
+        +(s.src?'<br><span class="mut small">Source: '+esc(s.src)+'</span>':'')+(m.rs?'<br><span class="mut small">Minimum order source: '+esc(m.rs)+'</span>':'')+'</div></td></tr>'}).join('')+'</tbody></table>';
   }
   function render(){
-    holBox();$("wrap").style.opacity=1;
-    var days=R.days, h='<table class="cal"><thead><tr><th class="sup">Supplier</th>';
-    days.forEach(function(k,i){var w=dt(k).getDay();h+='<th class="'+(i&&w===1?'wk ':'')+(k===R.today?'today ':'')+(w===0||w===6?'we':'')+'">'+WS[w]+'<br>'+dm(k)+'</th>'});
-    h+='</tr></thead><tbody>';
-    R.sups.forEach(function(s,si){
-      var M=mainSet(s), t=s.cells.find(function(c){return c.d===R.today});
-      h+='<tr><td class="sup" data-s="'+si+'"><b>'+esc(s.name)+stp(s,1)+'</b><small>'+wdl(s.dw)+'</small></td>';
-      s.cells.forEach(function(c,i){
-        var w=dt(c.d).getDay(), cls='c '+(i&&w===1?'wk ':'')+(c.d<R.today?'past ':'')+(c.d===R.today?'today ':''), inner='';
-        if(c.dl){cls+='d'+(M[c.d]?' m':'');inner='<span class="tr">'+(M[c.d]?'★':'🚚')+'</span><span class="ob">⏰ '+esc(WS[dt(c.ob).getDay()]+' '+dm(c.ob))+'</span>'+(s.pw.length&&s.cut?'<span class="ob">'+esc(s.cut)+'</span>':'')}
-        else if(c.shut){cls+='x';inner='Closed'+(c.hn?'<span class="hn">'+esc(c.hn.length>22?c.hn.slice(0,20)+'…':c.hn)+'</span>':'')}
-        else {cls+='n';inner='–'}
-        h+='<td class="'+cls+'" data-s="'+si+'" data-i="'+i+'" title="'+esc(c.hn||'')+'">'+inner+'</td>';
-      });
-      h+='</tr><tr class="info" id="inf'+si+'" hidden><td colspan="'+(days.length+1)+'">'+rule(s)+'</td></tr>';
-    });
-    h+='</tbody></table>';
-    $('wrap').innerHTML=h;
-    /* 20.12 arch A2/R4-4: red days / 24.12 / 31.12 where we only ASSUME what the supplier does – confirm with the supplier, then add a Holidays row */
-    var U=R.unconf||[];
-    $('unc').innerHTML=!U.length?'':'<div style="border:1px solid #e0a800;background:#fff8e1;border-radius:8px;padding:8px 10px;margin:8px 0"><b>⚠ Not confirmed by the supplier ('+U.length+')</b> – &quot;Suggested orders&quot; uses the assumption below. Ask the supplier, then add/change the row in the <b>Holidays</b> tab.<ul style="margin:6px 0 0 18px;padding:0">'
-      +U.map(function(u){return '<li><b>'+esc(u.sup)+'</b> '+esc(dm(u.d))+': '+esc(u.why)+'</li>'}).join('')+'</ul></div>';
-    var tc=$('wrap').querySelector('thead th.today');if(tc&&window.innerWidth<900)$('wrap').scrollLeft=Math.max(0,tc.offsetLeft-160);
-    $('tbox').innerHTML=R.sups.map(function(s){var a=s.cells.find(function(c){return c.d===R.today});
-      if(!a)return '';return '<div><b>'+esc(s.name)+'</b><span>→ '+(a.arrE?'before '+esc(a.cT)+': '+esc(rel(a.arr))+'<br>later: '+esc(rel(a.arrE)):esc(rel(a.arr)))+'</span></div>'}).join('');
-    $('foot').innerHTML=(R.other&&R.other.length?'No delivery rules yet for: '+esc(R.other.join(', '))+' (&quot;Suggested orders&quot; uses Encon’s rhythm for them). ':'')
-      +'Rules live in the test sheet tabs <b>Suppliers</b> (delivery days, cut-off, usual order day) and <b>Holidays</b> (closed days, special days). Change them there – the calendar and &quot;Suggested orders&quot; follow automatically.';
-  }
-  function cellPop(s,c){
-    var M=mainSet(s), t='<button class="x" type="button">×</button><b>'+esc(s.name)+' · '+esc(day(c.d))+'</b><br>';
-    if(c.dl)t+=(M[c.d]?'★ Usual big delivery. ':'🚚 Delivery possible. ')+(c.late?'<b>Deadline has passed</b> – it was ':'Order by ')+'<b>'+esc(obTxt(s,c.ob))+'</b>'+(s.pw.length||/\d\d[:.]\d\d/.test(s.cut||'')?'':' (evening)')+'.<br>';
-    else if(c.shut)t+='❌ <b>Closed</b>'+(c.hn?': '+esc(c.hn):'')+'.<br>';
-    else t+='No delivery this day.<br>';
-    if(c.d>=R.today)t+='If you order on '+esc(day(c.d))+(c.arrE?' before '+esc(c.cT)+' → arrives <b>'+esc(day(c.arr))+'</b>, later that day → <b>'+esc(day(c.arrE))+'</b>.':' (evening) → arrives <b>'+esc(day(c.arr))+'</b>.');
-    if(c.mv&&c.usual)t+='<br>🎄 Usual order moved to <b>'+esc(day(c.mv))+'</b> this week (goods before the holidays).';
-    if(c.hn&&!c.shut)t+='<br><span style="opacity:.8">'+esc(c.hn)+'</span>';
-    if(!pop){pop=document.createElement('div');pop.className='pop';document.body.appendChild(pop)}
-    pop.innerHTML=t;pop.hidden=false;
+    document.querySelectorAll('#view button').forEach(function(b){b.classList.toggle('on',b.dataset.v===VIEW)});$('nav').style.visibility=VIEW==='sup'?'hidden':'';var e0=add(START,NW*7-1),y0=dt(START).getMonth()===dt(R.today).getMonth()&&START<=R.today?R.today:START;var MS=function(k){var m=ML[dt(k).getMonth()];return dt(e0).getMonth()!==dt(y0).getMonth()&&innerWidth<900?m.slice(0,3):m};$('mon').textContent=VIEW==='sup'?'Suppliers':MS(y0)+(dt(e0).getMonth()!==dt(y0).getMonth()?(innerWidth>=900&&dt(y0).getFullYear()!==dt(e0).getFullYear()?' '+dt(y0).getFullYear():'')+' – '+MS(e0):'')+(innerWidth<900?'':' '+dt(e0).getFullYear());$('view2').value=VIEW;
+    holBox();VIEW==='sup'?sups():days();$('body').style.opacity=1;
+    $('foot').innerHTML='<details><summary>Where these days come from</summary>'+(REST.length?'<p class="mut small">Not confirmed by the supplier yet: '+REST.map(function(u){return esc(nm(u.sup)+' '+day(u.d)+' ('+u.why+')')}).join(', ')+'.</p>':'')+'<p class="mut small">'+(R.other&&R.other.length?'No delivery rules yet for '+esc(R.other.join(', '))+' (Suggested orders uses Encon’s days for them). ':'')
+      +'The rules are in the sheet tabs <b>Suppliers</b> (delivery days, deadline, usual order day) and <b>Holidays</b> (closed days). Change them there, and the calendar and Suggested orders follow.</p></details>';
   }
   document.addEventListener('click',function(e){
-    if(pop&&!pop.hidden&&(e.target.closest('.pop .x')||!e.target.closest('.pop,td.c'))){pop.hidden=true}
-    var td=e.target.closest('td.c');if(td){var s=R.sups[+td.dataset.s];cellPop(s,s.cells[+td.dataset.i]);return}
-    var sp=e.target.closest('td.sup[data-s]');if(sp){var r=$('inf'+sp.dataset.s);r.hidden=!r.hidden}
+    var v=e.target.closest('#view button');if(v){VIEW=v.dataset.v;if(R)render();return}
+    if(e.target.closest('[data-close]')||SELD&&innerWidth>=900&&!e.target.closest('.dy,#panel,.seg')){SELD='';render();return}
+    var d=e.target.closest('.dy');if(d){SELD=d.dataset.k;render();$('body').querySelector('[data-k="'+SELD+'"]').focus({preventScroll:true});return}
+    var s=e.target.closest('.sr');if(s){SELS=SELS===+s.dataset.s?-1:+s.dataset.s;render()}
   });
-  function load(fresh){
-    CP.api('calGetData',{from:FROM,weeks:2,fresh:fresh?1:0}).then(function(r){R=r;if(!FROM)FROM=r.from;render()})
-      .catch(function(e){$('wrap').innerHTML='<div class="empty">Could not load: '+esc(e.message)+'</div>'});
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sr')){e.preventDefault();e.target.click()}});
+  /* one week more than shown: goods that arrive on the first days were ordered the week before */
+  $('view2').onchange=function(){VIEW=this.value;if(R)render()};
+  function load(){var q=++SQ;$('body').style.opacity=.5;
+    CP.api('calGetData',{from:START?add(START,-7):add(monday(key(new Date())),-7),weeks:6}).then(function(r){if(q!==SQ)return;R=calFix(r);if(!START)START=monday(r.today);if(!SELD&&innerWidth<900)SELD=r.today>=START&&r.today<=add(START,NW*7-1)?r.today:START;render()})
+      .catch(function(e){if(q===SQ){$('body').style.opacity=1;$('body').innerHTML='<div class="empty">Could not load: '+esc(e.message)+'</div>'}});
   }
-  function shift(n){var x=dt(FROM||R.from);x.setDate(x.getDate()+7*n);FROM=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');$("wrap").style.opacity=.5;load(false)}
-  $('prev').onclick=function(){shift(-1)};$('next').onclick=function(){shift(1)};$('now').onclick=function(){FROM='';load(false)};
-  load(false);
+  $('prev').onclick=function(){if(!R)return;START=add(START,-(NW>3?28:21));SELD='';load()};$('next').onclick=function(){if(!R)return;START=add(START,NW>3?28:21);SELD='';load()};$('now').onclick=function(){START='';SELD='';load()};
+  load();
 }});
 </script>
 </body>
