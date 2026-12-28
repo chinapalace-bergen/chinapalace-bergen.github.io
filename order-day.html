@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP Order</title>
+<meta name="theme-color" content="#c3242b">
+<link rel="icon" href="/app/favicon-32.png?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="/app/icon-180.png?v=2">
+<link rel="stylesheet" href="/app/shell.css?v=1">
+<style>
+:root{--bg:#f5f4f2;--card:#fff;--ink:#1a1817;--mut:#6d6862;--line:#e4e0da;--red:#c3242b;--ok:#1f6b3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:210px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:820px;padding:14px}h1{font-size:23px;margin:0;line-height:1.2}
+.sum{margin:3px 0 0;color:var(--mut)}.sum b{color:var(--ink)}.red{color:var(--red)}.ok{color:var(--ok)}
+h2{font-size:17px;margin:28px 2px 4px;font-weight:600}h2+.sum{margin:0 2px 8px;font-size:15px}
+.vw{display:flex;gap:6px;margin:0 0 14px;background:#e9e6e1;border-radius:12px;padding:4px}.vw button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--mut)}.vw button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.hd{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:13px 16px;min-height:64px}.hd>span{flex:1}.hd b{display:block;font-size:18px;line-height:1.25}.hd small{font-size:15px;color:var(--mut)}.hd em{font-style:normal;color:var(--mut);white-space:nowrap}
+.hd i{width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;flex-shrink:0}.hd[aria-expanded=true] i{transform:rotate(-135deg);margin-top:4px}
+.tools{padding:0 16px 12px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--mut)}.tools span{flex:1 1 200px}.tools b{color:var(--ink)}
+.b{min-height:44px;border:1px solid #b9b2a8;border-radius:10px;background:var(--card);padding:0 14px;font-weight:600}
+.ln{border-top:1px solid #efece7}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:10px 16px;min-height:52px}
+button.row:hover{background:#faf9f7}.n{font-weight:600}.n u{text-decoration:none;font-weight:400;color:var(--mut);font-size:14.5px;display:block}.q{text-align:right;max-width:140px}.q b{font-size:18px}.q small{display:block;color:var(--mut);font-size:14px}
+.sk .n,.sk .q{color:var(--mut);font-weight:400}.ch .q b{color:#1f4f99}
+.det{padding:0 16px 14px;font-size:15px}.det p{margin:0 0 10px;color:var(--mut)}.st{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st .pm{width:44px;padding:0;font-size:22px}.st select{max-width:190px}
+.det input,.mt input{width:68px;height:44px;border:1px solid #b9b2a8;border-radius:10px;text-align:center;font-size:18px;font-weight:600}
+.nt{padding:11px 16px;border-top:1px solid #efece7;color:var(--mut);font-size:15px}.nt.e{background:#faf9f7;color:var(--ink)}.lk{border:0;background:none;text-decoration:underline;color:var(--mut);padding:8px 0;font-size:15px;text-align:left}
+.mt{display:flex;align-items:center;gap:10px;padding:7px 16px;border-top:1px solid #efece7}.mt>span{flex:1;font-weight:600}.mt u{text-decoration:none;font-weight:400;color:var(--mut);font-size:14.5px;display:block}.mt em{font-style:normal;color:var(--mut);width:46px;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:var(--cp-tab,0px);z-index:19;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 10px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}.bar p{margin:0 0 6px;font-size:15px;color:var(--mut)}.bar p b{color:var(--ink)}
+.send{display:block;width:100%;max-width:792px;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:17px;font-weight:700;padding:8px 14px}
+.sm{border-width:0 0 1px;border-radius:0;background:none;margin:0}.sm .hd{padding:9px 2px;min-height:48px}.sm .hd b{font-size:16px}.sm .hd small{font-size:14.5px}.sm .row{padding:8px 2px;min-height:0}
+.done{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;font-size:17px;font-weight:600}
+.may{border:1px dashed #b9b2a8;border-radius:12px;margin-top:8px}.may .mb{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--line)}.may .mb:first-child{border:0}.may .mb>span{flex:1}.may small{display:block;color:var(--mut);font-size:14.5px}.may .hd{padding:9px 14px;min-height:50px}.may .hd b{font-size:16px}
+/* two weeks */
+.gr{display:grid;grid-template-columns:78px repeat(7,minmax(0,1fr));gap:3px;margin:8px 0 0}.gr>*{border-radius:6px;min-height:46px}.gr .rh{font-size:14px;font-weight:600;line-height:1.15;display:flex;align-items:center}.gr .dh{border:0;background:none;text-align:center;font-size:13px;color:var(--mut);padding:2px 0;line-height:1.25}.gr .dh b{display:block;font-size:15px;letter-spacing:-.3px;color:var(--ink)}.gr .dh[aria-pressed=true]{background:var(--ink);color:#fff}.gr .dh[aria-pressed=true] b{color:#fff}.gr .dh.hol b{color:var(--red)}
+.gr .c{border:0;background:#ebe8e3;padding:2px 1px;font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:center}.gr .c.x{background:repeating-linear-gradient(135deg,#ebe8e3 0 5px,#ddd8d1 5px 10px)}.gr .c span{border-radius:5px;padding:6px 0;text-align:center;letter-spacing:-.2px}.o{background:var(--red);color:#fff}.a{background:#cfe6d6;color:#124a27}.o.p{background:#fff;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.lg{display:flex;gap:8px 16px;flex-wrap:wrap;margin:8px 0 4px;font-size:15px;color:var(--mut)}.lg span{border-radius:5px;padding:2px 7px;font-weight:700;font-size:13px}.wn{margin:8px 0 0;font-size:15px;font-weight:600}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:14px;padding:12px 16px}.day h3{margin:0 0 4px;font-size:18px}.jb{display:grid;grid-template-columns:70px minmax(0,1fr);gap:2px 10px;padding:8px 0;border-top:1px solid #efece7}.jb>span{color:var(--mut);font-size:15px}.jb b{font-weight:600}.jb small{display:block;font-size:15px;color:var(--mut)}
+.fi{width:100%;height:48px;border:1px solid #b9b2a8;border-radius:10px;background:var(--card);padding:0 14px;margin-top:8px}.oc{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 2px;border-bottom:1px solid var(--line)}.oc b{font-weight:600}.oc small{display:block;font-size:15px;color:var(--mut)}.hs{padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:15px}.hs dl{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:6px 12px;margin:0}.hs dt{color:var(--mut)}.hs dd{margin:0}.hs .b{margin-top:12px}
+.tg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.tg button{min-height:44px;border:1px solid #b9b2a8;border-radius:10px;background:var(--card);padding:0 12px;font-size:15px}.tg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media(min-width:900px){#trial{padding:14px 32px 0!important}.wrap{padding:18px 32px 28px}.bar{left:var(--cp-side,0px);padding-left:32px}.gr{grid-template-columns:150px repeat(7,minmax(0,1fr))}.gr .rh{font-size:16px}.gr .c{font-size:15px}}
+@media(max-width:899px){h1{font-size:21px}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1f4f99;outline-offset:2px}
+</style></head>
+<body><p style="max-width:820px;margin:0;padding:10px 14px 0;font-size:15px;color:#6d6862" id="trial">New order page, trial. <a href="order2.html" style="color:inherit">Normal order page</a></p>
+<main class="wrap" id="m">Loading the order list. The first time takes up to 30 seconds.</main>
+<script src="config.js?v=1"></script>
+<script src="/app/app.js?v=2"></script>
+<script>
+/* TEAM ORDER LOGIC – reference version 4 (base order days from Ran, 27.12.2026 22:07). NOT live. Sits on top of the quantities of planBuild_, never changes a quantity.
+   One item = one answer. Pure functions, no Google calls: the same file is tested offline and can be pasted into Apps Script. */
+(function(X){
+const DAY=864e5,p2=n=>String(n).padStart(2,'0'),ymd=x=>{const d=new Date(x);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},
+ dow=d=>new Date(d+'T12:00:00').getDay(),add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)},diff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/DAY),at=(d,h)=>+new Date(d+'T'+h+':00');
+/* THE TABLE. weekday 0=Sun. days = last day to order, win = how many days before that the list is already open; cut = latest time; late:1 = until that time on the supplier's next working day.
+   work = working days the supplier needs before the delivery day; del = weekdays the supplier delivers; gap = longest acceptable time between two deliveries;
+   to = the fixed delivery weekday of the big order (4 = Thursday). A closed Thursday: the last delivery day before it, and the last time to send moves with it;
+   any:1 = no order day at all (seafood); mv:1 = rule 2 below is used; note:1 = the supplier sends a delivery note we can read; open = arrival day not confirmed yet.
+   kind = the line in the two-week picture. Nothing else may create an order day. */
+const T=(kind,f,days,cut,work,del,gap,o)=>Object.assign({kind,f,days,cut,work,del,gap,win:0},o||{}),W5=[1,2,3,4,5],W6=[1,2,3,4,5,6];
+const CP=[
+ T('gro',/^asko/i,[2],'16:00',1,[2,5],14,{note:1,win:1,to:5}),
+ T('veg',/^encon f&g|^encon veg/i,[0,3],'10:00',1,W5,7,{late:1,note:1}),
+ T('gro',/^encon/i,[2],'10:00',1,W5,14,{late:1,note:1,win:1,to:4}),
+ T('veg',/m[åa]kestad/i,[0,3],'21:00',0,W6,4,{note:1,mv:1}),
+ T('sea',/domstein|ler[øo]y|^fish|seafood/i,[],'21:00',0,W5,14,{open:1,any:1}),
+ T('gro',/norengros/i,[2],'21:00',2,[1,3],14,{win:1}),
+ T('dri',/ccep|coca/i,[2],'21:00',1,W5,14,{win:1,to:4}),
+ T('gro',/servicegross/i,[2],'21:00',0,W6,14,{note:1,win:1}),
+ T('gro',/mandarinen/i,[2],'21:00',0,W5,14,{win:1}),
+ T('gro',/mise en place/i,[2],'21:00',1,W5,14,{open:1,win:1}),
+ T('win',/vectura/i,[0],'21:00',3,[2,4],14,{note:1,win:1}),
+ T('win',/vinhuset/i,[0],'21:00',1,W5,14,{note:1,win:1})];
+const BY=[T('by',/^encon/i,[2],'10:00',1,W5,8,{late:1,note:1,mv:1}),T('by',/m[åa]kestad/i,[2],'21:00',0,W6,8,{note:1}),T('by',/ccep|coca/i,[2],'21:00',1,W5,14,{open:1}),T('by',/./,[2],'21:00',1,W5,14,{open:1})];
+const NEWSUP=T('gro',/./,[2],'16:00',1,W5,14,{open:1,unset:1,win:1});   /* nobody has put this supplier in the table yet: Monday/Tuesday like the groceries, and the page says so */
+const row=(sup,store)=>(store==='BY'?BY:CP).find(x=>x.f.test(sup))||NEWSUP;
+/* H = closed days: [{f:/supplier/, d:'2027-03-25', sure:true|false}] */
+const closed=(H,sup,d)=>(H||[]).find(h=>h.d===d&&h.f.test(sup));
+const work=(H,sup,d)=>dow(d)>0&&dow(d)<6&&!closed(H,sup,d);
+/* the day the goods come when ordered on day d (before the cut-off) */
+const arrival=(t,sup,H,d)=>{let a=d,un=!!t.open,n=0;const c=x=>{const k=closed(H,sup,x);if(k&&!k.sure)un=true;return k};
+  for(let k=0;k<t.work;){a=add(a,1);c(a);if(work(H,sup,a))k++;if(n++>40)break}
+  do{a=add(a,1);if(n++>40)break}while(!t.del.includes(dow(a))||c(a));return {a,un}};
+/* the day the goods come for an order that was really sent at time t: after the cut-off it counts for the next day */
+const sentArrival=(sup,H,t,store)=>{const r=row(sup,store);if(r.to){const s=week(r,sup,H,ymd(t));if(ymd(t)>=s.from&&t<=s.cut)return {a:s.arrive,un:s.un}}let d=add(ymd(t),-4);for(let n=0;n<12&&cutoff(r,sup,H,d)<t;n++)d=add(d,1);return arrival(r,sup,H,d)};
+/* last moment for an order of day d */
+const cutoff=(t,sup,H,d)=>{if(!t.late)return at(d,t.cut);let a=add(d,1),n=0;while(!work(H,sup,a)&&n++<20)a=add(a,1);return at(a,t.cut)};
+/* this week's order was already sent on another day (Christmas 2026: sent 26–27.12, comes Tuesday 29.12): {f:/supplier/, sent:'day of the normal order'} */
+const sentWeek=(H,sup,d)=>(H||[]).some(h=>h.sent===d&&h.f.test(sup));
+/* the big order of the week d is in: which day it comes, and until when it can be sent */
+const week=(t,sup,H,d)=>{const L0=add(d,t.days[0]-(dow(d)||7)),th=add(L0,t.to-t.days[0]),mon=add(th,1-t.to);let un=!!t.open,a='';
+  for(let x=th;x>=mon;x=add(x,-1)){const k=closed(H,sup,x);if(k&&!k.sure)un=true;if(t.del.includes(dow(x))&&!k){a=x;break}}
+  if(!a){a=th;do{a=add(a,1);const k=closed(H,sup,a);if(k&&!k.sure)un=true}while(!t.del.includes(dow(a))||closed(H,sup,a))}
+  let p=a;for(let k=0;k<t.work;){p=add(p,-1);if(work(H,sup,p))k++}
+  const cut=t.late?at(p,t.cut):at(add(p,-1),t.cut),c=ymd(cut),day=c<L0?c:L0,f=add(L0,-t.win);
+  return {day,norm:L0,from:f<day?f:add(day,-1),arrive:a,un,cut,unset:!!t.unset,early:a<th?1:0}};
+/* Order days. The same three rules for every holiday, nobody has to approve them:
+   1. the order day stays, the goods come on the first possible day;
+   2. (mv) would they come 3 or more days later than normal, the order day moves to the last day that still brings goods before the break (at least 2 days after the delivery before);
+   3. two deliveries of one supplier 1–2 days apart become one, unless the time to the next delivery then gets longer than 'gap'.
+   A holiday never gives more order days than a normal week. */
+const plan=(sup,H,from,n,store)=>{const t=row(sup,store),mk=(d,x)=>{const r=arrival(t,sup,H,d);return Object.assign({day:d,from:add(d,-t.win),arrive:r.a,un:r.un,cut:cutoff(t,sup,H,d),unset:!!t.unset},x)};let o=[];
+  if(t.any)return [];if(t.to){for(let i=-21;i<n+21;i+=7)o.push(week(t,sup,H,add(from,i)));return o.filter(x=>x.day>=from&&x.day<add(from,n)&&!sentWeek(H,sup,x.norm||x.day))}
+  if(store==='BY'&&!t.mv)return plan('Encon',H,from,n,'BY').map(x=>mk(x.day,x.moved?{moved:x.moved}:{}));
+  for(let i=-21;i<n+21;i++){const d=add(from,i);if(t.days.includes(dow(d)))o.push(mk(d))}
+  if(t.mv)for(let i=1;i<o.length;i++){const x=o[i];if(diff(arrival(t,sup,[],x.day).a,x.arrive)<3)continue;const p=o[i-1];for(let d=add(x.day,-1);d>p.day;d=add(d,-1)){const m=mk(d,{moved:x.day});if([...Array(12)].some((_,k)=>{const c=closed(H,sup,add(x.day,k));return c&&!c.sure&&add(x.day,k)<x.arrive}))m.un=true;if(m.arrive<x.arrive&&diff(p.arrive,m.arrive)>=2&&diff(d,m.arrive)<=diff(x.day,arrival(t,sup,[],x.day).a)+1){o[i]=m;break}}}
+  for(let i=1;i<o.length;i++){const p=o[i-1],x=o[i],g=diff(p.arrive,x.arrive);if(g>2)continue;const b=o[i-2],nx=o[i+1];
+    if(g<=0||!b||diff(b.arrive,x.arrive)<=t.gap){o.splice(i-1,1);i--}else if(!nx||diff(p.arrive,nx.arrive)<=t.gap){o.splice(i,1);i--}}
+  return o.filter(x=>x.day>=from&&x.day<add(from,n)&&!sentWeek(H,sup,x.norm||x.day))};
+const slotState=(sup,H,now,store)=>{const d=ymd(now),S=plan(sup,H,add(d,-10),50,store),c0=S.filter(s=>s.from<=d&&now<=s.cut).pop()||null,r=row(sup,store),cur=c0&&!r.to&&d<c0.day?Object.assign({},c0,{arrive:arrival(r,sup,H,d).a}):c0,nx=S.filter(s=>s.day>d&&(!cur||s.day>cur.day));return {cur,next:nx[0]||null,after:nx[1]||null}};
+/* When is it empty? Counted from the COUNT, not from today, with every order on its arrival day. '' = lasts until 'until'. */
+const runOut=(it,open,until)=>{if(!(it.rate>0)||!it.stT||!until)return '';let s=+it.st||0,d=ymd(it.stT);const h=new Date(it.stT).getHours(),q={};open.forEach(x=>q[x.arrive]=(q[x.arrive]||0)+x.q);
+  s-=it.rate*Math.max(0,(22-h)/12>1?1:(22-h)/12);while(d<until){if(s<-.05*it.rate*7)return d;d=add(d,1);if(d===until)break;s=s+(q[d]||0)-it.rate}return ''};
+/* ANSWER for one item.
+   it   = {id,nm,sup,store,veg,sys,codeDay,st,stT,rate,hi,est,ask:{q,who,t},urgent:{who,t,why,answer}}
+   hist = everything people decided for it: {k:'sent',q,sys,t,by,sup,arrive,rec:{q,t}|null,note:time|null,never} or {k:'skip',t,by}
+   k    = now | ordered | next | none | count (never counted or far too long ago) | any (seafood, no order day); est = number is an estimate */
+/* it.got = what came after the count, from the delivery notes (server). With it the stock is count + got, and orders that came are not added a second time. */
+const answer=(it,hist,H,now)=>{if(it.got>0)it=Object.assign({},it,{st:Math.round((+it.st+it.got)*100)/100,got:0});hist=(hist||[]).slice().sort((a,b)=>a.t-b.t);const s=slotState(it.sup,H,now,it.store),today=ymd(now),stT=it.stT||0,ask=it.ask&&+it.ask.q>0?it.ask:null;
+  /* an order is open until the goods came (checked by the receiver, or on the supplier's delivery note) AND somebody counted after that */
+  const open=hist.filter(x=>x.k==='sent'&&x.q>0&&!x.never).map(x=>{const t=row(x.sup||it.sup,it.store),ar=x.arrive||sentArrival(x.sup||it.sup,H,x.t,it.store).a,came=x.rec?x.rec.t:x.note?x.note:!t.note&&now>at(ar,'23:00')?at(ar,'23:00'):0;
+    return Object.assign({},x,{arrive:ar,came,late:!came&&now>at(ar,'20:00')})}).filter(x=>!(x.came&&stT>x.came)&&!(x.rec&&x.rec.q<x.q));
+  /* no receipt, no note, but somebody counted 2 or more days after the planned day: the count is the truth. The order no longer blocks the item, the page asks the receiver about it. */
+  const gone=open.filter(x=>x.late&&stT>=at(add(x.arrive,2),'00:00'));gone.forEach(x=>open.splice(open.indexOf(x),1));
+  const way=open.filter(x=>!x.came),last=hist[hist.length-1],skip=last&&last.k==='skip'&&!(stT>last.t)&&!(ask&&ask.t>last.t)?last:null,until=s.next?s.next.arrive:'',R={ask,sys:+it.sys||0,urgent:it.urgent&&!it.urgent.answer?it.urgent:null,unset:!!row(it.sup,it.store).unset};if(gone.length)R.ask2=gone.map(x=>({q:x.q,t:x.t,arrive:x.arrive}));
+  const fresh=stT&&stT>=at(add(s.cur?s.cur.day:today,it.veg?-1:-8),'00:00');
+  /* nobody counted for this order day: the number is an estimate (last count minus usual use) and says so. Only a very old count gives no number. */
+  const fix=/^fixed weekly/i.test(it.why||'')&&it.sys>0; /* a fixed amount every week: it does not come from a count, so nothing has to be counted first */
+  const tooOld=!fix&&(!stT||now-stT>(it.veg?8:21)*DAY);
+  if(open.length){const o=Object.assign(R,{k:'ordered',orders:open.map(x=>({q:x.q,sys:x.sys,by:x.by,t:x.t,sup:x.sup||it.sup,arrive:x.late?'':x.arrive,late:x.late,millum:!!x.millum,less:x.sys>0&&x.q<x.sys})),left:skip?skip.by:'',warn:runOut(it,way.map(x=>x.late?Object.assign({},x,{arrive:'9999'}):x),until)});
+    /* a newer order day than the order: the system number is already minus what is on the way, so what is left of it has to be ordered.
+       it.dn = the order was made for the line of this very order day (sent early): that line is closed, its number is still the full one */
+    if(!it.dn&&s.cur&&s.cur.from>ymd(Math.max(...open.map(x=>x.t)))&&(!way.length||it.sys>0)){if(tooOld)return way.length&&!due_(it,s)?o:Object.assign(o,{k:'count',day:s.cur.day,due:due_(it,s)});if(it.veg)R.est=true;Object.assign(R,{orders:undefined,k:'',part:way.map(x=>({q:x.q,t:x.t,arrive:x.arrive,late:x.late}))})}else return o}
+  if(skip&&!(s.cur&&s.cur.from>ymd(skip.t)))return Object.assign(R,{k:'none',left:skip.by,t:skip.t,st:it.st,warn:runOut(it,[],until)});
+  if(row(it.sup,it.store).any)return Object.assign(R,{k:'any',st:it.st,t:stT});
+  if(s.cur&&!fresh&&!fix){if(tooOld)return Object.assign(R,{k:'count',day:s.cur.day,old:stT,due:due_(it,s)});R.est=true}
+  if(!stT&&!ask&&!fix)return Object.assign(R,{k:'count',day:s.next&&s.next.day});
+  if(!(+it.sys>0)&&!(ask&&it.hi))return Object.assign(R,{k:'none',st:it.st,warn:runOut(it,[],until)});
+  return now_(it,s,R)};
+/* is the system number meant for the order day that is open now? */
+const due_=(it,s)=>!!s.cur&&(!it.codeDay||!s.next||it.codeDay<s.next.day||!s.after);
+const now_=(it,s,R)=>{if(due_(it,s))return Object.assign(R,{k:'now',q:+it.sys||0,yellow:!!it.hi,day:s.cur.day,cut:s.cut||s.cur.cut,arrive:s.cur.arrive,un:s.cur.un});
+  const n=!s.cur&&s.after&&it.codeDay&&it.codeDay>=s.after.day?s.after:s.next;return Object.assign(R,{k:'next',q:+it.sys||0,day:n.day,arrive:n.arrive,un:n.un,warn:runOut(it,[],n.arrive)})};
+/* Outside the order days: what may run out before the next normal delivery? Only an estimate from the last count, the usual use and what is on the way.
+   until = the day the next normal order arrives; if = when it comes when somebody orders it now; q = enough for the days in between. null = lasts. */
+/* lost = the last order never came: then one day sooner is worth it */
+const maybe=(it,hist,H,now,lost)=>{const r0=row(it.sup,it.store),s=r0.any?{cur:null,next:{arrive:add(sentArrival(it.sup,H,now,it.store).a,7),day:''}}:slotState(it.sup,H,now,it.store);   /* seafood that is counted: does it last one more week? */
+  if(s.cur||!s.next||!(it.rate>0)||!it.stT)return null;
+  const way=(hist||[]).filter(x=>x.k==='sent'&&x.q>0&&!x.never&&!x.rec&&!x.note).map(x=>({q:x.q,arrive:x.arrive||sentArrival(x.sup||it.sup,H,x.t,it.store).a}));
+  const st=Object.assign({},it);if(it.got!==undefined)st.st=+it.st+(+it.got||0);else (hist||[]).filter(x=>x.k==='sent'&&(x.rec?x.rec.t:x.note)>it.stT).forEach(x=>{st.st=+st.st+(x.rec?x.rec.q:x.q)});
+  const out=runOut(st,way,s.next.arrive);if(!out)return null;const a=sentArrival(it.sup,H,now,it.store),d=diff(a.a,s.next.arrive);if(way.some(x=>x.arrive<=a.a&&x.q>=it.rate*diff(x.arrive,s.next.arrive)*.9))return null;   /* enough is already on the way and comes sooner */
+  if(d<(lost?1:2))return null;   /* an order now would come only a day sooner: not worth an extra order */
+  let left=+st.st-it.rate*Math.max(0,(now-it.stT)/DAY);return {out:out<ymd(now)?ymd(now):out,arrive:a.a,un:a.un,until:s.next.arrive,day:s.next.day,any:!!r0.any,left:Math.max(0,left),q:it.rate*(r0.any?14:d)*1.1}};
+/* who does it: first person of the list who is at work that day. nobody = true: the page says so and the message goes to Ran */
+const pick=(list,atWork)=>{const w=list.filter(p=>atWork(p));return {who:w[0]||list[0],stand:w[1]||list.filter(p=>p!==(w[0]||list[0]))[0]||'',nobody:!w.length}};
+X.L={CP,BY,row,plan,arrival,sentArrival,cutoff,closed,slotState,runOut,answer,maybe,week,pick,add,dow,diff,tod:ymd,at}})(typeof module!=='undefined'?module.exports:globalThis);
+
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>String(Math.round(n*100)/100).replace('.',','),WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const D0=s=>new Date(s+'T12:00:00'),dm=s=>s.slice(8)+'.'+s.slice(5,7),short=s=>WD[L.dow(s)]+' '+dm(s),long=s=>WL[L.dow(s)]+' '+dm(s),hm=t=>new Date(+t).toTimeString().slice(0,5),nice=t=>short(L.tod(+t)),pl=(n,w)=>n+' '+w+(n==1?'':'s');
+const call=(f,a)=>CP.api(f,a);   /* waits 45 s, tries once more; safe, because the server stores an order (oid) only once */
+const FAM=s=>/F&G/.test(s)?'Encon – vegetables':/m[åa]kestad/i.test(s)?'Måkestad':s.replace(/ \(.*/,'').replace('CCEP','Coca-Cola');
+const SELL=s=>/m[åa]kestad/i.test(s)?'TL.Måkestad AS Bergen':/servicegross/i.test(s)?'Servicegrossistene AS':/F&G/.test(s)?'Grønthallen AS':/^encon/i.test(s)?'DLVRY Encon AS':/ccep/i.test(s)?'Coca-Cola Europacific Partners':s.replace(/ \(.*/,'');
+const WEB=s=>/mandarinen/i.test(s);
+/* who orders what. First person who is at work; the second one is the stand-in. These are only the defaults: the names come with orderDay (tab 'Order people'). */
+const KIND={veg:'Vegetables',gro:'Groceries and meat',dri:'Drinks, coffee',win:'Wine, spirits',sea:'Seafood',by:'Bao Ying'},WHO={veg:['Ran','Iacob'],gro:['Ran','Iacob'],dri:['Iacob','Ran'],win:['Mladen','Iacob'],sea:['Ran','Iacob'],by:['Magda','Hu']},CNT={veg:['Wandee','Panita','Iacob'],dri:['Iacob','Tia'],win:['Mladen','Iacob']};
+const kind=s=>L.row(s).kind;
+let D,H,IT={},ST={},ME=(()=>{try{return JSON.parse(localStorage.getItem('cp-me-v1')).name}catch(e){return ''}})()||'?',V='t',CUR=null,OPEN='',Q={},SK={},ELSE={},ADD={},FOLD={},SEL='',OK='',FT='',busy=false,HOLD=0,LATE={},DONE='',ERR='',FAIL='',LT=0;
+const reset=()=>{CUR=null;OPEN='';Q={};SK={};ELSE={};ADD={};FOLD={};SEL='';OK='';FT='';LATE={};DONE='';ERR='';FAIL='';for(const k in OID)delete OID[k]};
+const today=()=>L.tod(Date.now()),mp=x=>x.mp&&x.mp.f>0?x.mp:null,toM=(x,q)=>mp(x)?Math.ceil(q*x.mp.f-.05):q,unit=x=>mp(x)?String(x.mp.l||'').replace(/^(\S+) (.+)$/,'$1 ($2)'):x.meat&&x.lo&&!(x.rate>0)?(x.lo.u=='stk'?String(x.u):x.lo.u):String(x.u||'').split(' (')[0],u1=x=>String(x.u||'').split(' (')[0],own=(x,m)=>mp(x)?Math.round(m/x.mp.f*1000)/1000:m,KG=x=>{const m=/^box \((\d+) kg\)$/.exec(unit(x));return m?+m[1]:0},pack=x=>mp(x)&&x.mp.f>1&&/^(stk|pk|fl)$/.test(x.mp.l)?' · 1 '+u1(x)+' = '+num(x.mp.f)+' '+x.mp.l:'';
+/* the newest order we know: the button or the Millum history, whichever is later */
+const LAST=x=>{const h=x.hist.filter(h=>h.k=='sent'&&!h.never).sort((a,b)=>b.t-a.t)[0],l=x.lo&&x.lo.d<=today()?x.lo:null;return h&&(!l||L.tod(h.t)>=l.d)?{q:toM(x,h.q),u:unit(x),d:L.tod(h.t),b:h.by}:l&&l.u=='stk'&&(x.meat||/^(dri|win)$/.test(kind(x.sup)))?Object.assign({},l,{u:unit(x)}):l},last=x=>{const l=LAST(x);return l?num(l.q)+' '+l.u+(KG(x)&&l.u==unit(x)?' = '+num(l.q*KG(x))+' kg':'')+', '+short(l.d)+' by '+l.b:''},
+  LAST3=x=>{const l=LAST(x),r=l?[l]:[];(x.l3||[]).forEach(y=>{if(r.length<3&&y.d<(r[0]||{d:'9'}).d&&y.d<today())r.push(y)});return r.map(y=>num(y.q)+' ('+dm(y.d)+')').join(', ')},
+  AGAIN=(x,h)=>x.hist.filter(k=>k.k=='sent'&&!k.never&&k.t>h.t).pop(),SHORT=x=>x.hist.filter(h=>h.k=='sent'&&h.rec&&h.rec.q<h.q&&L.diff(L.tod(h.t),today())<14&&!AGAIN(x,h)).pop(),
+  ASK=x=>x.ask&&!x.hist.some(h=>h.k=='sent'&&x.ask.t&&h.t>x.ask.t)?x.ask:null;
+const rota=d=>D.rota[d]||{},at=(d,p)=>{const m=/(\d\d:\d\d)-/.exec(rota(d)[p]||'');return m?m[1]:rota(d)[p]?'?':''},pick=(d,l)=>{const k=Object.keys(rota(d)).length>5,r=k?L.pick(l,p=>!!at(d,p)):{who:l[0],stand:l[1]};return {who:r.who,stand:r.stand,t:at(d,r.who)}};
+const per=p=>'<b>'+esc(p.who)+'</b>'+(p.stand?' (stand-in '+esc(p.stand)+')':'');
+/* one record per item: the fixed facts + the counts and the history of the day */
+function build(){IT={};D.items.forEach(x=>{const d=D.day[x.id]||{},y=Object.assign({hist:[],sys:0,rate:0,codeDay:'',st:'',stT:0,ask:null},x,d);y.veg=/Veg/.test(x.cat)||/F&G/.test(y.sup);IT[x.id]=y});eva()}
+const NEVER=x=>{const h=x.hist[x.hist.length-1];return !!(h&&h.k=='sent'&&h.never)};
+/* days the shelf still lasts by the old count and the usual use; the shortest first */
+const lasts=x=>x.rate>0&&x.stT?((+x.st||0)+(+x.got||0))/x.rate-(Date.now()-x.stT)/864e5:0;
+function eva(){const n=Date.now();ST={};Object.values(IT).forEach(x=>{const o=L.answer(x,x.hist,H,n);o.m=o.k!='now'&&o.k!='count'?L.maybe(x,x.hist,H,n,NEVER(x)):null;if((o.orders||[]).some(h=>h.late)||o.left&&n-o.t<7*864e5)o.m=null;   /* somebody left it out: respected until the next count, at most a week */
+  const b=IT[x.id+'~M'];if(x.br||b&&b.hist.some(h=>h.k=='sent'&&!h.rec&&!h.never))o.m=null;ST[x.id]=o});
+  /* the small Måkestad line that never came: needed again when the shelf is empty before the Encon order comes */
+  Object.values(IT).forEach(x=>{const b=x.br&&NEVER(x)&&IT[x.id.replace('~M','')];if(!b||ST[b.id].k=='now')return;const m=L.maybe(Object.assign({},b,{sup:x.sup}),b.hist,H,n,1);if(m){ST[x.id].m=Object.assign(m,{q:Math.min(m.q,x.hist[x.hist.length-1].q)});if(!NEVER(b))ST[b.id].m=null}})}
+/* Q = the number typed, in the pack of the supplier. sysM = the suggested number in the same pack. What is shown is what is stored. */
+const sysM=x=>ADD[x.id]?ADD[x.id].m||0:ST[x.id].k=='now'||LATE[x.sup]&&ST[x.id].k=='next'?toM(x,x.sys):LOST(x)?Math.max(1,Math.ceil(toM(x,LOST(x).q)-.05)):0,qM=x=>x.id in Q?Q[x.id]:sysM(x),qOf=x=>own(x,qM(x)),supOf=x=>ELSE[x.id]||x.sup;
+const inDay=x=>ADD[x.id]||ELSE[x.id]||LOST(x)||(ST[x.id].k=='now'||LATE[x.sup]&&ST[x.id].k=='next')&&(x.sys>0||x.id in Q);
+/* drinks and wine that nobody has counted: the last order is the only help */
+const slot=s=>L.slotState(s,H,Date.now()).cur||(LATE[s]?lateSlot(s):null),lateSlot=s=>{const p=missed(s);if(!p)return null;if(LATE[s]=='sent')return {day:p.day,from:p.from,arrive:p.arrive,un:p.un,cut:0,late:'sent'};const a=L.sentArrival(s,H,Date.now());return {day:p.day,from:p.from,arrive:a.a,un:a.un,cut:0,late:1}};
+/* the last order day of this supplier is over, nothing was sent and nobody closed the list. since = first day the page has records of. */
+const missed=s=>{const t=today(),k=kind(s);if(!/^(veg|dri|win)$/.test(k)&&s!='Encon'||L.slotState(s,H,Date.now()).cur)return null;const p=L.plan(s,H,L.add(t,-7),8).filter(p=>p.cut<Date.now()&&p.from>=D.since).pop();if(!p||(D.closed||[]).includes(s+'|'+p.day))return null;
+  const V=Object.values(IT);if(V.some(x=>x.hist.some(h=>h.k=='sent'&&h.sup==s&&L.tod(h.t)>=p.from)))return null;
+  return (k=='dri'||k=='win'?V.some(x=>x.sup==s&&LO(x)):V.some(x=>x.sup==s&&ST[x.id].k=='next'&&x.sys>0&&!x.hist.some(h=>h.k=='sent'&&!h.never&&L.tod(h.t)>=p.from)))?p:null};
+/* the supplier said it is not coming: what does not last until the next order goes back on one list */
+const LOST=x=>{const h=x.hist[x.hist.length-1];return h&&h.k=='sent'&&h.never&&ST[x.id].m};
+const LO=x=>LAST(x)&&LAST(x).d<today()&&L.diff(LAST(x).d,today())<120,BLANK=x=>{const o=ST[x.id],k=kind(x.sup);return !ADD[x.id]&&(o.k=='count'||LATE[x.sup])&&!(x.sys>0)&&(k=='dri'||k=='win')&&LO(x)&&!!slot(x.sup)&&!closedL(x.sup)&&!Object.values(IT).some(y=>y.hist.some(h=>h.k=='sent'&&h.sup==x.sup&&L.tod(h.t)>=slot(x.sup).from))};
+const closedL=s=>!slot(s).late&&(D.closed||[]).includes(s+'|'+slot(s).day);
+const MEAT=x=>x.meat&&!ADD[x.id]&&!x.hist.some(h=>h.k=='sent'&&!h.rec)&&!(x.rate>0)&&/^Encon$/.test(x.sup)&&!!slot(x.sup)&&!closedL(x.sup);
+const cutTxt=(s,c)=>{if(!s)return '';if(s.late=='sent')return 'was sent '+short(s.day);if(s.late)return 'late, send it now';const t=today(),d=L.tod(c),h=hm(c);if(d>s.day)return t>s.day?(d==t?'last chance, before '+h+' today':'send now'):s.day==t?'send today':'last day to send '+short(s.day);return d==t?'send before '+h+' today':+h.slice(0,2)>12?'last day to send '+short(d):'send before '+short(d)+' '+h};
+const KO=['veg','gro','sea','dri','win'];
+function cards(){const c={};Object.values(IT).forEach(x=>{if(!(inDay(x)||BLANK(x)||MEAT(x)))return;const s=supOf(x);(c[s]=c[s]||{sup:s,ls:[],bl:[],me:[]})[inDay(x)?'ls':BLANK(x)?'bl':'me'].push(x)});
+  return Object.values(c).filter(o=>o.ls.length||o.bl.length).map(o=>{const s=slot(o.sup),a=s||(r=>({arrive:r.a,un:r.un}))(L.sentArrival(o.sup,H,Date.now()));return Object.assign(o,{s,ar:a.arrive,un:a.un,cut:s?s.cut:0,lost:o.ls.some(LOST),kind:kind(o.sup),n:o.ls.filter(x=>!SK[x.id]).length+o.bl.concat(o.me).filter(x=>Q[x.id]>0&&!SK[x.id]&&!ELSE[x.id]).length})}).sort((a,b)=>(b.s&&b.s.late?1:0)-(a.s&&a.s.late?1:0)||KO.indexOf(a.kind)-KO.indexOf(b.kind)||b.ls.length-a.ls.length)}
+const arrT=(a,u)=>short(a)+(u?' (day not confirmed)':'');
+const why=x=>{const o=ST[x.id],s=L.slotState(x.sup,H,Date.now()),nx=ADD[x.id]?s.next:s.next,way=x.hist.filter(h=>h.k=='sent'&&!h.rec&&h.arrive>=today()).reduce((t,h)=>t+h.q,0);return (x.stT?num(+x.st||0)+' '+u1(x)+' counted '+nice(x.stT)+(x.stWho?' by '+x.stWho:''):/^fixed weekly/i.test(x.why||'')?'A fixed amount every week, not counted':'Never counted')+(x.got>0?', '+num(x.got)+' came after that':'')+(way?', '+num(way)+(mp(x)?' '+u1(x):'')+' on the way':'')+(x.rate>0?', about '+num(x.rate*7)+' used a week':'')+'.'+(SHORT(x)?' '+shortT(x)+'.':'')+(s.cur&&nx&&x.sys>0?' This order must last until '+short(nx.arrive)+'.':'')};
+const shortT=x=>{const h=SHORT(x);return num(toM(x,h.q))+' '+unit(x)+' ordered '+nice(h.t)+', only '+num(toM(x,h.rec.q))+' came'};
+const askM=x=>mp(x)?Math.max(1,Math.round(ASK(x).q*x.mp.f)):+ASK(x).q;
+const qH=x=>qM(x)>0?'<b>'+num(qM(x))+'</b> '+esc(unit(x)):'<span class="red">how many?</span>';
+function line(x){const id=x.id,q=qM(x),sk=SK[id],op=OPEN==id,o=ST[id],e=ELSE[id],a=ASK(x),sm=sysM(x);
+  return '<div class="ln'+(sk?' sk':'')+(id in Q&&q!=sm?' ch':'')+'"><button class="row" data-l="'+id+'" aria-expanded="'+op+'"><span class="n">'+esc(x.nm)+'<u>'+(e?'moved from '+esc(FAM(x.sup))+', search it by name':esc(x.art+pack(x)))+(o.est&&o.k=='now'?' · estimate, counted '+nice(x.stT):'')+partT(x)+'</u></span><span class="q"><span data-n="'+id+'">'+(sk?'not this time':qH(x))+'</span>'+(a&&!sk?'<small>'+esc(a.who)+' wrote '+num(mp(x)?Math.max(1,Math.round(a.q*x.mp.f)):+a.q)+'</small>':'')+'</span></button>'+
+   (op?'<div class="det"><p>'+(x.zh?esc(x.zh)+' · ':'')+esc(why(x))+(sm>0?' System '+num(sm)+' '+esc(unit(x))+(a?', '+esc(a.who)+' '+num(mp(x)?Math.max(1,Math.round(a.q*x.mp.f)):+a.q):'')+'.':'')+(last(x)?' Last order '+esc(last(x))+'.':'')+'</p><div class="st">'+(sk?'<button class="b" data-sk="'+id+'">Order it after all</button>':'<button class="b pm" data-pm="-1" aria-label="Less">−</button><input inputmode="decimal" data-q="'+id+'" aria-label="Quantity" value="'+(q>0?num(q):'')+'"><button class="b pm" data-pm="1" aria-label="More">+</button><button class="b" data-sk="'+id+'">Not this time</button><select class="b" data-el="'+id+'" aria-label="Order elsewhere"><option value="">'+(e?'Back to '+esc(FAM(x.sup)):'Order elsewhere')+'</option>'+D.sups.filter(s=>s!=x.sup).map(s=>'<option value="'+esc(s)+'"'+(e==s?' selected':'')+'>'+esc(FAM(s))+'</option>').join('')+'</select>')+'</div></div>':'')+'</div>'}
+/* part of it was ordered before and is not here yet: the number is only the rest */
+const partT=x=>{const p=ST[x.id].k=='now'&&ST[x.id].part||[];return p.map(h=>h.late?' · <span class="red">'+num(toM(x,h.q))+' '+esc(unit(x))+' of '+nice(h.t)+' not here yet: ask first</span>':' · '+num(toM(x,h.q))+' '+esc(unit(x))+' more already on the way, '+short(h.arrive)).join('')};
+const kgT=x=>qM(x)>0?'= '+num(qM(x)*KG(x))+' kg':'';
+const inp=(x,t)=>'<div class="mt"><span>'+esc(x.nm)+'<u>'+esc(t)+'</u></span><input inputmode="decimal" data-q="'+x.id+'" aria-label="Quantity '+esc(x.nm)+'" value="'+(Q[x.id]>0?num(Q[x.id]):'')+'"><em>'+esc(unit(x))+(KG(x)?'<small data-kg="'+x.id+'">'+kgT(x)+'</small>':'')+'</em></div>';
+const nmS=(a,b)=>(a.grp||'').localeCompare(b.grp||'')||a.nm.localeCompare(b.nm,'nb');
+const meS=(a,b)=>(LAST(b)?1:0)-(LAST(a)?1:0)||nmS(a,b),blS=(a,b)=>LAST(a).d<LAST(b).d?1:LAST(a).d>LAST(b).d?-1:nmS(a,b);
+function card(o,op){const ls=o.ls.slice().sort(nmS),es=ls.filter(x=>ST[x.id].est&&ST[x.id].k=='now').length,p=pick(today(),WHO[o.kind]||WHO.gro);
+  return '<section class="ord"><button class="hd" data-o="'+esc(o.sup)+'" aria-expanded="'+op+'"><span><b>'+esc(FAM(o.sup))+'</b><small>Arrives '+esc(arrT(o.ar,o.un))+(o.s&&!o.s.late&&o.s.day>today()&&!L.row(o.sup).to?' if sent today':'')+(o.s?' · '+cutTxt(o.s,o.cut):'')+' · '+esc(p.who)+' orders</small></span><em>'+(o.n||!o.bl.length?pl(o.n,'item'):'')+'</em><i></i></button>'+
+   (op?'<div class="tools"><span>'+(WEB(o.sup)?'Order in the <b>Mandarinen web shop</b>, not in Millum.':'In Millum: <b>'+esc(SELL(o.sup))+'</b>, delivery <b>'+short(o.ar)+'</b>')+'</span>'+(o.n?'<button class="b" data-cp="'+esc(o.sup)+'">Copy list</button>':'')+'</div>'+
+     (o.lost?lostT(o):'')+(es>ls.length/2?'<div class="nt e">Nobody has counted for this order. The numbers are estimates: last count minus the usual use. You can order with them. Better: <a href="inventory.html" style="color:inherit">count first</a>.</div>':'')+
+     ls.map(line).join('')+
+     (o.me.length?'<div class="nt e"><b>Meat for the kitchen</b><br>Ask Dong or Hon how much, and write it here. Look at the unit: box or kg. Empty means none.</div>'+o.me.sort(meS).map(x=>inp(x,x.art+(LAST(x)?' · last order '+last(x):''))).join(''):'')+
+     (o.bl.length?'<div class="nt e">These are not counted, so there is no suggested number. Look at the shelf, compare with the last orders, and write how many. Nearly empty: more than last time. Still a lot: less or none. Empty box here means none.</div>'+o.bl.sort(blS).map(x=>inp(x,'last orders: '+LAST3(x))).join(''):''):'')+'</section>'}
+const lostT=o=>{const w=Object.values(IT).filter(x=>{const h=x.hist[x.hist.length-1];return h&&h.k=='sent'&&h.never&&h.sup==o.sup&&!LOST(x)});return '<div class="nt e"><b>The lost order again.</b> These items do not last until the next normal order.'+(w.length?' Not on this list, because it should last or something else comes just as soon: '+w.map(x=>esc(x.nm)).join(', ')+'. Really short on the shelf: Find an item.':'')+'</div>'};
+const bar=o=>'<div class="bar"><p>'+(ERR||FAIL?'<b class="red" role="alert">'+esc(ERR||FAIL)+'</b>':'<b>'+esc(FAM(o.sup))+'</b> · arrives '+esc(arrT(o.ar,o.un)))+'</p><button class="send" data-send="'+esc(o.sup)+'"'+(o.n?'':' style="background:#fff;color:var(--ink);border:1px solid #b9b2a8"')+'>'+(o.n?'I have sent this order'+(WEB(o.sup)?'':' in Millum')+' ('+pl(o.n,'item')+')':'Nothing to order here, close this list')+'</button></div>';
+/* sent: open until the delivery note is read. The note closes it. */
+function sent(){const g={},n=Date.now();Object.values(IT).forEach(x=>x.hist.forEach(h=>{if(h.k!='sent')return;const a=h.arrive||L.sentArrival(h.sup||x.sup,H,h.t).a;if(h.rec?L.diff(a,today())>1:L.diff(a,today())>10)return;const k=(h.never?'n':'')+(h.oid||(h.sup||x.sup)+'|'+L.tod(h.t)+'|'+a);(g[k]=g[k]||{k,oid:h.oid,sup:h.sup||x.sup,t:h.t,a,by:h.by,un:h.arrU,at:h.at,never:h.never,ls:[]}).ls.push({x,h});g[k].t=Math.max(g[k].t,h.t)}));
+  return Object.values(g).map(o=>{if(o.never)return Object.assign(o,{c:'red',tx:'Never came. Expected '+short(o.a)});const miss=o.ls.filter(l=>!l.h.rec),less0=o.ls.filter(l=>l.h.rec&&l.h.rec.q<l.h.q),less=less0.filter(l=>!AGAIN(l.x,l.h)),redo=less0.filter(l=>AGAIN(l.x,l.h));
+   const past=n>L.at(o.a,'20:00')||o.a<today(),un=(D.unread||[]).find(u=>FAM(u.sup).split(' ')[0]==FAM(o.sup).split(' ')[0]&&Math.abs(L.diff(u.d,o.a))<2),nim=o.ls.filter(l=>l.h.nim);
+   if(nim.length)Object.assign(o,{c:'red',tx:'Not found in Millum: '+nim.map(l=>l.x.nm).join(', ')+'. Look there: was it sent?'});
+   else if(miss.length&&past&&un)Object.assign(o,{c:'',tx:'Came '+short(o.a)+'? The delivery note '+(un.note||'')+' could not be read. Look on the paper note'});
+   else if(miss.length==o.ls.length&&past&&!L.row(o.sup).note)Object.assign(o,{c:'',tx:'Should have come '+short(o.a)+' (this supplier sends no note we can read)'});
+   else if(miss.length==o.ls.length)Object.assign(o,past&&D.since&&o.a<L.add(D.since,-1)?{c:'',tx:'Before this page was in use, no delivery note found'}:past?{c:'red',tx:'Should have come '+short(o.a)+', no delivery note yet',w:1}:{c:'',tx:o.a==today()?'Comes today':'Arrives '+arrT(o.a,o.un)});
+   else{const lt=v=>v.map(l=>num(toM(l.x,l.h.q-(l.h.rec?l.h.rec.q:0)))+' '+unit(l.x)+' '+l.x.nm).join(', '),b=miss.concat(less);Object.assign(o,b.length?{c:'red',short:1,tx:'Came '+short(o.a)+'. Not on the delivery note: '+b.map(l=>num(toM(l.x,l.h.q-(l.h.rec?l.h.rec.q:0)))+' '+unit(l.x)+' '+l.x.nm).join(', '),w:0}:{c:'ok',tx:'Came '+short(o.a)+(redo.length?'. '+lt(redo)+' was missing and is ordered again':' ✓ all on the delivery note')})}return o}).sort((a,b)=>(b.w||0)-(a.w||0)||b.t-a.t)}
+function sentCard(o){const f='s'+o.k,op=FOLD[f],td=L.tod(o.t)==today();return '<section class="ord sm"><button class="hd" data-f="'+esc(f)+'" aria-expanded="'+!!op+'"><span><b>'+esc(FAM(o.sup))+'</b><small>Sent '+(td?'today':nice(o.t))+' by '+esc(o.by)+' · <span class="'+o.c+'">'+esc(o.tx)+'</span></small></span><em>'+pl(o.ls.length,'item')+'</em><i></i></button>'+(o.w?'<div class="nt e">Look in the cold room and ask who received goods that day. Not there: call '+esc(FAM(o.sup))+'. Do not order again before you know. <button class="lk" data-never="'+esc(o.k)+'">'+(FOLD['nv'+o.k]?'Tap again if the supplier says it is not coming. All '+o.ls.length+' items can then be ordered again.':'It never came: show me what we need')+'</button></div>':o.short&&L.diff(o.a,today())<3?'<div class="nt e">Call '+esc(FAM(o.sup))+': does the rest come later? Not coming and the shelf is short: Find an item > Order it today, only what is missing.</div>':'')+(op?o.ls.map(l=>'<div class="ln"><div class="row"><span class="n">'+esc(l.x.nm)+'</span><span class="q"><b>'+num(toM(l.x,l.h.q))+'</b> '+esc(unit(l.x))+(l.h.rec&&l.h.rec.q<l.h.q?'<small class="red">came '+num(toM(l.x,l.h.rec.q))+'</small>':'')+'</span></div></div>').join('')+((td||o.at&&L.tod(o.at)==today())&&o.oid?'<div class="nt"><button class="lk" data-undo="'+esc(o.k)+'">This order was not sent. Put it back.</button></div>':''):'')+'</section>'}
+const VW=()=>'<div class="vw">'+[['t','Today'],['w','Next 2 weeks'],['a','Find an item']].map(x=>'<button data-v0="'+x[0]+'" aria-pressed="'+(V==x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+const SUPS=()=>[...new Set(D.items.map(x=>x.sup).concat(['Encon F&G']))].filter(s=>!L.row(s).unset),nextDays=()=>{const r={};SUPS().forEach(s=>{const k=kind(s);if(k=='sea')return;L.plan(s,H,L.add(today(),1),16).forEach(p=>{const d=p.from||p.day;if(d<=today())return;if(!r[k]||d<r[k])r[k]=d})});return r};
+function draw(){if(V=='w')return weeks();if(V=='a')return all();const y=scrollY,C=cards(),t=today(),mine=o=>(WHO[o.kind]||[])[0]==ME;
+  if(CUR===null||CUR!==''&&!C.some(o=>o.sup==CUR))CUR=C.length?(C.find(mine)||C[0]).sup:null;
+  const ks=[...new Set(SUPS().filter(s=>slot(s)&&!slot(s).late&&(slot(s).day>=t&&(kind(s)!='gro'||s=='Encon')||C.some(o=>o.sup==s))).map(kind))],nd=nextDays(),SN=sent(),oc=C.find(o=>o.sup==CUR);
+  const nx=Object.keys(nd).sort((a,b)=>nd[a]<nd[b]?-1:1);
+  const opn={};C.forEach(o=>{if(o.s&&!o.s.late&&o.s.day>t){delete nd[o.kind];opn[o.kind]=o.s.day}});for(let i=nx.length;i--;)if(!nd[nx[i]])nx.splice(i,1);
+  const ms=SUPS().filter(s=>!LATE[s]&&missed(s));
+  let h=VW()+'<h1>'+long(t)+'</h1><p class="sum">'+(ks.length?'<b>Order day: '+ks.map(k=>KIND[k].toLowerCase()).join(' + ')+'.</b>':'<b>No order day today.</b>'+(nx.length?' Next: '+nx.filter(k=>nd[k]==nd[nx[0]]).map(k=>KIND[k].toLowerCase()).join(' + ')+', '+long(nd[nx[0]])+'.':''))+'</p>';
+  if(FAIL)h+='<div class="done red" role="alert">'+esc(FAIL)+'</div>';if(DONE)h+='<div class="done ok" role="status">✓ '+esc(DONE)+'</div>';const bad=SN.filter(o=>o.w);if(bad.length)h+='<h2 class="red">A delivery is missing</h2>'+bad.map(sentCard).join('');
+  if(ms.length)h+='<h2 class="red">Not ordered, the last day is over</h2>'+ms.map(s=>{const a=L.sentArrival(s,H,Date.now()),c=missed(s).cut;return '<section class="ord"><div class="nt e" style="border:0"><b>'+esc(FAM(s))+', '+KIND[kind(s)].toLowerCase()+'.</b> The last time to send was '+nice(c)+' '+hm(c)+'. Look in Millum first: was it sent and nobody pressed the button?<div class="st" style="margin-top:10px"><button class="b" data-late="'+esc(s)+'" data-how="sent">It was sent '+short(missed(s).day)+'</button><button class="b" data-late="'+esc(s)+'">Order now, comes '+esc(arrT(a.a,a.un))+'</button><button class="b" data-nn="'+esc(s)+'">'+(FOLD['nn'+s]?'Tap again: nothing needed':'Nothing needed')+'</button></div></div></section>'}).join('');
+  /* order day today, the system wants some, but the count is weeks old */
+  const cf=Object.values(IT).filter(x=>ST[x.id].k=='count'&&ST[x.id].due&&x.sys>0&&!ADD[x.id]&&!SK[x.id]&&!LATE[x.sup]&&slot(x.sup)&&!closedL(x.sup)).sort((a,b)=>lasts(a)-lasts(b)||nmS(a,b));
+  if(cf.length)h+='<h2>Count these first</h2><p class="sum">The last count is too old for a safe number. Count them, then this page gives a new number. No time to count: look at the shelf and order.</p><div class="may">'+cf.slice(0,FOLD.cf?999:6).map(x=>'<div class="mb"><span><b>'+esc(x.nm)+'</b><small>'+esc(why(x))+'<br>'+esc(FAM(x.sup))+', '+cutTxt(slot(x.sup),slot(x.sup).cut)+'.</small></span><button class="b" data-add="'+x.id+'" data-aq="'+toM(x,x.sys)+'">Order '+num(toM(x,x.sys))+' '+esc(unit(x))+'</button></div>').join('')+(cf.length>6&&!FOLD.cf?'<div class="mb"><button class="lk" data-f="cf">Show '+(cf.length-6)+' more</button></div>':'')+'</div>';
+  if(C.length)h+=(ms.length||cf.length?'<h2>To order</h2>':'')+C.map(o=>card(o,o.sup==CUR)).join('');else if(ks.length&&!ms.length&&!cf.length)h+='<div class="done ok">Everything for today is ordered.</div>';
+  const mb=Object.values(IT).filter(x=>ST[x.id].m&&!ADD[x.id]&&!LOST(x)&&!LATE[x.sup]).sort((a,b)=>ST[a.id].m.out<ST[b.id].m.out?-1:1),askd=Object.values(IT).filter(x=>ASK(x)&&!x.hist.some(h=>h.k=='skip'&&h.t>=x.ask.t)&&!inDay(x)&&!SK[x.id]&&!ST[x.id].m&&/^(next|none|any|ordered)$/.test(ST[x.id].k)&&!BLANK(x)&&!MEAT(x)).sort(nmS),sea=Object.values(IT).filter(x=>kind(x.sup)=='sea'&&!askd.includes(x)&&!ADD[x.id]&&ST[x.id].k!='ordered').sort((a,b)=>((b.lo||{}).d||'')<((a.lo||{}).d||'')?-1:1);
+  const soon=Object.values(IT).filter(x=>!slot(x.sup)&&!ST[x.id].m&&/^(next|none|ordered)$/.test(ST[x.id].k)&&!ST[x.id].left&&ST[x.id].warn&&!inDay(x)&&!askd.includes(x)&&!(ST[x.id].orders||[]).some(h=>h.late)&&(IT[x.id+'~M']?ST[x.id+'~M'].k!='ordered':1)&&!LATE[x.sup]&&(s=>s&&L.diff(L.sentArrival(x.sup,H,Date.now()).a,s.arrive)<2)(L.slotState(x.sup,H,Date.now()).next)).sort(nmS);
+  const nn=(D.none||[]).filter(n=>L.diff(L.tod(n.t),t)<3).map(n=>'<section class="ord sm"><div class="nt" style="border:0;padding:9px 2px"><b style="color:var(--ink)">'+esc(FAM(n.sup))+'</b><br>Nothing ordered, '+nice(n.t)+' by '+esc(n.by)+' · <button class="lk" data-undo="'+esc(n.oid)+'" style="padding:4px 0">Wrong: open the list again</button></div></section>').join('');const hs=nn||SN.length>bad.length?'<h2>Already sent</h2>'+SN.filter(o=>!o.w).map(sentCard).join('')+nn:'';if(ks.length)h+=hs;
+  h+='<h2>May be needed before the next order</h2><p class="sum">An estimate from the last count and the usual use. Look at the shelf first. Nothing here has to be ordered today.</p><div class="may">'+
+   (mb.length?mb.slice(0,FOLD.mb?99:6).map(x=>{const m=ST[x.id].m;return '<div class="mb"><span><b>'+esc(x.nm)+'</b><small>'+(m.out<=t?'May be empty now':'May be empty '+short(m.out))+'. '+(m.any?'No fixed order day.':'The next normal order comes '+short(m.until)+'.')+'<br>Ordered now it comes '+arrT(m.arrive,m.un)+'.</small></span><button class="b" data-add="'+x.id+'">Order '+num(Math.max(1,Math.ceil(toM(x,m.q)-.05)))+' '+esc(unit(x))+'</button></div>'}).join('')+(mb.length>6&&!FOLD.mb?'<div class="mb"><button class="lk" data-f="mb">Show '+(mb.length-6)+' more</button></div>':''):askd.length||soon.length?'':'<div class="mb"><span>'+(C.length?'Nothing more than the lists above.':'Everything that is counted should last until the next order.')+'</span></div>')+
+   (soon.length?'<div class="mb"><span><b>Empty soon, but an extra order would not come earlier</b><small>'+soon.map(x=>esc(x.nm)).join(', ')+'. They come with the next normal order.</small></span></div>':'')+
+   askd.map(x=>{const a=ASK(x),q=askM(x);return '<div class="mb"><span><b>'+esc(x.nm)+'</b><small>'+esc(a.who)+' wrote '+num(q)+' '+esc(unit(x))+' '+nice(a.t)+(a.n?' (“'+esc(a.n)+'”)':'')+'. '+(ST[x.id].k=='next'&&x.sys>0?'It is on the list for '+short(ST[x.id].day)+': system '+num(toM(x,x.sys))+' '+esc(unit(x))+'. Does it last until '+short(ST[x.id].arrive)+'?':ST[x.id].k=='ordered'?'Already ordered: '+esc(ans(x).t)+'.':'The system says there is enough: '+esc(why(x))+' Ask or look at the shelf.')+'</small></span><button class="b" data-add="'+x.id+'" data-aq="'+q+'">Order '+num(q)+' '+esc(unit(x))+'</button></div>'}).join('')+
+   '<div class="mb" style="padding:0"><button class="hd" data-f="sea" aria-expanded="'+!!FOLD.sea+'"><span><b>Seafood</b><small>No fixed order day. Order when the kitchen needs it.</small></span><em>'+pl(sea.length,'item')+'</em><i></i></button></div>'+
+   (FOLD.sea?sea.map(x=>'<div class="mb"><span><b>'+esc(x.nm)+'</b><small>'+(x.stT?'Counted '+num(+x.st||0)+' '+esc(u1(x))+' '+nice(x.stT):'Never counted')+'. '+(last(x)?'Last order '+esc(last(x))+'.':'No order in the last 4 weeks.')+''+(x.rate>0&&x.stT?'':' Not enough data for an estimate.')+'</small></span><button class="b" data-add="'+x.id+'">Order</button></div>').join(''):'')+'</div>';
+  if(!ks.length)h+=hs;
+  const ok=Object.keys(opn);if(nx.length||ok.length)h+='<h2>Next order days</h2><p class="sum" style="font-size:16px">'+ok.map(k=>'<b>Open now, until '+short(opn[k])+'</b> '+KIND[k].toLowerCase()+'<br>').join('')+nx.map(k=>'<b>'+short(nd[k])+'</b> '+KIND[k].toLowerCase()).join('<br>')+'</p>';
+  $('m').innerHTML=h+(oc?bar(oc):'');ERR='';FAIL='';scrollTo(0,y)}
+/* two weeks on one screen: kinds of goods × days */
+const ZH=/zh=1/.test(location.search+location.hash),TX=ZH?{o:'订',a:'到',veg:'蔬菜',gro:'杂货和肉',dri:'饮料 咖啡',win:'酒',by:'宝盈',cl:'休息'}:{o:'Order',a:'In',veg:'Vegetables',gro:'Groceries + meat',dri:'Drinks, coffee',win:'Wine, spirits',by:'Bao Ying',cl:'closed'},WZ=['日','一','二','三','四','五','六'];
+function grid(){const t=today(),g=L.dow(t),s=g==0?L.add(t,1):L.add(t,1-g),n=14,G={},put=(k,d,w,x)=>{const c=(G[k]=G[k]||{})[d]=(G[k][d]||{o:[],a:[]});if(!c[w].find(y=>y.sup==x.sup))c[w].push(x)},end=L.add(s,n);
+  const go=(sup,store,k)=>L.plan(sup,H,L.add(s,-14),n+14,store).forEach(p=>{for(let d=p.from||p.day;d<=p.day;d=L.add(d,1))if(d>=s&&d<end&&p.cut>Date.now())put(k,d,'o',{sup,ar:L.row(sup,store).to||store?p.arrive:L.arrival(L.row(sup),sup,H,d).a,un:p.un,cut:p.cut,last:p.day,day:d,early:p.early});if(p.arrive>=s&&p.arrive<end&&(store||p.cut>Date.now()))put(k,p.arrive,'a',{sup,un:p.un,early:p.early})});
+  SUPS().filter(x=>!/sea/.test(kind(x))).forEach(x=>go(x,'',kind(x)));
+  Object.values(IT).forEach(x=>x.hist.forEach(h=>{if(h.k!='sent')return;const a=h.arrive||L.sentArrival(h.sup,H,h.t).a;if(a>=s&&a<end&&a>=t)put(kind(h.sup),a,'a',{sup:h.sup,done:1})}));(D.way||[]).forEach(x=>{if(x.a>=s&&x.a>=t)put(kind(x.sup),x.a,'a',{sup:x.sup,done:1})});
+  return {s,G}}
+/* in the picture only the main delivery of the groceries is shown; the small suppliers are in the day below */
+const MAIN=(k,x)=>k!='gro'||/^Encon$/.test(x.sup),cls=d=>H.find(h=>h.d==d&&h.f.test('Encon'));
+function weeks(){const {s,G}=grid(),t=today(),ks=['veg','gro','dri','win'];if(!SEL)SEL=t<s?s:t;
+  let h=(ZH?'':VW())+'<h1>'+(ZH?'两个星期订货表':'Next 2 weeks')+'</h1><div class="lg"><div><span class="o">'+TX.o+'</span> '+(ZH?'这天订货':'send the order')+'</div><div><span class="a">'+TX.a+'</span> '+(ZH?'这天送货':'goods arrive')+'</div></div>';
+  for(let w=0;w<2;w++){const ds=[...Array(7)].map((_,i)=>L.add(s,w*7+i));h+='<div class="gr" style="margin-top:'+(w?18:8)+'px"><div></div>'+ds.map(d=>'<button class="dh'+(cls(d)?' hol':'')+'" data-d="'+d+'" aria-pressed="'+(!ZH&&SEL==d)+'">'+(ZH?'周'+WZ[L.dow(d)]:WD[L.dow(d)])+'<b>'+(+d.slice(8))+'.'+(+d.slice(5,7))+'</b></button>').join('')+
+    ks.map(k=>'<div class="rh">'+TX[k]+'</div>'+ds.map(d=>{const c=(G[k]||{})[d]||{o:[],a:[]},o=c.o.filter(x=>MAIN(k,x)),a=c.a.filter(x=>MAIN(k,x));return '<button class="c'+(!o.length&&!a.length&&cls(d)?' x':'')+'" data-d="'+d+'" aria-label="'+esc(KIND[k]+' '+short(d))+'">'+(o.length?'<span class="o">'+TX.o+'</span>':'')+(a.length?'<span class="a">'+TX.a+'</span>':'')+'</button>'}).join('')).join('')+'</div>';
+    const ex=[];if(cls(ds[3]))ds.forEach(d=>{const c=((G.gro||{})[d]||{a:[]}).a.filter(x=>MAIN('gro',x));if(c.length&&L.dow(d)!=4)ex.push(d)});ex.slice(0,1).forEach(d=>h+='<p class="wn red">'+(ZH?'只有这个星期例外：大货周'+WZ[L.dow(d)]+' '+(+d.slice(8))+'.'+(+d.slice(5,7))+' 到，因为周四是假日。':'Only this week: groceries come '+WL[L.dow(d)]+' '+dm(d)+', because of the holiday on Thursday.')+'</p>');
+    if(!ex.length&&w&&ds.some(d=>((G.gro||{})[d]||{a:[]}).a.length))h+='<p class="wn">'+(ZH?'恢复正常：大货周四到。':'Back to normal: groceries come on Thursday.')+'</p>'}
+  if(ZH){h+='<p class="sum" style="margin-top:10px">海鲜没有固定日子，需要才订。</p>';$('m').innerHTML=h;return}
+  if(t<s)h+='<p class="sum" style="margin-top:12px"><b>Today, '+long(t)+', is not in this table: <button class="lk" data-v0="t" style="color:inherit;font-weight:600">see Today</button></b></p>';h+='<p class="sum" style="margin-top:12px">Seafood has no fixed day. Tap a day to see who does what.</p>'+dayBox(SEL,G);$('m').innerHTML=h}
+function dayBox(d,G){const t=today(),g=L.dow(d),J=(a,b)=>'<div class="jb"><span>'+a+'</span><div>'+b+'</div></div>';let h='<section class="day"><h3>'+long(d)+'</h3>',n=0;
+  const cn=[];if(g==5){cn.push([pick(d,['Kateryna','Erlend','Tia']),'Full count, all rooms, before 19:00']);cn.push([pick(d,['Michał','Luis']),'Hygiene, before 12:00'])}
+  if(((G.veg||{})[d]||{o:[]}).o.length)cn.push([pick(d,g==0?['Panita','Iacob']:CNT.veg),'Vegetables, before the order is sent']);if(g==1&&((G.dri||{})[d]||{o:[]}).o.length)cn.push([pick(d,CNT.dri),'Drinks and coffee']);if(((G.by||{})[d]||{o:[]}).o.length)cn.push([{who:g==1?'Magda and Hu':'Magda and Jian'},'Bao Ying, the day before the order at the latest']);
+  cn.forEach(c=>{n++;h+=J('Count',per(c[0])+'<small>'+c[1]+'</small>')});
+  Object.keys(KIND).forEach(k=>{const c=((G[k]||{})[d]||{o:[]}).o;if(!c.length)return;n++;h+=J('Order',per(k=='by'?{who:'Magda',stand:g==1?'Hu':'Jian'}:pick(d,WHO[k]))+'<small>'+KIND[k]+(c[0].last>d?', today or by '+short(c[0].last):'')+'</small>'+c.map(x=>'<small>'+esc(FAM(x.sup))+': comes '+arrT(x.ar,x.un)+(x.early?', send before '+nice(x.cut)+' '+hm(x.cut):'')+'</small>').join(''))});
+  const ar=Object.keys(KIND).filter(k=>k!='by').flatMap(k=>((G[k]||{})[d]||{a:[]}).a);if(ar.length){n++;const p=pick(d,g==2||g==3?['Tia','Erlend','Kateryna']:['Luis','Erlend','Tia','Iacob']);h+=J('Receive',per(p)+'<small>'+[...new Set(ar.map(x=>FAM(x.sup)+(x.un?' (day not confirmed)':'')))].map(esc).join(', ')+'</small>'+(p.t>'11:00'?'<small>From '+p.t+'. Cold goods before that: Michał.</small>':''))}
+  const ab=((G.by||{})[d]||{a:[]}).a;if(ab.length){n++;h+=J('Receive','<b>'+(g==1||d=='2026-12-30'?'Hu':'Jian')+'</b> (stand-in Magda)<small>Bao Ying: '+ab.map(x=>esc(FAM(x.sup))).join(', ')+'</small>')}
+  if(!n)h+='<p class="sum">'+(cls(d)?'Holiday. ':'')+'Nothing to order or receive.</p>';if(d>='2027-01-04'&&d<'2027-02-01'&&n)h+='<p class="sum" style="font-size:14px">The rota from 4.1 is not finished: names are the usual people.</p>';return h+'</section>'}
+/* every item has one answer, and its whole record: count, counter, system, order, delivery note */
+const ANS={now:'Order today',ordered:'Already ordered',may:'May be needed',next:'Next order day',none:'Enough',any:'Seafood, any day',count:'Not counted'};
+function ans(x){const o=ST[x.id],k=ADD[x.id]||inDay(x)?'now':o.m?'may':o.k,A=(a,u)=>arrT(a,u);let t='';
+  if(k=='now')t=(SK[x.id]?'left out by '+ME:qM(x)>0?num(qM(x))+' '+unit(x):'write how many')+', '+FAM(supOf(x));
+  else if(o.k=='ordered')t=(o.orders||[]).map(h=>num(toM(x,h.q))+' '+unit(x)+' at '+FAM(h.sup)+(h.late?', should have come':h.arrive<today()?', came '+short(h.arrive):h.arrive==today()?', comes today':', arrives '+short(h.arrive))).join('; ');
+  else if(k=='may')t='may be empty '+short(o.m.out)+(o.m.any?'':', the next normal order comes '+short(o.m.until));
+  else if(k=='next')t=long(o.day)+', '+FAM(x.sup)+(o.q>0?', about '+num(toM(x,o.q))+' '+unit(x):'');
+  else if(k=='none')t=o.left?'left out by '+o.left+' '+nice(o.t):num(+x.st||0)+' '+u1(x)+' counted '+nice(x.stT);
+  else if(k=='any')t=last(x)?'last order '+last(x):'no order in the last 4 weeks';
+  else t=(x.stT?'last counted '+nice(x.stT):'never counted')+(last(x)?', last order '+last(x):'');if(SHORT(x)&&k!='now')t+='. '+shortT(x);
+  return {k,t}}
+function rec(x){const r=[],O=v=>num(toM(x,v))+' '+unit(x);r.push(['Counted',x.stT?num(+x.st||0)+' '+u1(x)+', '+nice(x.stT)+' by '+(x.stWho||'?'):'never']);if(x.ask)r.push(['Counter suggested',O(+x.ask.q)+', '+x.ask.who]);if(x.sys>0)r.push(['System suggested',O(x.sys)]);
+  x.hist.slice().sort((a,b)=>a.t-b.t).forEach(h=>{if(h.k=='skip')r.push(['Left out',nice(h.t)+' by '+h.by]);else{r.push(['Ordered',O(h.q)+', '+nice(h.t)+' by '+h.by+(h.sup&&h.sup!=x.sup?' at '+FAM(h.sup):'')]);r.push(['Delivery note',h.rec?O(h.rec.q)+', '+nice(h.rec.t):h.never?'never came'+(h.neverBy?', '+h.neverBy:''):'not yet, expected '+short(h.arrive||L.sentArrival(h.sup||x.sup,H,h.t).a)])}});
+  if(!x.hist.some(h=>h.k=='sent')&&last(x))r.push(['Last order',last(x)]);r.push(['Supplier',FAM(x.sup)+', '+x.art]);return r}
+function all(){const r=Object.values(IT).map(x=>Object.assign({x},ans(x))),q=FT.toLowerCase(),n={};r.forEach(y=>n[y.k]=(n[y.k]||0)+1);const ls=r.filter(y=>(!OK||y.k==OK)&&(!q||(y.x.nm+' '+y.x.zh+' '+y.x.art).toLowerCase().includes(q))).sort((a,b)=>a.x.nm.localeCompare(b.x.nm,'nb'));
+  $('m').innerHTML=VW()+'<h1>Find an item</h1><input class="fi" id="fi" placeholder="Search" aria-label="Search an item" value="'+esc(FT)+'"><div class="tg">'+Object.keys(ANS).filter(k=>n[k]).map(k=>'<button data-ok="'+k+'" aria-pressed="'+(OK==k)+'">'+ANS[k]+' '+n[k]+'</button>').join('')+'</div>'+ls.slice(0,q||OK?400:60).map(y=>{const x=y.x,op=FOLD['h'+x.id];return '<button class="oc" data-f="h'+x.id+'" aria-expanded="'+!!op+'"><b>'+esc(x.nm)+'</b><small><b style="color:var(--ink)">'+ANS[y.k]+':</b> '+esc(y.t)+'</small></button>'+(op?'<div class="hs"><dl>'+rec(x).map(z=>'<dt>'+esc(z[0])+'</dt><dd>'+esc(z[1])+'</dd>').join('')+'</dl>'+(y.k=='now'?'':'<button class="b" data-add="'+x.id+'">'+(y.k=='ordered'?'Order more':'Order it today')+'</button>')+'</div>':'')}).join('')+(!q&&!OK&&ls.length>60?'<p class="sum">'+(ls.length-60)+' more: search or tap a group.</p>':'')}
+/* one order = one oid until it is saved: pressing again after a failure can never store it twice */
+const OID={},save=async a=>{try{await call('planSent',a);return true}catch(e){busy=false;ERR='';DONE='';const m=String(e&&e.message||'');FAIL=/^(Not saved:|This order|The same order|This page|Test login|Unknown item|Nothing to save)/.test(m)?m:'Not saved: no connection. Your numbers are still here. Press the button again. Do not order it a second time in Millum.';draw();return false}},again=async()=>{try{await load();return true}catch(e){busy=false;$('m').innerHTML='<div class="done red" role="alert">Saved, but the page could not load again. Open the page again when you have signal. Do not send the order a second time.</div>';return false}};
+async function load(){D=await call('orderDay',{});LT=Date.now();if(D.who)for(const k in D.who)if(D.who[k].length)WHO[k]=D.who[k];H=D.H.map(h=>Object.assign({},h,{f:new RegExp(h.f,h.fl||'')}));
+  /* an order that did arrive although the answer was lost: forget its oid and the numbers typed for it, or the next order would replace it */
+  Object.keys(OID).forEach(sup=>{const o=OID[sup],L1=D.items.filter(x=>((D.day[x.id]||{}).hist||[]).some(h=>h.oid==o));if(!L1.length&&!(D.none||[]).some(n=>n.oid==o))return;L1.forEach(x=>{delete Q[x.id];delete SK[x.id];delete ADD[x.id];delete ELSE[x.id]});delete OID[sup];delete LATE[sup]});build();draw()}
+const setQ=(id,v)=>{const x=IT[id];if(v>0){Q[id]=v;delete SK[id]}else{delete Q[id];if(inDay(x)&&!ADD[id])SK[id]=1;else if(ADD[id])delete ADD[id]}};
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-o],[data-l],[data-pm],[data-sk],[data-cp],[data-send],[data-f],[data-add],[data-undo],[data-never],[data-v0],[data-ok],[data-d],[data-late],[data-nn]');if(!t||busy)return;const d=t.dataset;if(Date.now()<HOLD&&!d.v0)return;if(d.o||d.late||d.add)DONE='';
+  if(d.late){LATE[d.late]=d.how||1;CUR=d.late;OPEN='';draw();const c=document.querySelector('.hd[data-o="'+CUR+'"]');if(c)c.scrollIntoView();return}
+  if(d.nn&&!FOLD['nn'+d.nn]){FOLD['nn'+d.nn]=Date.now();draw();return}
+  if(d.nn){if(Date.now()-FOLD['nn'+d.nn]<800)return;busy=true;const p=missed(d.nn);if(!(await save({by:ME,oid:'n'+d.nn+p.day,close:d.nn+'|'+p.day,lines:[]})))return;delete FOLD['nn'+d.nn];DONE=FAM(d.nn)+': closed, nothing needed.';if(!(await again()))return;busy=false;return}
+  if(d.v0){V=d.v0;OPEN='';draw();scrollTo(0,0);return}if(d.ok){OK=OK==d.ok?'':d.ok;draw();return}if(d.d){if(ZH)return;SEL=d.d;draw();return}
+  if(d.add){const x=IT[d.add],m=ST[x.id].m,sh=SHORT(x);ADD[x.id]={m:d.aq>0?+d.aq:sh?Math.max(1,Math.ceil(toM(x,sh.q-sh.rec.q)-.05)):m?Math.max(1,Math.ceil(toM(x,m.q)-.05)):0};CUR=x.sup;V='t';OPEN=m&&!sh?'':x.id;draw();scrollTo(0,0);return}
+  if(d.o)CUR=CUR==d.o?'':d.o;else if(d.l)OPEN=OPEN==d.l?'':d.l;
+  else if(d.pm)setQ(OPEN,Math.max(0,(parseFloat(t.parentNode.querySelector('input').value.replace(',','.'))||0)+ +d.pm));
+  else if(d.sk){if(SK[d.sk])delete SK[d.sk];else if(ADD[d.sk]){delete ADD[d.sk];delete Q[d.sk]}else{SK[d.sk]=1;delete Q[d.sk]}OPEN=''}
+  else if(d.f)FOLD[d.f]=!FOLD[d.f];
+  else if(d.cp){const o=cards().find(x=>x.sup==d.cp),x=o.ls.slice().sort(nmS).concat(o.me.slice().sort(meS),o.bl.slice().sort(blS)).filter(l=>!SK[l.id]&&qM(l)>0).map(l=>(ELSE[l.id]?'(search)':l.art)+'\t'+num(qM(l))+' '+unit(l)+'\t'+l.nm).join('\n');try{await navigator.clipboard.writeText(x)}catch(z){}t.textContent='Copied';return}
+  else if(d.send){const o=cards().find(x=>x.sup==d.send),nq=o.ls.find(l=>!SK[l.id]&&!(qM(l)>0));if(nq){OPEN=nq.id;ERR='Not saved yet: write how many '+nq.nm+'.';draw();const f=document.querySelector('.det input');if(f){f.scrollIntoView({block:'center'});f.focus()}return}busy=true;t.textContent='Saving…';const W=o.ls.concat(o.bl,o.me).filter(l=>SK[l.id]||qM(l)>0),oid=OID[o.sup]=OID[o.sup]||'o'+Date.now();
+    if(!(await save({by:ME,oid,sentDay:o.s&&o.s.late=='sent'?o.s.day:'',close:o.s?o.sup+'|'+o.s.day:'',lines:W.map(l=>{const a={a:o.ar,un:o.un},s=o.sup,sy=own(l,sysM(l));return SK[l.id]?{id:l.id,k:'skip',sys:sy}:{id:l.id,k:'sent',q:qOf(l),mq:qM(l),mu:unit(l),u:mp(l)||unit(l)==u1(l)?u1(l):unit(l),sys:sy,staff:l.ask?+l.ask.q:'',sup:s,arrive:a.a,arrU:a.un,add:ADD[l.id]?ADD[l.id].m||1:0,late:o.s&&o.s.late||0}})})))return;delete OID[o.sup];W.forEach(l=>{delete Q[l.id];delete SK[l.id];delete ADD[l.id];delete ELSE[l.id]});const rest=o.n;delete LATE[o.sup];CUR='';OPEN='';DONE=rest?FAM(o.sup)+', '+pl(rest,'item')+': marked as sent. Arrives '+arrT(o.ar,o.un)+'.':FAM(o.sup)+': closed, nothing to order.';if(!(await again()))return;busy=false;HOLD=Date.now()+1200;if(rest){const c=cards(),me=c.find(o=>pick(today(),WHO[o.kind]||WHO.gro).who==ME);if(c.length){DONE+=me?' Next: open '+FAM(me.sup)+'.':' You have no more orders. Still open: '+c.map(o=>FAM(o.sup)+' ('+pick(today(),WHO[o.kind]||WHO.gro).who+')').join(', ')+'.';draw()}}scrollTo({top:0});return}
+  else if(d.never&&!FOLD['nv'+d.never])FOLD['nv'+d.never]=Date.now();
+  else if(d.never&&Date.now()-FOLD['nv'+d.never]<800)return;
+  else if(d.undo||d.never){busy=true;DONE='';let us=null,lv=0;const nz=(D.none||[]).find(n=>n.oid==d.undo);if(d.undo)Object.values(IT).forEach(x=>x.hist.forEach(h=>{if(h.oid!=d.undo)return;if(h.k=='skip'){SK[x.id]=1;return}us=h.sup;lv=h.late;const m=h.mq||(mp(x)?Math.round(h.q*x.mp.f*100)/100:h.q);Q[x.id]=m;if(h.sup!=x.sup)ELSE[x.id]=h.sup;if(h.add)ADD[x.id]={m:h.add}}));if(!(await save({undo:d.undo||'',never:d.never||'',by:ME})))return;if(nz)us=nz.sup;CUR=us;if(d.never)CUR=d.never.split('|')[0];if(!(await again()))return;busy=false;if(us&&missed(us)&&!nz){LATE[us]=lv||1;CUR=us;draw()}scrollTo(0,0);return}
+  draw()});
+/* after typing, only the numbers change. The page is not drawn again, so the next tap is never lost. */
+function soft(id){const kg=document.querySelector('[data-kg="'+id+'"]');if(kg)kg.textContent=kgT(IT[id]);const n=document.querySelector('[data-n="'+id+'"]');if(n)n.innerHTML=SK[id]?'not this time':qH(IT[id]);const o=cards().find(o=>o.sup==CUR),b=document.querySelector('.bar');if(o&&b){const t=document.createElement('div');t.innerHTML=bar(o);const s=b.querySelector('.send'),z=t.querySelector('.send');s.textContent=z.textContent;s.style.cssText=z.style.cssText;const em=document.querySelector('.hd[data-o="'+o.sup+'"] em');if(em)em.textContent=o.n||!o.bl.length?pl(o.n,'item'):''}}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.el){if(t.value)ELSE[t.dataset.el]=t.value;else delete ELSE[t.dataset.el];draw();return}
+  if(t.dataset.q){const id=t.dataset.q,x=IT[id],v=parseFloat(t.value.replace(',','.')),s=toM(x,x.sys)||(LAST(x)?LAST(x).q:0);if(s>0&&v>2*s&&v-s>1&&!confirm((x.sys>0?'The system says ':'The last order was ')+num(s)+'. You wrote '+num(v)+'. Is '+num(v)+' right?')){draw();return}setQ(id,v>0?v:0);soft(id)}});
+document.addEventListener('input',e=>{if(e.target.id=='fi'){FT=e.target.value;all();const f=$('fi');f.focus();f.setSelectionRange(FT.length,FT.length)}});
+window.ORDER={reload:()=>{reset();return load()},view:v=>{V=v;draw()},log:()=>({ST,IT})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&LT&&Date.now()-LT>12e4){busy=true;load().catch(()=>{}).then(()=>{busy=false})}});   /* back on the page after more than 2 minutes: somebody may have ordered on the other page */
+if(ZH)V='w';if(CP.me())load().catch(e=>{$('m').innerHTML='<div class="done red" role="alert">'+esc(/being tried out|no access|log in/i.test(e&&e.message||'')?e.message:'The page could not load. Check the signal and open it again.')+' <a href="order2.html" style="color:inherit">Open the normal order page</a></div>'});
+}</script>
+<script>CP.wrap({id:'order',title:'Order'});</script>
+</body></html>
