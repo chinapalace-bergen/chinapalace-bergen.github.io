@@ -370,7 +370,7 @@ function small(it,k){const K=cuK(it);if(K)return k==='order'?{f:K,u:it.cu}:null;
 // one question for a number far above the usual ("5" for 5 kg where we order in boxes). Asked once: the answer stays with that number.
 function ask(it,k){const s=state[it.name]||{},q=num(s[k]);if(q===''||badOf(s,k)||(s.ok&&s.ok[k]===q))return null;const P=num(it.par)||0,z=small(it,k);
   if(k==='order'){if(!(P>0&&q>2*P&&q-P>=1))return null;return {q,z:z&&q/z.f<=2*P+.01?z:null}}
-  const l=last[it.name],M=Math.max(P,l?num(l.v)||0:0);return z&&M>0&&q>2*M&&q-M>=1&&q/z.f<=2*M+.01?{q,z}:null}
+  const l=last[it.name],M=z&&z.u==='kg'&&P>0?P:Math.max(P,l?num(l.v)||0:0); /* kg or box: not the last count, it can have the same mistake */return z&&M>0&&q>2*M&&q-M>=1&&q/z.f<=2*M+.01?{q,z}:null}
 const u1=u=>String(u||'').split(' (')[0],many=(n,u)=>fmt(n)+' '+(n!==1&&/^box$/i.test(u)?'boxes':u);
 function askH(it,k){const a=ask(it,k);if(!a)return '';const b=(w,x)=>`<button type="button" data-ans="${k}|${w}">${esc(x)}</button>`,own=many(a.q,k==='stock'&&cuK(it)?it.cu:u1(it.unit));
   return `<div class="ask" role="alert"><b>More than usual.</b> ${a.z?b(Math.round(a.q/a.z.f*100)/100,many(a.q,a.z.u))+b('ok',own):b('ok','Yes, '+own)+b('chg','Change')}</div>`}
