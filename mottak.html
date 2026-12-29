@@ -110,7 +110,7 @@ function render() {
         ${l.pack ? `<div class="pk">📦 ${esc(l.pack)}</div>` : ''}
         <div class="btns"><button type="button" class="b-ok" data-i="${i}" data-a="ok">✓ OK</button><button type="button" class="b-bad" data-i="${i}" data-a="bad">✗ Problem</button></div>
         <div class="prob">
-          <label for="q${i}">Actually received (${u})</label><input id="q${i}" inputmode="decimal" data-i="${i}" data-k="q" placeholder="${f(l.lev)}">
+          <label for="q${i}">How many are OK to use? (${u}) – write 0 if none</label><input id="q${i}" inputmode="decimal" data-i="${i}" data-k="q" placeholder="number">
           <label>What is wrong?</label><div class="chips">${reasons.map(r => `<button type="button" data-i="${i}" data-r="${r}">${r}</button>`).join('')}</div>
           <label for="n${i}">Note (optional)</label><input id="n${i}" data-i="${i}" data-k="n" placeholder="e.g. 1 box crushed">
             <label for="p${i}">Photo (damaged / wrong item)</label><input id="p${i}" type="file" accept="image/*" capture="environment" data-i="${i}" data-photo="1"><div class="fs" id="pi${i}"></div>
@@ -131,7 +131,9 @@ function render() {
     const n = items.filter(l => l.s).length;
     document.getElementById('pbar').style.width = (items.length ? n / items.length * 100 : 100) + '%';
     document.getElementById('ptxt').textContent = `${n} / ${items.length} checked`;
-    document.getElementById('send').disabled = !(n === items.length && name());
+    const noQ = items.filter(l => l.s === 'bad' && !/^\s*\d+([.,]\d+)?\s*$/.test(l.q)).length;
+    if (noQ) document.getElementById('ptxt').textContent += ` · ${noQ} without a number`;
+    document.getElementById('send').disabled = !(n === items.length && name() && !noQ);
   };
   const rememberMe = () => { try { localStorage.setItem('vm_who', name()); } catch (e) {} };
   const name = () => who.value === '__other' ? document.getElementById('other').value.trim() : who.value;
@@ -153,7 +155,7 @@ function render() {
     img.onerror = () => { info.textContent = '❌ Could not read this photo – try again'; };
     img.src = url;
   });
-  app.addEventListener('input', e => { const t = e.target; if (t.dataset.k) lines[+t.dataset.i][t.dataset.k] = t.value; });
+  app.addEventListener('input', e => { const t = e.target; if (t.dataset.k) { lines[+t.dataset.i][t.dataset.k] = t.value; upd(); } });
   document.getElementById('allok').addEventListener('click', () => { items.forEach(l => { if (!l.s) l.s = 'ok'; }); upd(); });
   who.addEventListener('change', () => { document.getElementById('other').style.display = who.value === '__other' ? 'block' : 'none'; upd(); });
   document.getElementById('other').addEventListener('input', upd);
@@ -206,7 +208,7 @@ function showDone(who, at, all, fresh) {
     let r = '', p = '';
     b.remove();
     box.insertAdjacentHTML('beforeend', `<div class="late">
-      <label>Actually received (${u})</label><input class="lq" inputmode="decimal" placeholder="${f(l.lev)}">
+      <label>How many are OK to use? (${u}) – write 0 if none</label><input class="lq" inputmode="decimal" placeholder="number">
       <label>What is wrong?</label><div class="chips">${reasons.map(x => `<button type="button" data-lr="${x}">${x}</button>`).join('')}</div>
       <label>Note</label><input class="ln" placeholder="e.g. 1 box crushed">
       <label>Photo</label><input class="lp" type="file" accept="image/*" capture="environment"><div class="fs lpi"></div>
@@ -230,6 +232,7 @@ function showDone(who, at, all, fresh) {
     q('.lcancel').onclick = () => showDone(who, at, all, false);
     q('.lsend').onclick = () => {
       const who2 = q('.lw').value === '__other' ? q('.lo').value.trim() : q('.lw').value, rec = q('.lq').value.trim(), cm = q('.ln').value.trim();
+      if (!/^\d+([.,]\d+)?$/.test(rec)) { q('.lmsg').textContent = 'Write how many are OK to use (0 if none).'; return; }
       if (!r && !cm) { q('.lmsg').textContent = 'Choose what is wrong.'; return; }
       if (!who2) { q('.lmsg').textContent = 'Choose your name.'; return; }
       const btn = q('.lsend'); btn.disabled = true; btn.textContent = 'Sending…';
