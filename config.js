@@ -6,14 +6,16 @@ window.CP_NEW = true;
 (function () {
   try {
     if (!window.CP_NEW || window.top !== window.self) return;
-    var m = /^\/(?:(app)\/(index|calendar|deliveries|history|settings)\.html|(app)\/|(inventory|order2|order-day|order)\.html)$/.exec(location.pathname);
+    var q = /^\/mottak\.html$/.test(location.pathname) && !/[?&]old=1\b/.test(location.search) && /[?&]d=([\w-]+)/.exec(location.search);
+    if (q) { location.replace('/new/?d=' + q[1]); return; }                           // checklist links from WhatsApp: China Palace and Bao Ying, no login
+    var m = /^\/(?:(app)\/(index|calendar|deliveries|history|settings)\.html|(app)\/|(inventory|order2|order-day|order|check|count)\.html)$/.exec(location.pathname);
     if (!m || /[?&]store=by\b/i.test(location.search)) return;                       // Bao Ying keeps its pages for now
     var now = Date.now(), old = Number(sessionStorage.getItem('cp-old')) || 0;          // ?old=1 = look at an old page: this tab stays there until one hour without use
     if (/[?&]old=1\b/.test(location.search) || now - old < 36e5) { sessionStorage.setItem('cp-old', String(now)); return; }
     var J = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
     var me = J('cp-me-v1'), acc = J('cp-acc-v1'), n = String(me && me.name || '').trim().toLowerCase(), o = acc && String(acc.name || '').trim().toLowerCase() === n && acc.orders || [];
     if (['jian', 'jian zhang', 'magda', 'ran test'].indexOf(n) >= 0 || o.length && o.every(function (x) { return /^by$/i.test(x); })) return;   // Bao Ying's people, and the login for checks
-    var at = { t: now, p: ({ calendar: 'calendar', deliveries: 'receive', history: 'count', settings: 'me', inventory: 'count', order2: 'order', 'order-day': 'order', order: 'count' })[m[2] || m[4]] || 'today', s: [] };
+    var at = { t: now, p: ({ calendar: 'calendar', deliveries: 'receive', history: 'count', settings: 'me', inventory: 'count', order2: 'order', 'order-day': 'order', order: 'count', check: 'me/odd', count: 'count' })[m[2] || m[4]] || 'today', s: [] };
     if (m[2] === 'history' || m[4] === 'order') at.ct = 'rec';                          // Stock count records
     localStorage.setItem('cp-one-at', JSON.stringify(at));
     location.replace('/new/');
