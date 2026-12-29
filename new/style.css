@@ -10,6 +10,7 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;strok
 #app{max-width:680px;margin:0 auto;padding:0 16px calc(var(--nav) + 32px + var(--safe))}#app.has{padding-bottom:calc(var(--nav) + 8.5rem + var(--safe))}
 .top{display:flex;align-items:center;min-height:52px;gap:8px;padding-top:4px}.back{display:flex;align-items:center;gap:2px;min-height:44px;margin-left:-8px;padding-right:12px}.sp{flex:1}
 h1{font-size:1.75rem;line-height:1.2;font-weight:700;letter-spacing:-.015em;margin:2px 0 14px}.top h1{margin:0;flex:1}
+.st{background:var(--ink);color:#fff;border-radius:8px;padding:3px 9px;font-size:.8125rem;font-weight:600;white-space:nowrap}
 .me{min-width:44px;height:44px;display:grid;place-items:center}.me span{min-width:34px;height:34px;padding:0 7px;border-radius:17px;background:var(--fill);display:grid;place-items:center;font-size:.8125rem;font-weight:600}
 .sub{color:var(--mut);font-size:.9375rem;margin:-10px 0 14px}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:8px 0 18px}.seg button{flex:1;min-height:44px;text-align:center;border-radius:8px;font-size:.9375rem;font-weight:500;padding:4px}.seg [aria-selected=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
