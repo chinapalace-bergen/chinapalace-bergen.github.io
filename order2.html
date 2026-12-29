@@ -251,6 +251,8 @@ srch:'Søk: navn / varenr',openonly:'Ikke bestilt ennå',showall:'Alle',banner:'
 wd:['søn','man','tir','ons','tor','fre','lør']}};
 const $=id=>document.getElementById(id);
 let LANG='en';   // 16.12.2026 (Ran): English only for now
+/* 27.12 (Ran): Bao Ying gets used to this page beside the old forms; remove BYP + BYT when BY orders from here */
+const BYP=true,BYT={"zh": ["⏳ 还没盘点，系统现在算不出要订多少。1 月 1 日盘点后这里才有数字。在那之前照旧单子订。", "🔰 熟悉阶段：继续按旧单子订。在 Millum 下的单会自动出现在这里。真的订了才点「已订」，点错了再点一下取消。"], "en": ["⏳ No stock count yet, so this page cannot calculate anything. Numbers come after the count on 1 January. Until then, order from the old list.", "🔰 Getting used to this page: keep ordering from the old list. Orders you send in Millum show up here by themselves. Tick “Ordered” only if you really ordered it. Wrong tick? Undo it at once."], "no": ["⏳ Ingen varetelling ennå, så siden kan ikke regne ut noe. Tallene kommer etter tellingen 1. januar. Bestill fra den gamle listen til da.", "🔰 Bli kjent med siden: bestill fortsatt fra den gamle listen. Bestillinger du sender i Millum, kommer hit av seg selv. Kryss av bare når varen virkelig er bestilt. Feil kryss? Angre med en gang."]};
 // 16.12: ?store=by = Bao Ying order list (own items, Magda orders on Tuesday). Own 'who' filter key.
 const BYO=/[?&]store=by\b/i.test(location.search),WK=BYO?'cpo2-who-by':'cpo2-who',ARG=o=>Object.assign(BYO?{store:'BY'}:{},{view:1},o);
 let SEL=[];try{SEL=JSON.parse(localStorage.getItem(WK)||'[]')}catch(e){}
@@ -503,11 +505,12 @@ let VIEW=(/[?&]v=([abc])/.exec(location.search)||[])[1]||(()=>{try{return localS
     const di=/<div>• (<b>\d+ drinks<\/b>)(.*?) – (ask .*?)<\/div>/.exec(no);if(di)BX.push('<div>'+di[1]+di[2]+' – '+di[3]+'</div>');
     /* meat and drinks that are not on the list: always visible, a stand-in must ask for them */
     if(/<div>• /.test(no))NOL=no.replace(/<div class="nlo">.*?<\/div>/,'').replace(' how much to order','').replace(' never counted or without a PAR','').replace(/<div>• /g,' <div>')}
-  let h=(nOpen&&!Q?'<div class="how1">Order in Millum first, then tick it here.</div>':'')+NOL+wb+(BX.length?'<div class="todo1">'+BX.join('')+'</div>':'');
+  const byN=BYO&&BYP&&!D.lines.length&&(D.none||[]).some(l=>l.why==='nocount');
+  let h=(BYO&&BYP?(Q?'':'<div class="how1" id="byp">'+esc((BYT[LANG]||BYT.en)[byN?0:1])+'</div>'):nOpen&&!Q?'<div class="how1">Order in Millum first, then tick it here.</div>':'')+NOL+wb+(BX.length?'<div class="todo1">'+BX.join('')+'</div>':'');
   if(!Q&&nOpen)h+='<div class="steps"><span><i>1</i>'+T('st1')+'</span><span><i>2</i>'+T('st2')+'</span><span><i>3</i>'+T('st3')+'</span></div>';
   if(L0.length&&!nOpen)h+='<div class="banner ok">'+esc(T('bannerok'))+'</div>';
   if(!Q)h+=gaps(L0);
-  if(!L.length&&(Q||!L0.length))h+='<div class="empty">'+esc(Q?T('nomatch',{q:Q}):T('nothing'))+'</div>';
+  if(!L.length&&(Q||!L0.length)&&!(byN&&!Q))h+='<div class="empty">'+esc(Q?T('nomatch',{q:Q}):T('nothing'))+'</div>';
   const days=[...new Set(L.map(l=>l.day))].sort();
   const sups={};(D.sups||[]).forEach(s=>sups[supKey(s.name)]=s);
   days.forEach(d=>{
