@@ -44,10 +44,14 @@ dialog{border:0;padding:0;background:var(--bg);color:inherit;width:100%;max-widt
 .in.bad{border:2px solid var(--act)}
 .pc{width:44px;height:44px;flex:none;border-radius:8px;object-fit:contain;background:#fff;display:block}i.pc{background:var(--bg)}.ci .t{display:flex;align-items:center;gap:10px}.ci .t>span{min-width:0;flex:1}.pb{display:block;width:180px;height:180px;object-fit:contain;margin:0 auto 14px;background:#fff;border-radius:14px}
 textarea{width:100%;min-height:92px;background:#fff;border:1px solid #a9a9b1;border-radius:12px;padding:11px 13px}select.r{appearance:auto}
-#ts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 6.6rem + var(--safe));background:#1c1c1e;color:#fff;border-radius:12px;padding:11px 16px;font-size:.9375rem;z-index:9;max-width:88%;width:max-content}
+[hidden]{display:none!important}#ts{position:fixed;inset:auto;margin:0;border:0;pointer-events:none;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 6.6rem + var(--safe));background:#1c1c1e;color:#fff;border-radius:12px;padding:11px 16px;font-size:.9375rem;z-index:9;max-width:88%;width:max-content}
 @media(min-width:900px){nav{top:0;right:auto;width:210px;border-top:0;border-right:1px solid var(--line)}nav>div{flex-direction:column;height:auto;padding:70px 10px 0;gap:3px}nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:11px;font-size:1rem;min-height:46px;padding:0 13px;border-radius:10px}nav [aria-current]{background:var(--bg)}nav em{position:static;margin-left:auto}body{padding-left:210px;--nav:0px}.bar{left:210px}dialog{margin:auto;border-radius:20px}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.5}}}
 
 .qs{flex:1 1 100%}.qs:empty{display:none}.wr{flex-wrap:wrap}.r:has(.qs:empty){row-gap:0}.qs p{font-size:.9375rem;margin-bottom:7px}.qs div{display:flex;gap:9px}.qs .btn{min-height:44px;padding:6px 12px}
 
 .ti{flex:1 1 9rem;min-width:0;min-height:44px;text-align:right;outline-offset:2px}.r .ti::placeholder{color:#77777f}.ck{width:20px;flex:none}
+/* checklist: a problem is a red cross; the page behind the WhatsApp link has no menu */
+.mk.no[aria-pressed=true] i{background:var(--act);border-color:var(--act)}.gu{--nav:0px}.lgs{flex:0 0 11rem}.lgs .seg{margin:0}
+@media(min-width:900px){body.gu{padding-left:0}.gu .bar{left:0}}
+#ts.up{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}.q{overflow-wrap:normal}
