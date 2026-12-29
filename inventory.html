@@ -162,6 +162,8 @@ dialog{background:var(--card);color:var(--ink)}
 .top .q{margin-top:10px;height:42px}
 .bar{height:4px;background:#e5e1db}
 .pgh .seg button{white-space:nowrap;padding:0 11px;font-size:13px;height:36px}
+/* 27.12 Bao Ying counts only (orders stay on the old forms): no order box, no order suggestion, no order-day question */
+.bynote{margin:12px 0;padding:12px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--card);font-size:15px;line-height:1.4}
 </style>
 <meta name="theme-color" content="#c3242b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -213,7 +215,7 @@ dialog{background:var(--card);color:var(--ink)}
 (function(){
 // 16.12: ?store=by = Bao Ying count page – same features as CP (own draft/name/list keys). Before BY goes live only Ran/Charlotte (own PIN) can open it.
 const BYV=/[?&]store=by\b/i.test(location.search);let byLive=false;
-const APP='web 2026-12-17w',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA=BYV?'cp-inv-data-by':'cp-inv-data-v1';
+const APP='web 2026-12-28by-full',KEY=BYV?'cp-inv-draft-by':'cp-inv-draft-v1',WHO=BYV?'cp-inv-who-by':'cp-inv-who',DATA=BYV?'cp-inv-data-by':'cp-inv-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function oddWhy(st,q,par,prev,u){const w=[],P=par!==''&&par>0?par:'',pv=prev!==''&&prev>0?prev:'',U=u?' '+u:'',pl=(P!==''?`PAR is ${P}`:'')+(pv!==''?(P!==''?', ':'')+`last count ${pv}`:'');
@@ -232,7 +234,7 @@ const LIST_ORDER=['Grocery','Veg','Meat','Service','Hygiene','Prep'];
 let sups=[],extraPh=[],items=[],last={},people=[],state={},photos={},area='All',me='',showAll=false,test=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({state,who:$('who').value,extra:$('extraTxt').value}))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');state=d.state||{};$('who').value=d.who||'';$('extraTxt').value=d.extra||''}catch(e){}
-const mine=it=>!me||it.who.some(w=>norm(w)===norm(me));
+const mine=it=>!me||it.who.some(w=>norm(w)===norm(me)||(BYV&&(norm(w).startsWith(norm(me)+' ')||norm(me).startsWith(norm(w)+' '))));   // 27.12: BY login 'Jian' sees items of 'Jian Zhang' (and the other way round)
 const visible=()=>items.filter(it=>showAll||mine(it));
 // 11.12 (Ran): managers change who counts / storage place / type on the page, never in the sheet
 // Ran + Charlotte: every item. Iacob + Mladen: only items counted by Iacob or Mladen, and only between the two of them (server checks the same)
@@ -272,7 +274,7 @@ function apply(d){
   items=d.items;items.forEach(it=>it.area0=it.area);sortItems();last=d.last;people=d.people||[];test=!!d.test;sups=Array.isArray(d.sups)?d.sups:[];
   if(BYV){byLive=!!d.live;$('testtag').textContent=byLive?'BY':'BY · BEFORE START'}
   $('wk').textContent=d.week;$('testtag').hidden=!test&&!BYV;
-  $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is ordered from it. ':'Your count is used for "Suggested orders". ')+'Every submit is kept; nothing is overwritten. ';
+  $('foottxt').firstChild.textContent=(test?'Test mode: saves to a test log only, nothing is ordered from it. ':BYV?'Your count is saved as Bao Ying stock and your order goes to the Bao Ying order list. ':'Your count is used for "Suggested orders". ')+'Every submit is kept; nothing is overwritten. ';
 }
 // 11.12 own order (Kateryna): items keep their storage area; inside an area the person's saved walking order, the rest A–Z after it.
 // Only when the page is opened as that person. Everyone else: A–Z as before.
@@ -398,8 +400,8 @@ function render(){
     html+=`<div class="it${low?' low':''}${done?' done':''}${me&&!mine(it)?' other':''}" data-i="${i}">
 ${/^(https:\/\/|data:image\/jpeg;base64,)/.test(it.img)?`<img class="thumb" loading="lazy" src="${esc(noCrop(it.img))}" alt="Picture of ${esc(it.name)} – tap to enlarge" onerror="this.remove()">`:''}<div class="nm">${esc(it.name)}</div>${it.zh?`<div class="zh">${esc(it.zh)}</div>`:''}
 <div class="meta"><span class="lst">${esc(it.list)}</span>${it.list==='Prep'?'<span>Count only – not ordered</span>':`<span>PAR <b>${esc(fmt(it.par)||'–')}</b> ${esc(it.unit)}</span>`}<span>Last count <b>${esc(fmt(lv)||'–')}</b>${K&&fmt(lv)?` ${esc(it.unit)} = ${esc(fmt(Math.round(lv*K*10)/10))} ${esc(it.cu)}`:''} (${esc(ld)})</span>${K?`<span><b>Count in ${esc(it.cu)}</b> · 1 ${esc(it.unit)} = ${esc(fmt(K))} ${esc(it.cu)}</span>`:''}${boxSz(it)?`<span>1 ${esc(it.unit)} = ${esc(boxSz(it).replace('.',','))}</span>`:''}${it.sup&&it.sup!=='Encon'&&it.list!=='Veg'?`<span>${esc(it.sup)}</span>`:''}${it.art?`<span>#${esc(it.art)}</span>`:''}${showAll&&it.who.length?`<span>${esc(it.who.join(', '))}</span>`:''}${it.area0&&it.area!==it.area0?`<span>📍 normally in ${esc(label(it.area0))}</span>`:''}${it.cat?`<span>${esc(it.cat)}</span>`:''}${canEd(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Change who counts, place or type of ${esc(it.name)}">✏ Edit</button>`:(canStop(it)&&it.id?`<button class="ed" type="button" data-ed="1" aria-label="Stop ${esc(it.name)}">⏸ Stop</button>`:'')}</div>
-<div class="f"><div><div class="lbl">In stock${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock"${badOf(s,'stock')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'stock')||fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${badOf(s,'stock')?`<div class="bm" role="alert">${badMsg}</div>`:''}${askH(it,'stock')}${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
-${it.list==='Prep'?'':`<div><div class="lbl">Order${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order"${badOf(s,'order')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'order')||fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${badOf(s,'order')?`<div class="bm" role="alert">${badMsg}</div>`:''}${askH(it,'order')}${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div>`}</div>
+<div class="f"><div><div class="lbl">${BYV?'Left now – count what is left':'In stock'}${(K?it.cu:it.unit)?` <span class="u">${esc(K?it.cu:it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="stock" data-d="-1" aria-label="Less stock">−</button><input inputmode="decimal" data-k="stock"${badOf(s,'stock')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'stock')||fmt(st))}" aria-label="Stock ${esc(it.name)}"><button type="button" data-k="stock" data-d="1" aria-label="More stock">+</button></div>${badOf(s,'stock')?`<div class="bm" role="alert">${badMsg}</div>`:''}${askH(it,'stock')}${kgPer(it)?`<div class="kg" data-kg="stock">${esc(kgTxt(it,st,'stock'))}</div>`:''}</div>
+${it.nf?'<div class="mut" style="font-size:13px;align-self:center"><b>Order separately</b> – this item is not on the Google order list. 单独订货，订货单上没有这一项。</div>':''}${it.list==='Prep'||it.nf?'':`<div><div class="lbl">${BYV?'Order – how many to order':'Order'}${it.unit?` <span class="u">${esc(it.unit)}</span>`:''}</div><div class="step"><button type="button" data-k="order" data-d="-1" aria-label="Order less">−</button><input inputmode="decimal" data-k="order"${badOf(s,'order')?' class="bd" aria-invalid="true"':''} value="${esc(badOf(s,'order')||fmt(num(s.order)))}" aria-label="Order ${esc(it.name)}"><button type="button" data-k="order" data-d="1" aria-label="Order more">+</button></div>${badOf(s,'order')?`<div class="bm" role="alert">${badMsg}</div>`:''}${askH(it,'order')}${kgPer(it)?`<div class="kg" data-kg="order">${esc(kgTxt(it,s.order,'order'))}</div>`:''}</div>`}</div>
 ${gap>0&&num(s.order)===''?`<button class="sug" type="button" data-sug="${gap}">Below PAR – order ${gap}?</button>`:''}
 ${(s.open||s.note)?`<textarea class="nt" data-k="note" placeholder="Note (optional)">${esc(s.note||'')}</textarea>`:'<button class="addnote" type="button" data-open="1">+ Add note</button>'}
 <label class="ph">📷 Photo for this count<input type="file" accept="image/\x2a" capture="environment" data-photo="1" hidden></label>${it.img?'':'<label class="ph">🖼 Set item picture<input type="file" accept="image/\x2a" capture="environment" data-itemphoto="1" hidden></label>'}${photos[it.name]?'<span class="phok">photo added ✓</span>':''}
@@ -461,7 +463,9 @@ function lines(){return items.filter(it=>{const s=state[it.name]||{};return num(
   return {name:it.name,list:it.list,unit:it.unit,stock:K&&st!==''?Math.round(st/K*100)/100:st,order:num(s.order),note:K&&st!==''?(`${fmt(st)} ${it.cu} counted`+(nt?' · '+nt:'')):nt,photo:photos[it.name]||null}})}
 // 16.12 Bao Ying: same page and features, own item list (Items Store = BY). Counts go to the Log like CP; the BY order list is order2.html?store=by
 function loadBY(){
-  document.title='Bao Ying – Inventory count';document.querySelector('#top h1').textContent='Bao Ying – count';
+  document.title='Bao Ying – Inventory count';document.querySelector('#top h1').textContent='Bao Ying – count';document.body.classList.add('bys');
+  if(!$('bynote')){const n=document.createElement('div');n.id='bynote';n.className='bynote';n.innerHTML='<b>Two numbers per item: Left now = what is on the shelf. Order = how many to order (leave 0 if none).</b><br>Count in the unit shown next to the box. 0 is fine. Fill it in here once – do not also fill the old order form.<br><span class="mut">每样两个数：「Left now」＝现在还剩多少；「Order」＝要订多少（不订就 0）。单位看格子旁边的字。只在这里填一次，不要再填旧的订货表。</span>';const m=$('main');m.insertBefore(n,m.firstChild)}
+  const ex=$('extraTxt');if(ex)ex.placeholder='e.g. Cheap rice 20 kg – 4 bags left';
   if(!started){let c=null;try{c=JSON.parse(localStorage.getItem(DATA)||'null')}catch(e){}if(c&&c.items&&c.items.length)start(c,true)}
   const a=ADM.find(x=>localStorage.getItem(MPK(x))),o={store:'BY'};if(a){o.adm=a;o.apin=localStorage.getItem(MPK(a))}
   google.script.run.withSuccessHandler(d=>{net('');start(d)})
@@ -476,12 +480,14 @@ $('go').addEventListener('click',()=>{
   const B=bads().concat(asks());if(B.length){const b=B[0];area='All';cats=new Set();$('q').value='';if(!mine(b))showAll=true;render();const c=document.querySelector(`.it[data-i="${items.indexOf(b)}"]`);if(c)c.scrollIntoView({block:'center'});return} // a number nobody can read, or a question without an answer, is never sent
   const L=lines(),ex=$('extraTxt').value.trim();
   const ords=L.filter(x=>x.order>0);
-  $('dsub').textContent=`${L.length+(ex||extraPh.length?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
+  $('dsub').textContent=BYV?`${L.length+(ex||extraPh.length?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`:`${L.length+(ex||extraPh.length?1:0)} lines · ${ords.length} with order · ${$('who').value.trim()}`;
   const lists=[...new Set(L.map(x=>x.list))].sort((a,b)=>LIST_ORDER.indexOf(a)-LIST_ORDER.indexOf(b));
   $('dbody').innerHTML=lists.map(li=>{const O=ords.filter(x=>x.list===li),c=L.filter(x=>x.list===li).length;
     return `<h3 style="font-size:16px;margin:12px 0 4px">${esc(li)} <span class="mut">· ${c} counted</span></h3>`+(O.length?`<table><tr><th>Item</th><th class="n">Stock</th><th class="n">Order</th></tr>${O.map(x=>`<tr><td>${esc(x.name)}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(fmt(x.stock))} ${esc(x.unit)}</td><td class="n"><b>${esc(fmt(x.order))}</b> ${esc(x.unit)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">No orders, only stock counts.</p>')}).join('')+(ex?`<p><b>Not on list:</b> ${esc(ex)}</p>`:'');
   const V=visible(),miss=V.length-V.filter(it=>num((state[it.name]||{}).stock)!=='').length;
-  if(miss)$('dbody').insertAdjacentHTML('beforeend',`<p class="mut">${miss} of your items have no count. That is fine for a top-up order.</p>`);
+  if(miss&&BYV){$('dbody').insertAdjacentHTML('afterbegin',`<div class="odd" role="alert"><b>⚠ ${miss} of your items are not counted yet.</b><div style="margin:6px 0">A stock count needs a number for every item – write 0 if there is none left. 还有 ${miss} 样没有数，没有货就写 0。</div><button class="btn" id="gomiss" type="button" style="height:40px">Go back to the uncounted items</button></div>`);
+    $('gomiss').onclick=()=>{$('dlg').close();const el=[...document.querySelectorAll('#list .it')].find(e=>{const i=e.querySelector('input[data-k=stock]');return i&&i.value===''&&e.offsetParent});if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid var(--red)';setTimeout(()=>el.style.outline='',2500)}}}
+  else if(miss)$('dbody').insertAdjacentHTML('beforeend',`<p class="mut">${miss} of your items have no count. That is fine for a top-up order.</p>`);
   oddNames=[];const odd=L.map(x=>{const it=items.find(i=>i.name===x.name)||{},l=last[x.name],s=state[x.name]||{},yes=k=>s.ok&&s.ok[k]===num(s[k]),w=(a,b)=>oddWhy(a,b,num(it.par),l?num(l.v):'',x.unit);if(w(x.stock,x.order))oddNames.push(x.name);return {x,why:w(yes('stock')?'':x.stock,yes('order')?'':x.order)}}).filter(o=>o.why); // answered on the card: not asked again, but still marked for Ran
   $('send').disabled=!!odd.length;
   if(odd.length){$('dbody').insertAdjacentHTML('afterbegin',`<div class="odd" role="alert"><b>⚠ Please check ${odd.length===1?'this number':'these numbers'} – ${odd.length===1?'it looks':'they look'} unusual:</b><ul>${odd.map(o=>`<li><b>${esc(o.x.name)}</b>: ${esc(o.why)}</li>`).join('')}</ul><label><input type="checkbox" id="oddok"> Yes, I checked. ${odd.length===1?'It is':'They are'} right.</label><div class="mut" style="margin-top:6px">Wrong? Tap Back and fix it.</div></div>`);$('oddok').addEventListener('change',e=>{$('send').disabled=!e.target.checked})}
