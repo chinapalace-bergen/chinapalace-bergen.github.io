@@ -49,6 +49,7 @@ CP.page({id:'today', title:'Today', run:function(me){
     var left=function(L){var o={};L.forEach(function(l){var k=ws(l).join(' / ')||'?';o[k]=(o[k]||0)+1});return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).map(function(k){return esc(k)+' '+o[k]}).join(' · ')};
     var others=open.filter(function(l){return mine.indexOf(l)<0&&l.day<=r.today}), oth=others.length?'<div class="mut small" style="margin-top:8px">Still open for others today: '+left(others)+'</div>':'';
     var el=$('c-order');
+    if(CP.BY){/* 27.12: remove when BY orders from here */var nc=!r.lines.length&&(r.none||[]).some(function(l){return l.why==='nocount'});el.className='card';el.innerHTML='<h3>Order</h3><div class="mut">'+(nc?'No stock count yet. Numbers come after the count on 1 January. Until then, order from the old list.':'Getting used to the new order page: keep ordering from the old list for now.')+'</div><a class="btn block" href="../order2.html?store=by">Open Suggested orders</a>';return 0}
     if(!mine.length){el.className='card green';el.innerHTML='<h3>Order</h3><div class="big">0<small>'+(stand?'nothing to order':'nothing for you to order')+'</small></div>'+oth+'<a class="btn block" href="../order2.html'+(CP.BY?'?store=by':'')+'">Open Suggested orders</a>';return 0}
     var days={};mine.forEach(function(l){(days[l.day]=days[l.day]||[]).push(l)});
     var ks=Object.keys(days).sort(),k0=ks[0],first=days[k0],due=k0<=r.today;
