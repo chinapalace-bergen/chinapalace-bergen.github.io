@@ -5,11 +5,12 @@ window.CP_API_URL = 'https://script.google.com/macros/s/AKfycbwgT_Dyf3GXYkgv9atv
 window.CP_NEW = true;
 // 29.12.2026 (Ran): Bao Ying too. ONE STEP BACK for Bao Ying alone: change true to false here, then Jian and Magda get their old pages again.
 window.CP_NEW_BY = true;
-// 29.12.2026 (Ran): the kinds of box for prepped food in Count: [key, English, 中文, word in the note, picture: crate | flat | clear | other, second line English, second line 中文].
+// 29.12.2026 (Ran): the kinds of box for prepped food in Count: [key, English, 中文, word in the note, picture: crate | tub | flat | long | other, second line English, second line 中文].
 // Names can be changed here; keep the key. Culina box = Culinakassen Ara 25 l, white, 53 x 40 x 14 cm, with lid (9550030).
+// 30.12.2026: names and pictures after Ran's photos of the basement freezer (big white crates marked Gilde, square clear tubs, long clear boxes with a flat lid).
 window.CP_BOX = {
-  meat: [['n', 'Big crate', '大箱', 'Nortura crate', 'crate', 'Nortura', 'Nortura'], ['m', 'Flat box', '扁箱', 'Culina box', 'flat', 'Culina 25 L', 'Culina 25 L'], ['c', 'Clear box', '小透明盒', 'clear box', 'clear', '5–6 L', '5–6 L'], ['o', 'Other', '其他', 'other', 'other']],
-  rest: [['n', 'Big crate', '大箱', 'Nortura crate', 'crate', 'Nortura', 'Nortura'], ['c', 'Clear box', '小透明盒', 'clear box', 'clear', '5–6 L', '5–6 L'], ['o', 'Other', '其他', 'other', 'other']]
+  meat: [['n', 'Big crate', '大箱', 'Gilde crate', 'crate', 'Gilde', 'Gilde'], ['s', 'Tub', '方盒', 'square tub', 'tub', 'Square', '透明'], ['m', 'Flat box', '扁箱', 'Culina box', 'flat', 'Culina 25 L', 'Culina 25 L'], ['c', 'Long box', '长盒', 'long clear box', 'long', 'Clear 5–6 L', '透明 5–6 L'], ['o', 'Other', '其他', 'other', 'other']],
+  rest: [['c', 'Long box', '长盒', 'long clear box', 'long', 'Clear 5–6 L', '透明 5–6 L'], ['n', 'Big crate', '大箱', 'Gilde crate', 'crate', 'Gilde', 'Gilde'], ['o', 'Other', '其他', 'other', 'other']]
 };
 (function () {
   try {
