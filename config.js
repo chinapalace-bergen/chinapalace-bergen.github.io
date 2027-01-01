@@ -13,15 +13,16 @@ window.CP_BOX = {
   rest: [['c', 'Long box', '长盒', 'long clear box', 'long', 'Clear 5–6 L', '透明 5–6 L'], ['n', 'Big crate', '大箱', 'Gilde crate', 'crate', 'Gilde', 'Gilde'], ['o', 'Other', '其他', 'other', 'other']]
 };
 (function () {
+  function run() {
   try {
     if (!window.CP_NEW || window.top !== window.self) return;
     var q = /^\/mottak\.html$/.test(location.pathname) && !/[?&]old=1\b/.test(location.search) && /[?&]d=([\w-]+)/.exec(location.search);
     if (q) { location.replace('/new/?d=' + q[1]); return; }                           // checklist links from WhatsApp: China Palace and Bao Ying, no login
-    var m = /^\/(?:(app)\/(index|calendar|deliveries|history|settings)\.html|(app)\/|(inventory|order2|order-day|order|check|count)\.html)$/.exec(location.pathname);
+    var m = /^\/(?:(app)\/(index|calendar|deliveries|history|settings)(?:\.html)?|(app)\/|(inventory|order2|order-day|order|check|count)(?:\.html)?)$/.exec(location.pathname);
     if (!m) return;
     var by = /[?&]store=by\b/i.test(location.search);                                  // Bao Ying: same app, own data
-    var now = Date.now(), old = Number(sessionStorage.getItem('cp-old')) || 0;          // ?old=1 = look at an old page: this tab stays there until one hour without use
-    if (/[?&]old=1\b/.test(location.search) || now - old < 36e5) { sessionStorage.setItem('cp-old', String(now)); return; }
+    if (/[?&]old=1\b/.test(location.search)) return;                                   // ?old=1 = look at this one old page. 01.01.2027: the next page is the new app again (before, the whole tab stayed old for an hour)
+    var now = Date.now();
     var J = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
     var me = J('cp-me-v1'), acc = J('cp-acc-v1'), n = String(me && me.name || '').trim().toLowerCase(), o = acc && String(acc.name || '').trim().toLowerCase() === n && acc.orders || [];
     if (n === 'ran test') return;                                                     // the login for checks
@@ -33,4 +34,7 @@ window.CP_BOX = {
     localStorage.setItem('cp-one-at', JSON.stringify(at));
     location.replace('/new/');
   } catch (e) {}
+  }
+  run();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) run(); });      // Back to an old page the browser kept: also the new app
 })();
